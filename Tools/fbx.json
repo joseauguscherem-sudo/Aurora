@@ -1,0 +1,456 @@
+{
+  "adaga_aprendiz": {
+    "meshes": 5,
+    "armatures": 0,
+    "actions": [],
+    "images": 3,
+    "materials": 1
+  },
+  "arco_cacador": {
+    "meshes": 5,
+    "armatures": 0,
+    "actions": [],
+    "images": 3,
+    "materials": 1
+  },
+  "arvore_meshy": {
+    "meshes": 2,
+    "armatures": 1,
+    "actions": [
+      "Tree01|Tree01|Tree01|Tree01|Attack2",
+      "Tree01|Tree01|Tree01|Tree01|Attack3",
+      "Tree01|Tree01|Tree01|Tree01|Attack_1",
+      "Tree01|Tree01|Tree01|Tree01|Death1",
+      "Tree01|Tree01|Tree01|Tree01|Death2",
+      "Tree01|Tree01|Tree01|Tree01|Death3",
+      "Tree01|Tree01|Tree01|Tree01|Idle",
+      "Tree01|Tree01|Tree01|Tree01|River Dance",
+      "Tree01|Tree01|Tree01|Tree01|Run",
+      "Tree01|Tree01|Tree01|Tree01|Taunt"
+    ],
+    "images": 2,
+    "materials": 1
+  },
+  "bandido_atirador": {
+    "meshes": 2,
+    "armatures": 1,
+    "actions": [
+      "Armature|Armature|Death01",
+      "Armature|Armature|Hit_Chest",
+      "Armature|Armature|Idle_Loop",
+      "Armature|Armature|Jog_Fwd_Loop",
+      "Armature|Armature|Spell_Simple_Shoot",
+      "Armature|Armature|Sword_Attack"
+    ],
+    "images": 2,
+    "materials": 3
+  },
+  "bandido_espadachim": {
+    "meshes": 2,
+    "armatures": 1,
+    "actions": [
+      "Armature|Armature|Death01",
+      "Armature|Armature|Hit_Chest",
+      "Armature|Armature|Idle_Loop",
+      "Armature|Armature|Jog_Fwd_Loop",
+      "Armature|Armature|Spell_Simple_Shoot",
+      "Armature|Armature|Sword_Attack"
+    ],
+    "images": 4,
+    "materials": 5
+  },
+  "Bush_Common": {
+    "meshes": 1,
+    "armatures": 0,
+    "actions": [],
+    "images": 0,
+    "materials": 1
+  },
+  "cajado_aprendiz": {
+    "meshes": 10,
+    "armatures": 0,
+    "actions": [],
+    "images": 3,
+    "materials": 2
+  },
+  "cervo": {
+    "meshes": 2,
+    "armatures": 1,
+    "actions": [
+      "Cervo_Chifres_Partidos_Rig|Cervo_Chifres_Partidos_Rig|Ataque_Coice",
+      "Cervo_Chifres_Partidos_Rig|Cervo_Chifres_Partidos_Rig|Ataque_Foice",
+      "Cervo_Chifres_Partidos_Rig|Cervo_Chifres_Partidos_Rig|Aviso_Coice",
+      "Cervo_Chifres_Partidos_Rig|Cervo_Chifres_Partidos_Rig|Aviso_Foice",
+      "Cervo_Chifres_Partidos_Rig|Cervo_Chifres_Partidos_Rig|Death",
+      "Cervo_Chifres_Partidos_Rig|Cervo_Chifres_Partidos_Rig|Gallop",
+      "Cervo_Chifres_Partidos_Rig|Cervo_Chifres_Partidos_Rig|Idle",
+      "Cervo_Chifres_Partidos_Rig|Cervo_Chifres_Partidos_Rig|Idle_HitReact_Left",
+      "Cervo_Chifres_Partidos_Rig|Cervo_Chifres_Partidos_Rig|Idle_HitReact_Right",
+      "Cervo_Chifres_Partidos_Rig|Cervo_Chifres_Partidos_Rig|Walk"
+    ],
+    "images": 2,
+    "materials": 4
+  },
+  "chefe_dragao_fogo": {
+    "meshes": 2,
+    "armatures": 1,
+    "actions": [
+      "Dragao_fogo_Rig|Dragao_fogo_Rig|Dragon_Attack",
+      "Dragao_fogo_Rig|Dragao_fogo_Rig|Dragon_Attack2",
+      "Dragao_fogo_Rig|Dragao_fogo_Rig|Dragon_Death",
+      "Dragao_fogo_Rig|Dragao_fogo_Rig|Dragon_Flying",
+      "Dragao_fogo_Rig|Dragao_fogo_Rig|Dragon_Hit"
+    ],
+    "images": 2,
+    "materials": 1
+  },
+  "chefe_dragao_gelo": {
+    "meshes": 2,
+    "armatures": 1,
+    "actions": [
+      "Dragao_gelo_Rig|Dragao_gelo_Rig|Dragon_Attack",
+      "Dragao_gelo_Rig|Dragao_gelo_Rig|Dragon_Attack2",
+      "Dragao_gelo_Rig|Dragao_gelo_Rig|Dragon_Death",
+      "Dragao_gelo_Rig|Dragao_gelo_Rig|Dragon_Flying",
+      "Dragao_gelo_Rig|Dragao_gelo_Rig|Dragon_Hit"
+    ],
+    "images": 2,
+    "materials": 1
+  },
+  "chefe_dragao_raio": {
+    "meshes": 2,
+    "armatures": 1,
+    "actions": [
+      "Dragao_raio_Rig|Dragao_raio_Rig|Dragon_Attack",
+      "Dragao_raio_Rig|Dragao_raio_Rig|Dragon_Attack2",
+      "Dragao_raio_Rig|Dragao_raio_Rig|Dragon_Death",
+      "Dragao_raio_Rig|Dragao_raio_Rig|Dragon_Flying",
+      "Dragao_raio_Rig|Dragao_raio_Rig|Dragon_Hit"
+    ],
+    "images": 2,
+    "materials": 1
+  },
+  "chefe_dragao_veneno": {
+    "meshes": 2,
+    "armatures": 1,
+    "actions": [
+      "Dragao_veneno_Rig|Dragao_veneno_Rig|Dragon_Attack",
+      "Dragao_veneno_Rig|Dragao_veneno_Rig|Dragon_Attack2",
+      "Dragao_veneno_Rig|Dragao_veneno_Rig|Dragon_Death",
+      "Dragao_veneno_Rig|Dragao_veneno_Rig|Dragon_Flying",
+      "Dragao_veneno_Rig|Dragao_veneno_Rig|Dragon_Hit"
+    ],
+    "images": 2,
+    "materials": 1
+  },
+  "chefe_ignarok": {
+    "meshes": 2,
+    "armatures": 1,
+    "actions": [
+      "Dragao_ignarok_Rig|Dragao_ignarok_Rig|Dragon_Attack",
+      "Dragao_ignarok_Rig|Dragao_ignarok_Rig|Dragon_Attack2",
+      "Dragao_ignarok_Rig|Dragao_ignarok_Rig|Dragon_Death",
+      "Dragao_ignarok_Rig|Dragao_ignarok_Rig|Dragon_Flying",
+      "Dragao_ignarok_Rig|Dragao_ignarok_Rig|Dragon_Hit"
+    ],
+    "images": 2,
+    "materials": 1
+  },
+  "CommonTree_3": {
+    "meshes": 1,
+    "armatures": 0,
+    "actions": [],
+    "images": 1,
+    "materials": 2
+  },
+  "corvo": {
+    "meshes": 2,
+    "armatures": 1,
+    "actions": [
+      "Corvo_de_Campanario_Rig|Corvo_de_Campanario_Rig|Ataque_Cortina",
+      "Corvo_de_Campanario_Rig|Corvo_de_Campanario_Rig|Aviso_Cortina",
+      "Corvo_de_Campanario_Rig|Corvo_de_Campanario_Rig|Aviso_Rasante",
+      "Corvo_de_Campanario_Rig|Corvo_de_Campanario_Rig|Death",
+      "Corvo_de_Campanario_Rig|Corvo_de_Campanario_Rig|Pousado",
+      "Corvo_de_Campanario_Rig|Corvo_de_Campanario_Rig|Rasante",
+      "Corvo_de_Campanario_Rig|Corvo_de_Campanario_Rig|Voo",
+      "Corvo_de_Campanario_Rig|Corvo_de_Campanario_Rig|Voo_Rapido"
+    ],
+    "images": 1,
+    "materials": 3
+  },
+  "cultista": {
+    "meshes": 2,
+    "armatures": 1,
+    "actions": [
+      "Armature|Armature|Death01",
+      "Armature|Armature|Hit_Chest",
+      "Armature|Armature|Idle_Loop",
+      "Armature|Armature|Jog_Fwd_Loop",
+      "Armature|Armature|Spell_Simple_Shoot",
+      "Armature|Armature|Sword_Attack"
+    ],
+    "images": 2,
+    "materials": 1
+  },
+  "DeadTree_1": {
+    "meshes": 1,
+    "armatures": 0,
+    "actions": [],
+    "images": 1,
+    "materials": 1
+  },
+  "elfo_arcanista": {
+    "meshes": 2,
+    "armatures": 1,
+    "actions": [
+      "Armature|Armature|Death01",
+      "Armature|Armature|Hit_Chest",
+      "Armature|Armature|Idle_Loop",
+      "Armature|Armature|Jog_Fwd_Loop",
+      "Armature|Armature|Spell_Simple_Shoot",
+      "Armature|Armature|Sword_Attack"
+    ],
+    "images": 2,
+    "materials": 1
+  },
+  "elfo_assassino": {
+    "meshes": 2,
+    "armatures": 1,
+    "actions": [
+      "Armature|Armature|Death01",
+      "Armature|Armature|Hit_Chest",
+      "Armature|Armature|Idle_Loop",
+      "Armature|Armature|Jog_Fwd_Loop",
+      "Armature|Armature|Spell_Simple_Shoot",
+      "Armature|Armature|Sword_Attack"
+    ],
+    "images": 2,
+    "materials": 1
+  },
+  "espada_aprendiz": {
+    "meshes": 7,
+    "armatures": 0,
+    "actions": [],
+    "images": 3,
+    "materials": 1
+  },
+  "espirito_agua": {
+    "meshes": 2,
+    "armatures": 1,
+    "actions": [
+      "Armature|Armature|Death01",
+      "Armature|Armature|Hit_Chest",
+      "Armature|Armature|Idle_Loop",
+      "Armature|Armature|Jog_Fwd_Loop",
+      "Armature|Armature|Spell_Simple_Shoot",
+      "Armature|Armature|Sword_Attack"
+    ],
+    "images": 2,
+    "materials": 1
+  },
+  "guardiao": {
+    "meshes": 5,
+    "armatures": 0,
+    "actions": [],
+    "images": 0,
+    "materials": 5
+  },
+  "javali_meshy": {
+    "meshes": 2,
+    "armatures": 1,
+    "actions": [
+      "Javali_Ardosia_Rig|Javali_Ardosia_Rig|Ataque_Tranco",
+      "Javali_Ardosia_Rig|Javali_Ardosia_Rig|Aviso_Arado",
+      "Javali_Ardosia_Rig|Javali_Ardosia_Rig|Death",
+      "Javali_Ardosia_Rig|Javali_Ardosia_Rig|Gallop",
+      "Javali_Ardosia_Rig|Javali_Ardosia_Rig|Idle",
+      "Javali_Ardosia_Rig|Javali_Ardosia_Rig|Idle_HitReact_Left",
+      "Javali_Ardosia_Rig|Javali_Ardosia_Rig|Idle_HitReact_Right",
+      "Javali_Ardosia_Rig|Javali_Ardosia_Rig|Walk"
+    ],
+    "images": 2,
+    "materials": 1
+  },
+  "lenhador": {
+    "meshes": 2,
+    "armatures": 1,
+    "actions": [
+      "Armature|Armature|Death01",
+      "Armature|Armature|Hit_Chest",
+      "Armature|Armature|Idle_Loop",
+      "Armature|Armature|Jog_Fwd_Loop",
+      "Armature|Armature|Spell_Simple_Shoot",
+      "Armature|Armature|Sword_Attack"
+    ],
+    "images": 3,
+    "materials": 5
+  },
+  "lobisomem": {
+    "meshes": 2,
+    "armatures": 1,
+    "actions": [
+      "Armature|Armature|Death01",
+      "Armature|Armature|Hit_Chest",
+      "Armature|Armature|Idle_Loop",
+      "Armature|Armature|Jog_Fwd_Loop",
+      "Armature|Armature|Spell_Simple_Shoot",
+      "Armature|Armature|Sword_Attack"
+    ],
+    "images": 2,
+    "materials": 1
+  },
+  "lobo_alfa": {
+    "meshes": 2,
+    "armatures": 1,
+    "actions": [
+      "Lobo_Rig|Lobo_Rig|Attack",
+      "Lobo_Rig|Lobo_Rig|Death",
+      "Lobo_Rig|Lobo_Rig|Gallop",
+      "Lobo_Rig|Lobo_Rig|Gallop_Jump",
+      "Lobo_Rig|Lobo_Rig|Idle",
+      "Lobo_Rig|Lobo_Rig|Idle_2",
+      "Lobo_Rig|Lobo_Rig|Idle_2_HeadLow",
+      "Lobo_Rig|Lobo_Rig|Idle_HitReact_Left",
+      "Lobo_Rig|Lobo_Rig|Idle_HitReact_Right",
+      "Lobo_Rig|Lobo_Rig|Jump_ToIdle",
+      "Lobo_Rig|Lobo_Rig|Walk"
+    ],
+    "images": 2,
+    "materials": 1
+  },
+  "lobo_meshy": {
+    "meshes": 2,
+    "armatures": 1,
+    "actions": [
+      "Lobo_Rig|Lobo_Rig|Attack",
+      "Lobo_Rig|Lobo_Rig|Death",
+      "Lobo_Rig|Lobo_Rig|Gallop",
+      "Lobo_Rig|Lobo_Rig|Gallop_Jump",
+      "Lobo_Rig|Lobo_Rig|Idle",
+      "Lobo_Rig|Lobo_Rig|Idle_2",
+      "Lobo_Rig|Lobo_Rig|Idle_2_HeadLow",
+      "Lobo_Rig|Lobo_Rig|Idle_HitReact_Left",
+      "Lobo_Rig|Lobo_Rig|Idle_HitReact_Right",
+      "Lobo_Rig|Lobo_Rig|Jump_ToIdle",
+      "Lobo_Rig|Lobo_Rig|Walk"
+    ],
+    "images": 2,
+    "materials": 1
+  },
+  "meshy_bandido_espada": {
+    "meshes": 2,
+    "armatures": 1,
+    "actions": [
+      "Armature|Armature|Death01",
+      "Armature|Armature|Hit_Chest",
+      "Armature|Armature|Idle_Loop",
+      "Armature|Armature|Jog_Fwd_Loop",
+      "Armature|Armature|Spell_Simple_Shoot",
+      "Armature|Armature|Sword_Attack"
+    ],
+    "images": 2,
+    "materials": 1
+  },
+  "meshy_ogro_esmagador": {
+    "meshes": 2,
+    "armatures": 1,
+    "actions": [
+      "Armature|Armature|Death01",
+      "Armature|Armature|Hit_Chest",
+      "Armature|Armature|Idle_Loop",
+      "Armature|Armature|Jog_Fwd_Loop",
+      "Armature|Armature|Spell_Simple_Shoot",
+      "Armature|Armature|Sword_Attack"
+    ],
+    "images": 2,
+    "materials": 1
+  },
+  "necromante": {
+    "meshes": 4,
+    "armatures": 0,
+    "actions": [],
+    "images": 0,
+    "materials": 4
+  },
+  "Pine_4": {
+    "meshes": 1,
+    "armatures": 0,
+    "actions": [],
+    "images": 1,
+    "materials": 2
+  },
+  "Rock_Medium_1": {
+    "meshes": 1,
+    "armatures": 0,
+    "actions": [],
+    "images": 1,
+    "materials": 1
+  },
+  "roedor": {
+    "meshes": 2,
+    "armatures": 1,
+    "actions": [
+      "Roedor_de_Raiz_Rig|Roedor_de_Raiz_Rig|Arranque",
+      "Roedor_de_Raiz_Rig|Roedor_de_Raiz_Rig|Cavar",
+      "Roedor_de_Raiz_Rig|Roedor_de_Raiz_Rig|Death",
+      "Roedor_de_Raiz_Rig|Roedor_de_Raiz_Rig|Dentes",
+      "Roedor_de_Raiz_Rig|Roedor_de_Raiz_Rig|Gallop",
+      "Roedor_de_Raiz_Rig|Roedor_de_Raiz_Rig|Idle",
+      "Roedor_de_Raiz_Rig|Roedor_de_Raiz_Rig|Idle_HitReact_Left",
+      "Roedor_de_Raiz_Rig|Roedor_de_Raiz_Rig|Idle_HitReact_Right",
+      "Roedor_de_Raiz_Rig|Roedor_de_Raiz_Rig|Saida_Tunel",
+      "Roedor_de_Raiz_Rig|Roedor_de_Raiz_Rig|Walk"
+    ],
+    "images": 3,
+    "materials": 5
+  },
+  "salamandra": {
+    "meshes": 2,
+    "armatures": 1,
+    "actions": [
+      "Roedor_de_Raiz_Rig|Roedor_de_Raiz_Rig|Arranque",
+      "Roedor_de_Raiz_Rig|Roedor_de_Raiz_Rig|Cavar",
+      "Roedor_de_Raiz_Rig|Roedor_de_Raiz_Rig|Death",
+      "Roedor_de_Raiz_Rig|Roedor_de_Raiz_Rig|Dentes",
+      "Roedor_de_Raiz_Rig|Roedor_de_Raiz_Rig|Gallop",
+      "Roedor_de_Raiz_Rig|Roedor_de_Raiz_Rig|Idle",
+      "Roedor_de_Raiz_Rig|Roedor_de_Raiz_Rig|Idle_HitReact_Left",
+      "Roedor_de_Raiz_Rig|Roedor_de_Raiz_Rig|Idle_HitReact_Right",
+      "Roedor_de_Raiz_Rig|Roedor_de_Raiz_Rig|Saida_Tunel",
+      "Roedor_de_Raiz_Rig|Roedor_de_Raiz_Rig|Walk"
+    ],
+    "images": 2,
+    "materials": 1
+  },
+  "sapo_bestiario": {
+    "meshes": 2,
+    "armatures": 1,
+    "actions": [
+      "FrogArmature|FrogArmature|FrogArmature|Frog_Attack",
+      "FrogArmature|FrogArmature|FrogArmature|Frog_Death",
+      "FrogArmature|FrogArmature|FrogArmature|Frog_Idle",
+      "FrogArmature|FrogArmature|FrogArmature|Frog_Jump"
+    ],
+    "images": 2,
+    "materials": 1
+  },
+  "urso": {
+    "meshes": 2,
+    "armatures": 1,
+    "actions": [
+      "Urso_da_Casca_Rig|Urso_da_Casca_Rig|Ataque_Abraco",
+      "Urso_da_Casca_Rig|Urso_da_Casca_Rig|Ataque_Patas",
+      "Urso_da_Casca_Rig|Urso_da_Casca_Rig|Aviso_Abraco",
+      "Urso_da_Casca_Rig|Urso_da_Casca_Rig|Aviso_Patas",
+      "Urso_da_Casca_Rig|Urso_da_Casca_Rig|Death",
+      "Urso_da_Casca_Rig|Urso_da_Casca_Rig|Gallop",
+      "Urso_da_Casca_Rig|Urso_da_Casca_Rig|Idle",
+      "Urso_da_Casca_Rig|Urso_da_Casca_Rig|Idle_HitReact_Left",
+      "Urso_da_Casca_Rig|Urso_da_Casca_Rig|Idle_HitReact_Right",
+      "Urso_da_Casca_Rig|Urso_da_Casca_Rig|Walk"
+    ],
+    "images": 2,
+    "materials": 4
+  }
+}

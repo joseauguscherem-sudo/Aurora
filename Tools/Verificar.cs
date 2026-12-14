@@ -1,0 +1,57 @@
+using Aurora;
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Xml.Serialization;
+class Verificar {
+ static int total;
+ static void Checar(bool ok,string s){if(!ok)throw new Exception(s);total++;}
+ static void Main(){
+   var a=new Heroi{nome="Ana"};var b=new Heroi{nome="Beto"};
+   var nomes=new HashSet<string>();
+   for(int i=0;i<30;i++){
+     var c=Caminhos.Lista[i];int f=i/5;
+     Checar(c.familia==f&&nomes.Add(c.nome),"identidade");
+     Checar(a.Liberado(i)==(i%5==0),"iniciais");
+     Checar(!c.Divino(1),"escala inicial");
+     var veterano=new Heroi();veterano.experiencia[f]=500000;
+     Checar(veterano.Maestria(f)==80,"limite");
+     Checar(veterano.Liberado(i)==(c.dificuldade<4),"prova de chefe");
+     veterano.chefes=1;Checar(veterano.Liberado(i),"desbloqueio");
+     Checar(c.Divino(32)==(c.dificuldade==4),"escala divina");
+     Checar(c.Escala(80)>=c.Escala(20),"curva");
+   }
+   var r=a.Memoria(3);r.Venceu(true);r.Venceu(true);r.Venceu(false);
+   Checar(b.Memoria(3).vitorias==0,"isolamento");
+   Checar(a.Memoria(3).titulo.Contains("Flagelo"),"rival");
+   var xml=new XmlSerializer(typeof(Heroi));var w=new StringWriter();xml.Serialize(w,a);
+   var copia=(Heroi)xml.Deserialize(new StringReader(w.ToString()));
+   Checar(copia.Memoria(3).vitorias==3,"memória serializável");
+   a.Vitoria(3,5,true);Checar(a.xp==840&&a.chefes==1&&r.vitorias==0,"revanche");
+   a.caminho=5;a.Vitoria(3,5,false);Checar(a.experiencia[0]==840&&a.experiencia[1]==70,"maestria separada");
+   var vistos=new HashSet<Instinto>();
+   foreach(var e in Especie.Lista){
+     vistos.Add(e.ia);
+     Checar(File.Exists("Assets/Resources/Arte/"+e.modelo+".fbx"),e.modelo);
+     Checar(new Decisao(e.ia,r,55,0,1,true,true,0).acao==Acao.Voltar,"limite");
+     Checar(new Decisao(e.ia,r,30,0,1,false,true,0).acao==Acao.Patrulhar,"patrulha");
+     var d=new Decisao(e.ia,r,2,0,1,true,true,0);
+     Checar(d.atraso>.4f&&d.raio>0&&d.alcance>0,"aviso");
+   }
+   Checar(vistos.Count==12,"instintos");
+   Checar(new Decisao(Instinto.Matilha,r,10,0,1,true,true,1).acao==Acao.Flanquear,"flanco");
+   Checar(new Decisao(Instinto.Matilha,r,2,0,.1f,true,false,1).acao==Acao.Recuar,"aprendizado");
+   Checar(new Decisao(Instinto.Distancia,r,2,0,1,true,true,0).acao==Acao.Recuar,"distância");
+   Checar(new Decisao(Instinto.Emboscada,r,12,0,1,false,true,0).acao==Acao.Patrulhar,"emboscada");
+   var j=new Heroi{missao=1};
+   Checar(!j.Entregar()&&!j.Comprar()&&!j.Forjar(),"início");
+   for(int i=0;i<3;i++)j.Vitoria(i,1+i,false);
+   Checar(j.Entregar()&&!j.Entregar()&&j.moedas==108,"recompensa única");
+   Checar(j.Forjar()&&j.minerio==0&&j.moedas==48,"forja");
+   j.missao=3;j.Vitoria(1,1,false);Checar(!j.Entregar(),"alfa errado");
+   j.Vitoria(3,4,false);Checar(j.Entregar(),"alfa");
+   j.missao=5;j.Vitoria(5,6,true);Checar(j.Entregar(),"chefe");
+   j.xp=810;int saldo=j.moedas;Checar(j.Comprar()&&!j.Comprar()&&j.moedas==saldo-400,"escritura");
+   Console.WriteLine(total+" verificacoes OK");
+ }
+}

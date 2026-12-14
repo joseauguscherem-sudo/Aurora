@@ -1,0 +1,117 @@
+using UnityEngine;
+using System.Collections;
+namespace Aurora {
+public partial class Jogo {
+ float ataqueAte,divinoAte;
+ Transform Avisar(Vector3 p,Vector3 alvo,float raio,bool linha){
+    var t=new GameObject("Área de perigo").transform;
+    t.position=(linha?(p+alvo)/2:alvo)+Vector3.up*.055f;
+    if(linha&&alvo!=p)t.forward=alvo-p;
+    for(int j=0;j<2;j++){
+       var r=new GameObject("Borda").AddComponent<LineRenderer>();r.transform.SetParent(t,false);
+       r.useWorldSpace=false;r.loop=true;r.sharedMaterial=Mat(j==0?Cor("301727"):Cor("ff6c33"));
+       r.widthMultiplier=j==0?.32f:.15f;r.positionCount=linha?4:56;
+       for(int i=0;i<r.positionCount;i++){
+          float f=i*2*Mathf.PI/r.positionCount;
+          var x=linha?(i<2?1:-1):Mathf.Sin(f);
+          var z=linha?(i==0||i==3?1:-1):Mathf.Cos(f);
+          r.SetPosition(i,new Vector3(x*raio,j*.05f,z*(linha?(p-alvo).magnitude/2:raio)));
+       }
+    }return t;
+ }
+ void Pulso(Vector3 p,float raio,Color cor,float dur){StartCoroutine(Expandir(p,raio,cor,dur));}
+ IEnumerator Expandir(Vector3 p,float raio,Color cor,float dur){
+    var t=new GameObject("Onda").transform;
+    var r=t.gameObject.AddComponent<LineRenderer>();r.positionCount=48;r.loop=true;r.useWorldSpace=false;
+    r.sharedMaterial=Mat(cor);t.position=p+Vector3.up*.3f;
+    for(int i=0;i<48;i++)r.SetPosition(i,Quaternion.Euler(0,i*7.5f,0)*Vector3.forward);
+    for(float s=0;s<dur;s+=Time.deltaTime){
+       t.localScale=Vector3.one*(.1f+raio*s/dur);r.widthMultiplier=.5f*(1-s/dur);yield return null;
+    }Destroy(t.gameObject);
+ }
+ IEnumerator Coluna(Vector3 p,float altura,Color cor){
+    var t=Forma(PrimitiveType.Cylinder,p,Vector3.one,cor);
+    for(float s=0;s<1.8f;s+=Time.deltaTime){
+       float y=altura*Mathf.Sin(s*Mathf.PI/1.8f);float w=1+altura*.02f;
+       t.localScale=new Vector3(w,y/2,w);t.position=p+Vector3.up*y/2;yield return null;
+    }Destroy(t.gameObject);
+ }
+ void Poderes(){
+    sol.intensity=tempo<divinoAte?.32f:1.16f;
+    if(montado)return;
+    int k=Input.GetKeyDown(KeyCode.R)?4:Input.GetKeyDown(KeyCode.F)?3:Input.GetKeyDown(KeyCode.E)?2:Input.GetKeyDown(KeyCode.Q)?1:Input.GetMouseButton(0)?0:-1;
+    if(k<0||tempo<espera[k]||tempo<ataqueAte||tempo<esquiva)return;
+    int m=h.Maestria(F);if(k>m){Aviso("Requer maestria "+k);return;}
+    var c=h.Classe;var dom=c.dom;bool sup=k==4;bool divino=sup&&c.Divino(m);
+    var cor=tons[F];Vector3 p=jogador.position;
+    bool perto=F==0||F==3;
+    float alcance=perto?4:26;
+    var alvo=MaisProximo(p,sup?42:alcance+(k>0?7:0));
+    if(k==0&&alvo==null)return;
+    ataqueAte=tempo+(F==3?.27f:.47f);
+    espera[k]=tempo+new[]{.25f,3,6,11,divino?65:28}[k];
+    Animar(corpo,perto?"Attack":"Shoot");
+    Som(sup?"explosao":perto?"acerto":F==1?"arco_soltar":"carga_pronta");
+    Vector3 centro=alvo==null?p+jogador.forward*4:alvo.t.position;
+    float escala=c.Escala(m);
+    float raio=sup?(divino?55:10+escala*2):k==0?1:3+k;
+    if(k==2){
+       if(F==0||F==3){jogador.position=Livre(Vector3.MoveTowards(p,centro,Mathf.Min(6,Mathf.Max(0,(p-centro).magnitude-2))));protegido=tempo+.4f;}
+       if(F==1)jogador.position=Livre(p-jogador.forward*4);
+       if(F==4)vida=Mathf.Min(MaxVida,vida+35);
+    }
+    if(k==3){escudo=20+2*m;if(F==4||F==5)vida=Mathf.Min(MaxVida,vida+25);}
+    if(sup){
+       Aviso(c.suprema);if(divino)divinoAte=tempo+2;
+       StartCoroutine(Coluna(centro,divino?230:20+4*escala,cor));
+       if(dom==Dom.Cura)vida=MaxVida;
+       if(dom==Dom.Barreira||dom==Dom.Voo||dom==Dom.Profecia)protegido=tempo+5;
+    }
+    if(F==5&&(sup||k==2))StartCoroutine(Invocar(centro,dom,h));
+    Pulso(centro,raio,cor,sup?1.3f:.35f);
+    if(!perto)StartCoroutine(Rastro(p+Vector3.up,centro+Vector3.up,cor));
+    foreach(var b in inimigos){
+       if(b.hp<=0)continue;
+       var v=b.t.position-centro;
+       if(k==0?b!=alvo:v.magnitude>raio)continue;
+       float dano=(17+2*h.Nivel+h.forja*3)*(1+k*.37f)*(sup?2.2f*escala:1);
+       if(k>0){
+        switch(dom){
+          case Dom.Gelo:case Dom.Tempo:case Dom.Fios:case Dom.Raizes:b.parado=tempo+(sup?5:1.5f);break;
+          case Dom.Fogo:case Dom.Veneno:case Dom.Luz:b.dot=tempo+(sup?7:3);break;
+          case Dom.Onda:case Dom.Impacto:b.t.position=Livre(b.t.position+(b.t.position-p).normalized*4);break;
+          case Dom.Sombra:protegido=tempo+1;break;
+          case Dom.Dreno:vida=Mathf.Min(MaxVida,vida+dano*.22f);break;
+          case Dom.Perfurar:case Dom.Cortes:dano*=b.hp<b.max*.4f?2:1.1f;break;
+          case Dom.Raio:case Dom.Rajada:case Dom.Estrelas:StartCoroutine(Coluna(b.t.position,12,cor));dano*=1.25f;break;
+        }
+       }
+       Ferir(b,dano);
+    }
+ }
+ Inimigo MaisProximo(Vector3 p,float alcance){
+    Inimigo a=null;
+    foreach(var b in inimigos){
+       Vector3 v=b.t.position-p;
+       if(b.hp>0&&v.magnitude<=alcance&&(v.magnitude<3||Vector3.Dot(jogador.forward,v.normalized)>.48f)){a=b;alcance=v.magnitude;}
+    }return a;
+ }
+ IEnumerator Rastro(Vector3 p,Vector3 alvo,Color cor){
+    var t=Forma(PrimitiveType.Sphere,p,Vector3.one*.34f,cor);
+    for(float s=0;s<.18f;s+=Time.deltaTime){t.position=Vector3.Lerp(p,alvo,s/.18f);yield return null;}
+    Destroy(t.gameObject);
+ }
+ IEnumerator Invocar(Vector3 p,Dom dom,Heroi dono){
+    string id=dom==Dom.Dragao?"chefe_dragao_raio":dom==Dom.Fera?"lobo_alfa":dom==Dom.Mortos?"lobisomem":dom==Dom.Elementais?"arvore_meshy":"espirito_agua";
+    var t=Modelo(id,null,2.5f);t.position=p;
+    float fim=tempo+8,vez=tempo;
+    while(tempo<fim&&h==dono&&tela!=Tela.Inicio){
+       var b=MaisProximo(t.position,19);
+       if(b!=null&&tela==Tela.Mundo){
+          t.position=Vector3.MoveTowards(t.position,b.t.position,7*Time.deltaTime);
+          if((t.position-b.t.position).magnitude<2&&tempo>=vez){Ferir(b,24+h.Nivel);vez=tempo+1;Animar(t,"Attack");}
+       }yield return null;
+    }Destroy(t.gameObject);
+ }
+}
+}

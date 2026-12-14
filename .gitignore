@@ -1,0 +1,13 @@
+/Library/
+/Temp/
+/Logs/
+/UserSettings/
+/obj/
+/Build*/
+*.csproj
+*.sln
+*.exe
+*.dll
+*.log
+.env
+*.key

@@ -1,0 +1,134 @@
+using UnityEngine;
+using System.Collections.Generic;
+using System.IO;
+using System;
+namespace Aurora {
+public partial class Jogo : MonoBehaviour {
+ enum Tela { Inicio, Slots, Criar, Mundo, Maestria, Pausa, Opcoes }
+ Tela tela,volta;
+ Heroi h;
+ int slot;
+ string nome="Ari", aviso="";
+ float avisoAte,tempo,yaw,pitch=19,esquiva,protegido,lento,combate,energia=100,vida,escudo;
+ float[] espera=new float[5];
+ bool montado;
+ Vector3 impulso;
+ Transform jogador, corpo, sela;
+ Camera cam;
+ Light sol;
+ float sens=2, distancia=9;
+ int qualidade=1;
+ float MaxVida {get{return 120+12*h.Nivel;}}
+ int F {get{return h.caminho/5;}}
+ Color[] tons={Cor("ffb957"),Cor("8fe374"),Cor("69ceff"),Cor("d18cff"),Cor("ffe9ac"),Cor("43e8cd")};
+ static Color Cor(string hex){int n=Convert.ToInt32(hex,16);return new Color32((byte)(n>>16),(byte)(n>>8),(byte)n,255);}
+ AudioSource audioJogo;
+ void Som(string nome,float ganho=.55f){
+    var clip=Resources.Load<AudioClip>("Sons/"+nome);if(clip)audioJogo.PlayOneShot(clip,ganho);
+ }
+ [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+ static void Abrir(){if(!FindAnyObjectByType<Jogo>())new GameObject("Aurora").AddComponent<Jogo>();}
+ void Start(){
+    cam=Camera.main;
+    if(!cam){cam=new GameObject("Olhar").AddComponent<Camera>();cam.tag="MainCamera";cam.gameObject.AddComponent<AudioListener>();}
+    cam.farClipPlane=1100;cam.nearClipPlane=.15f;cam.fieldOfView=59;
+    cam.clearFlags=CameraClearFlags.SolidColor;cam.backgroundColor=Cor("9bc6db");
+    sol=FindAnyObjectByType<Light>();
+    if(!sol)sol=new GameObject("Sol").AddComponent<Light>();
+    sol.type=LightType.Directional;sol.shadows=LightShadows.Soft;
+    sol.transform.rotation=Quaternion.Euler(43,138,0);sol.color=Cor("ffe1b5");
+    RenderSettings.ambientLight=Cor("98a5bd");RenderSettings.fog=true;
+    RenderSettings.fogMode=FogMode.Linear;RenderSettings.fogColor=cam.backgroundColor;
+    sens=PlayerPrefs.GetFloat("sens",2);qualidade=PlayerPrefs.GetInt("qualidade",1);Ajustar();
+    jogador=new GameObject("Viajante").transform;
+    audioJogo=gameObject.AddComponent<AudioSource>();
+    Mundo(); Menu(Tela.Inicio);
+ }
+ void Ajustar(){
+    RenderSettings.fogStartDistance=60+qualidade*55;RenderSettings.fogEndDistance=190+qualidade*100;
+    QualitySettings.shadowDistance=34+qualidade*30;QualitySettings.antiAliasing=qualidade*2;
+    AudioListener.volume=PlayerPrefs.GetFloat("som",.65f);
+ }
+ void Menu(Tela t){tela=t; Cursor.visible=t!=Tela.Mundo;Cursor.lockState=Cursor.visible?CursorLockMode.None:CursorLockMode.Locked;}
+ string Arquivo(int i){return Path.Combine(Application.persistentDataPath,"viajante-"+i+".json");}
+ Heroi Ler(int i){
+    foreach(string sufixo in new[]{"",".bak"}){
+        try{
+          string p=Arquivo(i)+sufixo;if(!File.Exists(p))continue;
+          var a=JsonUtility.FromJson<Heroi>(File.ReadAllText(p));
+          if(a!=null && !string.IsNullOrWhiteSpace(a.nome) && a.experiencia!=null && a.experiencia.Length==6 && a.caminho>=0 && a.caminho<30 && a.rivais!=null)return a;
+        }catch(Exception e){Debug.LogWarning(e.Message);}
+    }return null;
+ }
+ void Salvar(){
+    if(h==null || slot<1)return;
+    try{
+     var p=Arquivo(slot);File.WriteAllText(p+".tmp",JsonUtility.ToJson(h,true));
+     if(File.Exists(p))File.Replace(p+".tmp",p,p+".bak");else File.Move(p+".tmp",p);
+     PlayerPrefs.SetInt("ultimo",slot);PlayerPrefs.Save();
+    }catch(Exception e){Debug.LogError(e);Aviso("Falha ao salvar. Confira o espaço em disco.");}
+ }
+ void OnApplicationQuit(){if(tela!=Tela.Criar)Salvar();}
+ void Entrar(int i,Heroi heroi){
+    slot=i;h=heroi;montado=false;tempo=0;vida=MaxVida;escudo=0;energia=100;combate=lento=protegido=esquiva=0;
+    Array.Clear(espera,0,5);jogador.position=Vector3.zero;yaw=0;pitch=19;
+    ataqueAte=divinoAte=0;aba=F;
+    Vestir();Povoar();Menu(Tela.Mundo);Salvar();Aviso("Encontre Brenna junto à fonte   •   Tab abre os caminhos");
+ }
+ void Vestir(){
+    if(corpo)Destroy(corpo.gameObject);
+    if(sela)Destroy(sela.gameObject);
+    string[] trajes={"bandido_espadachim","bandido_atirador","elfo_arcanista","elfo_assassino","cultista","elfo_arcanista"};
+    corpo=Modelo(trajes[F],jogador,1.9f);
+    foreach(var osso in corpo.GetComponentsInChildren<Transform>()){
+       if(osso.name=="hand_r"&&F!=1 || osso.name=="hand_l"&&(F==1||F==3)){
+          var item=Modelo(new[]{"espada_aprendiz","arco_cacador","cajado_aprendiz","adaga_aprendiz","guardiao","necromante"}[F],null,new[]{1.15f,1.42f,1.85f,.55f,1.7f,1.9f}[F]);
+          item.position=osso.position-osso.up*.2f;item.rotation=osso.rotation;item.SetParent(osso,true);
+       }
+    }
+    if(montado){
+       sela=Modelo(montarias[h.montaria],jogador,2.1f);
+       corpo.localPosition+=Vector3.up*1.15f;
+    }
+    var faixa=Forma(PrimitiveType.Cube,new Vector3(0,montado?2.45f:1.3f,-.22f),new Vector3(.51f,.78f,.06f),tons[h.cor],jogador);
+    faixa.SetParent(corpo,true);
+    Animar(corpo,"Idle");
+ }
+ void Aviso(string s){aviso=s;avisoAte=Time.unscaledTime+4;}
+ void Update(){
+    if(tela==Tela.Inicio||tela==Tela.Slots||tela==Tela.Criar){
+        cam.transform.position=new Vector3(14+Mathf.Sin(Time.time*.09f)*3,5,-15);
+        cam.transform.LookAt(new Vector3(1,2,11));return;
+    }
+    if(tela!=Tela.Mundo){
+        if(Input.GetKeyDown(KeyCode.Escape)||Input.GetKeyDown(KeyCode.Tab))Menu(tela==Tela.Opcoes?volta:Tela.Mundo);
+        return;
+    }
+    if(Input.GetKeyDown(KeyCode.Escape)){Salvar();Menu(Tela.Pausa);return;}
+    if(Input.GetKeyDown(KeyCode.Tab)){aba=F;Menu(Tela.Maestria);return;}
+    float dt=Mathf.Min(.075f,Time.deltaTime);tempo+=dt;
+    yaw+=Input.GetAxisRaw("Mouse X")*sens;pitch=Mathf.Clamp(pitch-Input.GetAxisRaw("Mouse Y")*sens,-8,62);
+    distancia=Mathf.Clamp(distancia-Input.mouseScrollDelta.y,4,21);
+    var rot=Quaternion.Euler(0,yaw,0);
+    Vector3 dir=rot*Vector3.ClampMagnitude(new Vector3(Input.GetAxisRaw("Horizontal"),0,Input.GetAxisRaw("Vertical")),1);
+    if(Input.GetKeyDown(KeyCode.G)&&tempo>=combate){montado=!montado;Vestir();}
+    if(Input.GetKeyDown(KeyCode.LeftAlt)&&energia>=25&&tempo>=esquiva&&!montado){
+        Som("dash");impulso=dir==Vector3.zero?rot*Vector3.forward:dir;esquiva=tempo+.28f;protegido=Mathf.Max(protegido,tempo+.26f);energia-=25;
+    }
+    bool correr=Input.GetKey(KeyCode.LeftShift)&&energia>1&&dir.sqrMagnitude>0;
+    energia=Mathf.Clamp(energia+dt*(correr?-9:16),0,100);
+    var passo=tempo<esquiva?impulso*15:dir*(montado?17:correr?9:5.8f)*(lento>tempo?.5f:1);
+    jogador.position=Livre(Vector3.ClampMagnitude(jogador.position+passo*dt,448));
+    jogador.rotation=rot;
+    if(tempo>ataqueAte)Animar(corpo,dir.sqrMagnitude>0&&!montado?"Jog":"Idle");
+    if(montado)Animar(sela,dir.sqrMagnitude>0?"Gallop":"Idle");
+    if(tempo>combate)vida=Mathf.Min(MaxVida,vida+dt*6);
+    Jornada(dt);
+    AtualizarBatalha(dt);
+    var foco=jogador.position+Vector3.up*(pertoDragao?3.8f:1.65f);
+    var mira=Quaternion.Euler(pitch,yaw,0);
+    cam.transform.position=Vector3.Lerp(cam.transform.position,foco-mira*Vector3.forward*(distancia+(pertoDragao?8:0)),1-Mathf.Exp(-14*dt));
+    cam.transform.rotation=mira;
+ }
+}
+}

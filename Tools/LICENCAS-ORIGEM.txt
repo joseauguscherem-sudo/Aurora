@@ -1,0 +1,25 @@
+heroi/ - Quaternius (quaternius.itch.io): Universal Base Characters, Modular Character Outfits - Fantasy e Universal Animation Library, versoes Standard, CC0.
+lobo/lobo.glb - Wolf, Quaternius (poly.pizza/m/P1gU3Qkr9r), CC0.
+
+forja/ e cajados/ - Modelos originais produzidos para o RPG Medieval do José.
+../interface/forja/ - Ícones do Ultimate RPG Pack, Quaternius, CC0.
+Fonte: https://quaternius.com/packs/ultimaterpg.html
+
+Inimigos (baixados em 11/12/2026, texturas reduzidas para 1K):
+inimigos/roupas/ - Quaternius, Modular Character Outfits - Fantasy (Standard), CC0.
+inimigos/elfos/ e orcs/ - Quaternius, Characters - Fantasy Races Kit (Standard), Quaternius Asset License (QAL):
+  uso livre no jogo, sem credito; NAO redistribuir os arquivos como pacote (manter o repositorio privado).
+heroi/animacoes2.glb - Quaternius, Universal Animation Library 2 (Standard), CC0.
+inimigos/sapo/ - "Frog", Quaternius (poly.pizza/m/9Z2V8fpazF), CC0.
+inimigos/dragao/ - Quaternius, LowPoly Animated Monsters, CC0.
+inimigos/arvore/ - Tennessippi Studios, Treant Pack (tennessippistudios.itch.io/treant-pack), CC0.
+
+aderecos/ - Quaternius, Fantasy Props MegaKit (Standard), CC0.
+
+Mapa novo (baixados em 11/12/2026, texturas reduzidas para 1K):
+construcao/ - Quaternius, Medieval Village MegaKit (Standard), CC0.
+natureza/ - Quaternius, Stylized Nature MegaKit (Standard), CC0.
+
+animais/ - Quaternius, LowPoly Animated Animals (Farm Animals Animated), CC0 (quaternius.itch.io/lowpoly-animated-animals).
+
+../BinbunVFX/ e ../BinbunVFX_Vol2/ - Binbun3D (binbun3d.itch.io), efeitos 3D: Hit FX, Magic Projectiles, Elemental/Dark Magic, Electric, Status e Battle FX (versoes gratis), CC0 (licenca em cada pasta).
