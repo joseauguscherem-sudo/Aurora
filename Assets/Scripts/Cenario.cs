@@ -35,7 +35,7 @@ public partial class Jogo {
  }
  void Animar(Transform t,string parte){
     var a=t.GetComponentInChildren<Animation>(); if(!a)return;
-    foreach(AnimationState s in a)if(s.name.ToLowerInvariant().Contains(parte.ToLowerInvariant())){
+    foreach(AnimationState s in a)if(s.name.ToLowerInvariant().Contains(parte.ToLowerInvariant())&&!s.name.Contains("Crouch")&&!s.name.Contains("HitReact")){
        if(!a.IsPlaying(s.name)){
          s.wrapMode=parte=="Attack"||parte=="Shoot"?WrapMode.Once:WrapMode.Loop;
          a.CrossFade(s.name,.14f);

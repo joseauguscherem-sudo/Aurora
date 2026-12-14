@@ -11,7 +11,7 @@ s.render.resolution_y=740
 s.render.resolution_percentage=100
 s.world=bpy.data.worlds.new('Estúdio')
 s.world.color=(.12,.16,.21)
-for i,n in enumerate(['meshy_capitao','meshy_bandido_arco','elfo_arcanista','elfo_assassino','cultista','cervo','urso','lobo_alfa','javali_meshy','chefe_dragao_gelo']):
+for i,n in enumerate(['viajante','patrulheiro','elfo_arcanista','elfo_assassino','cultista','espirito_agua','cervo','urso','lobo_alfa','javali_meshy','chefe_dragao_gelo','meshy_capitao']):
     before=set(bpy.data.objects)
     old=set(bpy.data.actions)
     bpy.ops.import_scene.fbx(filepath=str(pathlib.Path.cwd()/'Assets/Resources/Arte'/(n+'.fbx')))
@@ -32,8 +32,8 @@ for i,n in enumerate(['meshy_capitao','meshy_bandido_arco','elfo_arcanista','elf
     h=hi-lo
     k=min(2.5/max(.001,h.z),2.7/max(.001,h.x,h.y))
     anchor.scale=(k,k,k)
-    anchor.rotation_euler.z=math.radians(155 if i==9 else -30 if i>=5 else 10)
-    anchor.location=Vector(((i%5-2)*3,0,0.3 if i>=5 else 3.45))-anchor.rotation_euler.to_matrix()@(k*Vector(((lo.x+hi.x)/2,(lo.y+hi.y)/2,lo.z)))
+    anchor.rotation_euler.z=math.radians(155 if i==10 else -30 if i>=6 else 10)
+    anchor.location=Vector(((i%6-2.5)*3,0,0.3 if i>=6 else 3.45))-anchor.rotation_euler.to_matrix()@(k*Vector(((lo.x+hi.x)/2,(lo.y+hi.y)/2,lo.z)))
     print(n,lo,hi)
 for p,w in [((-5,-6,8),1300),((6,-4,3),650),((0,3,9),1400)]:
     bpy.ops.object.light_add(type='AREA',location=p)
@@ -43,6 +43,6 @@ bpy.ops.object.camera_add(location=(0,-26,5.1))
 s.camera=bpy.context.object
 s.camera.rotation_euler=(Vector((0,0,3))-s.camera.location).to_track_quat('-Z','Y').to_euler()
 s.camera.data.type='ORTHO'
-s.camera.data.ortho_scale=15.6
+s.camera.data.ortho_scale=18.3
 s.render.filepath=str(pathlib.Path.cwd()/'Tools/inspecao.png')
 bpy.ops.render.render(write_still=True)

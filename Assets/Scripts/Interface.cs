@@ -47,11 +47,12 @@ public partial class Jogo {
      case Tela.Criar:
         Texto(90,192,"Nome do viajante",16,ouro);
         nome=GUI.TextField(new Rect(90,231,410,34),nome,18);
-        for(int j=0;j<6;j++)if(Botao(90+(j%2)*210,285+j/2*50,200,Caminhos.Familias[j],F==j))h.caminho=j*5;
+        for(int j=0;j<6;j++)if(Botao(90+(j%2)*210,285+j/2*50,200,Caminhos.Familias[j],F==j)){h.caminho=j*5;Vestir();}
+        for(int j=0;j<3;j++)if(Botao(707+142*j,603,136,new[]{"Da classe","Viajante","Patrulheiro"}[j],h.modelo==j)){h.modelo=j;Vestir();}
         Texto(90,443,"Cor do manto",16,claro);
         for(int j=0;j<6;j++){
             Caixa(250+40*j,445,32,26,tons[j]);if(h.cor==j)Caixa(250+40*j,474,32,3,ouro);
-            if(GUI.Button(new Rect(250+40*j,445,32,26),"",GUIStyle.none))h.cor=j;
+            if(GUI.Button(new Rect(250+40*j,445,32,26),"",GUIStyle.none)){h.cor=j;Vestir();}
         }
         if(Botao(90,505,410,"Começar como "+h.Classe.nome,true,nome.Trim().Length>0)){h.nome=nome.Trim();Entrar(slot,h);}
         if(Botao(90,562,410,"Voltar")){h=null;slot=0;Menu(Tela.Slots);}break;

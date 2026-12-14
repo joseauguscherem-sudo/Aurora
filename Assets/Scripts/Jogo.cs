@@ -50,7 +50,11 @@ public partial class Jogo : MonoBehaviour {
     QualitySettings.shadowDistance=34+qualidade*30;QualitySettings.antiAliasing=qualidade*2;
     AudioListener.volume=PlayerPrefs.GetFloat("som",.65f);
  }
- void Menu(Tela t){tela=t; Cursor.visible=t!=Tela.Mundo;Cursor.lockState=Cursor.visible?CursorLockMode.None:CursorLockMode.Locked;}
+ void Menu(Tela t){
+    tela=t; Cursor.visible=t!=Tela.Mundo;Cursor.lockState=Cursor.visible?CursorLockMode.None:CursorLockMode.Locked;
+    jogador.gameObject.SetActive(t!=Tela.Inicio&&t!=Tela.Slots);
+    if(t==Tela.Criar){montado=false;Vestir();}
+ }
  string Arquivo(int i){return Path.Combine(Application.persistentDataPath,"viajante-"+i+".json");}
  Heroi Ler(int i){
     foreach(string sufixo in new[]{"",".bak"}){
@@ -79,8 +83,8 @@ public partial class Jogo : MonoBehaviour {
  void Vestir(){
     if(corpo)Destroy(corpo.gameObject);
     if(sela)Destroy(sela.gameObject);
-    string[] trajes={"meshy_capitao","meshy_bandido_arco","elfo_arcanista","elfo_assassino","cultista","espirito_agua"};
-    corpo=Modelo(trajes[F],jogador,1.9f);
+    string[] trajes={"viajante","patrulheiro","elfo_arcanista","elfo_assassino","cultista","espirito_agua"};
+    corpo=Modelo(h.modelo==0?trajes[F]:h.modelo==1?"viajante":"patrulheiro",jogador,1.9f);
     foreach(var osso in corpo.GetComponentsInChildren<Transform>()){
        if(osso.name=="hand_r"&&F!=1 || osso.name=="hand_l"&&(F==1||F==3)){
           var item=Modelo(new[]{"espada_aprendiz","arco_cacador","cajado_aprendiz","adaga_aprendiz","guardiao","necromante"}[F],null,new[]{1.15f,1.42f,1.85f,.55f,1.7f,1.9f}[F]);
@@ -97,7 +101,14 @@ public partial class Jogo : MonoBehaviour {
  }
  void Aviso(string s){aviso=s;avisoAte=Time.unscaledTime+4;}
  void Update(){
-    if(tela==Tela.Inicio||tela==Tela.Slots||tela==Tela.Criar){
+    if(tela==Tela.Criar){
+        cam.transform.position=new Vector3(0,1.2f,-3);
+        cam.transform.LookAt(new Vector3(1.04f,1,0));
+        jogador.position=new Vector3(2.3f,0,0);
+        jogador.rotation=Quaternion.Euler(0,216+22*Mathf.Sin(Time.time*.55f),0);
+        return;
+    }
+    if(tela==Tela.Inicio||tela==Tela.Slots){
         cam.transform.position=new Vector3(14+Mathf.Sin(Time.time*.09f)*3,5,-15);
         cam.transform.LookAt(new Vector3(1,2,11));return;
     }
