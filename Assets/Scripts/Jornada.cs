@@ -6,7 +6,7 @@ public partial class Jogo {
  Transform destino;
  void Vila(){
     var lider=Modelo("elfo_arcanista",null,1.82f);lider.position=brenna;lider.forward=Vector3.back;Animar(lider,"Idle");
-    var artesao=Modelo("bandido_espadachim",null,1.92f);artesao.position=ferreiro;artesao.forward=Vector3.right;Animar(artesao,"Idle");
+    var artesao=Modelo("meshy_capitao",null,1.92f);artesao.position=ferreiro;artesao.forward=Vector3.right;Animar(artesao,"Idle");
     var fonte=new Vector3(5,0,9);
     Forma(PrimitiveType.Cylinder,fonte,new Vector3(4,.62f,4),Cor("908985"));
     Forma(PrimitiveType.Cylinder,fonte+Vector3.up*.63f,new Vector3(3.6f,.02f,3.6f),Cor("4eabbc"));

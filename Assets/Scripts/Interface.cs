@@ -108,6 +108,7 @@ public partial class Jogo {
     }
     if(Time.unscaledTime<avisoAte){Caixa(363,71,552,40,fundo);Texto(380,76,aviso,16,ouro);}
     Texto(449,682,montado?"Desça da montaria para atacar":"R   "+h.Classe.suprema,14,claro);
+    Texto(24,657,"Vida "+Mathf.CeilToInt(vida)+" / "+(int)MaxVida+"    •    Barreira "+Mathf.CeilToInt(escudo),15,claro);
  }
 }
 }

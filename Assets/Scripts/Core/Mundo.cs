@@ -23,7 +23,7 @@ public class Especie {
  new Especie("Ogro Esmagador","meshy_ogro_esmagador",Instinto.Colosso,3.8f),
  new Especie("Salamandra de Brasa","salamandra",Instinto.Emboscada,1),
  new Especie("Lenhador Oco","lenhador",Instinto.Guarda,2.25f),
- new Especie("Vigia da Estrada","bandido_atirador",Instinto.Distancia,1.85f),
+ new Especie("Vigia da Estrada","meshy_bandido_arco",Instinto.Distancia,1.85f),
  new Especie("Lobisomem","lobisomem",Instinto.Matilha,2.85f),
  new Especie("Ancestral de Fogo","chefe_dragao_fogo",Instinto.Fogo,7),
  new Especie("Ancestral do Gelo","chefe_dragao_gelo",Instinto.Gelo,7),

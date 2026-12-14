@@ -43,6 +43,7 @@ public partial class Jogo : MonoBehaviour {
     jogador=new GameObject("Viajante").transform;
     audioJogo=gameObject.AddComponent<AudioSource>();
     Mundo(); Menu(Tela.Inicio);
+    if(Array.IndexOf(Environment.GetCommandLineArgs(),"--prova-aurora")>=0)StartCoroutine(Prova());
  }
  void Ajustar(){
     RenderSettings.fogStartDistance=60+qualidade*55;RenderSettings.fogEndDistance=190+qualidade*100;
@@ -61,7 +62,7 @@ public partial class Jogo : MonoBehaviour {
     }return null;
  }
  void Salvar(){
-    if(h==null || slot<1)return;
+    if(h==null || slot<1||emProva)return;
     try{
      var p=Arquivo(slot);File.WriteAllText(p+".tmp",JsonUtility.ToJson(h,true));
      if(File.Exists(p))File.Replace(p+".tmp",p,p+".bak");else File.Move(p+".tmp",p);
@@ -78,7 +79,7 @@ public partial class Jogo : MonoBehaviour {
  void Vestir(){
     if(corpo)Destroy(corpo.gameObject);
     if(sela)Destroy(sela.gameObject);
-    string[] trajes={"bandido_espadachim","bandido_atirador","elfo_arcanista","elfo_assassino","cultista","elfo_arcanista"};
+    string[] trajes={"meshy_capitao","meshy_bandido_arco","elfo_arcanista","elfo_assassino","cultista","espirito_agua"};
     corpo=Modelo(trajes[F],jogador,1.9f);
     foreach(var osso in corpo.GetComponentsInChildren<Transform>()){
        if(osso.name=="hand_r"&&F!=1 || osso.name=="hand_l"&&(F==1||F==3)){

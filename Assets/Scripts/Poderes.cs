@@ -55,6 +55,13 @@ public partial class Jogo {
     Vector3 centro=alvo==null?p+jogador.forward*4:alvo.t.position;
     float escala=c.Escala(m);
     float raio=sup?(divino?55:10+escala*2):k==0?1:3+k;
+    if(k==1&&F==0)centro=p;
+    if(k==1&&F==1)raio=8;
+    if(k==1&&F==3&&alvo!=null){
+       jogador.position=Livre(centro+jogador.forward*1.7f);
+       jogador.forward=-jogador.forward;yaw+=180;protegido=tempo+.45f;
+    }
+    if(k==1&&F==4)escudo+=Mathf.Min(Mathf.Max(0,40-escudo),10);
     if(k==2){
        if(F==0||F==3){jogador.position=Livre(Vector3.MoveTowards(p,centro,Mathf.Min(6,Mathf.Max(0,(p-centro).magnitude-2))));protegido=tempo+.4f;}
        if(F==1)jogador.position=Livre(p-jogador.forward*4);
@@ -73,7 +80,13 @@ public partial class Jogo {
     foreach(var b in inimigos){
        if(b.hp<=0)continue;
        var v=b.t.position-centro;
-       if(k==0?b!=alvo:v.magnitude>raio)continue;
+       if(k==1&&F==1){
+         var rumo=b.t.position-p;
+         if(rumo.magnitude>30||Vector3.Dot(jogador.forward,rumo.normalized)<.85f)continue;
+         StartCoroutine(Rastro(p+Vector3.up,b.t.position+Vector3.up,cor));
+       }else if(k==0?b!=alvo:v.magnitude>raio)continue;
+       if(k==1&&F==2)b.parado=tempo+1;
+       if(k==1&&F==5)b.dot=tempo+3;
        float dano=(17+2*h.Nivel+h.forja*3)*(1+k*.37f)*(sup?2.2f*escala:1);
        if(k>0){
         switch(dom){
@@ -105,7 +118,8 @@ public partial class Jogo {
     string id=dom==Dom.Dragao?"chefe_dragao_raio":dom==Dom.Fera?"lobo_alfa":dom==Dom.Mortos?"lobisomem":dom==Dom.Elementais?"arvore_meshy":"espirito_agua";
     var t=Modelo(id,null,2.5f);t.position=p;
     float fim=tempo+8,vez=tempo;
-    while(tempo<fim&&h==dono&&tela!=Tela.Inicio){
+    var rodada=inimigos;
+    while(tempo<fim&&h==dono&&tela!=Tela.Inicio&&rodada==inimigos){
        var b=MaisProximo(t.position,19);
        if(b!=null&&tela==Tela.Mundo){
           t.position=Vector3.MoveTowards(t.position,b.t.position,7*Time.deltaTime);
