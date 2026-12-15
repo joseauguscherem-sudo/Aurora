@@ -59,6 +59,7 @@ public partial class Jogo {
  }
  // Verdadeiro somente se a morte do personagem substituiu a lista de adversários.
  bool DanoDoRival(Inimigo a){
+    if(emProva)AuditarDano(a);
     if(Defender(a))return false;
     float dano=(8+1.3f*a.nivel)*a.memoria.Bonus*(a.chefe?1.35f:1);
     if(a.e.ia==Instinto.Fogo||a.e.ia==Instinto.Vulcao)dano+=6;

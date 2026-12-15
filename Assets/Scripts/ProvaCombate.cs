@@ -63,6 +63,7 @@ public partial class Jogo {
        if(vida<antes-.01f){r.danos++;if(r.danoEm<0)r.danoEm=tempo;}
        bool ativo=a.impacto>0;
        if(ativo&&!r.estavaAtivo){
+          ConferirMarca(a);
           r.avisos++;r.inicios.Add(tempo);r.formas.Add(a.golpe.linha);r.atrasos.Add(a.golpe.atraso);r.raios.Add(a.golpe.raio);
           if(r.avisos==1){r.avisoEm=tempo;r.impactoPrevisto=a.impacto;r.linha=a.golpe.linha;r.raio=a.golpe.raio;r.atraso=a.golpe.atraso;
              r.ataque=a.corpo.perfil.ataque;r.aviso=a.corpo.perfil.aviso;}
@@ -81,7 +82,61 @@ public partial class Jogo {
  void Sair(Registro r,float depois){
     if(r.avisoEm>=0&&tempo>=r.avisoEm+depois){direcaoProva=Vector3.right;provaAndar=true;}
  }
- IEnumerator ProvaCombate(){
+ // Auditor: cada dano é conferido de forma independente da regra que o liberou.
+ readonly List<string> alertas=new List<string>();
+ readonly Dictionary<Inimigo,float> danoPorImpacto=new Dictionary<Inimigo,float>();
+ void Alertar(string texto){if(!alertas.Contains(texto))alertas.Add(texto);}
+ void AuditarDano(Inimigo a){
+    string quem=a.e.nome+" ("+a.corpo.perfil.ataque+")";
+    var p=jogador.position;
+    if(tempo+.001f<a.impacto)Alertar(quem+": dano antes do contato");
+    if(!CaminhoAberto(a.origem,p))Alertar(quem+": dano através de cobertura");
+    if(tempo<protegido)Alertar(quem+": dano durante a proteção da esquiva");
+    if(!Perigo.Contem(p.x,p.z,a.origem.x,a.origem.z,a.alvo.x,a.alvo.z,a.golpe.raio+.01f,a.golpe.linha))Alertar(quem+": dano fora da área de perigo");
+    if(danoPorImpacto.TryGetValue(a,out var antes)&&Mathf.Abs(antes-a.impacto)<.0005f)Alertar(quem+": mais de um dano no mesmo golpe");
+    danoPorImpacto[a]=a.impacto;
+ }
+ // O desenho no chão tem que ser a área que machuca: mesma largura e mesmo comprimento, nem maior nem menor.
+ void ConferirMarca(Inimigo a){
+    if(!a.marca)return;
+    string quem=a.e.nome+" ("+a.corpo.perfil.ataque+")";
+    float menor=float.MaxValue,maior=0;int pontos=0;
+    foreach(var lr in a.marca.GetComponentsInChildren<LineRenderer>()){
+       if(lr.gameObject.name!="Borda")continue;
+       for(int i=0;i<lr.positionCount;i++){
+          var v=lr.GetPosition(i);
+          float d=Perigo.Distancia(v.x,v.z,a.origem.x,a.origem.z,a.alvo.x,a.alvo.z,a.golpe.linha);
+          menor=Mathf.Min(menor,d);maior=Mathf.Max(maior,d);pontos++;
+       }
+    }
+    float raio=a.golpe.raio;
+    if(pontos==0)Alertar(quem+": aviso sem desenho de área");
+    else if(Mathf.Abs(maior-raio)>.06f||(!a.golpe.linha&&Mathf.Abs(menor-raio)>.06f))
+       Alertar(quem+": a área desenhada não é a área de dano (desenho "+menor.ToString("0.00")+" a "+maior.ToString("0.00")+" m, dano "+raio.ToString("0.00")+" m)");
+ }
+ // Todas as 24 espécies, no mesmo pátio: parada diante do golpe e saindo de lado. Só as regras de contato são exigidas.
+ IEnumerator VarrerEspecies(){
+    h.caminho=0;treino=true;Entrar(0,h);fase=2;
+    int semAtaque=0;var linhas=new List<string>();var apertadas=new List<string>();
+    foreach(var e in Especie.Lista){
+       var parado=new Registro();
+       yield return Cenario(parado,e,new Vector3(0,0,3),new Vector3(0,0,-5),14,Parado,true,.6f,e.Dragao?6000:65);
+       var lado=new Registro();
+       yield return Cenario(lado,e,new Vector3(0,0,3),new Vector3(0,0,-5),14,(x,t)=>Sair(x,.3f),true,.6f,e.Dragao?6000:65);
+       if(parado.avisos==0)semAtaque++;
+       else{
+          // Folga de fuga correndo (5,8 m/s) com 0,3 s de reação: metros além da borda da área.
+          float folga=5.8f*(parado.atraso-.3f)-parado.raio;
+          if(folga<.5f)apertadas.Add(e.nome+" (aviso "+parado.atraso.ToString("0.00")+" s, raio "+parado.raio.ToString("0.0")+" m, folga "+folga.ToString("0.00")+" m)");
+       }
+       string resumo=e.nome+": parado "+(parado.avisos==0?"não atacou em 14 s":parado.danosNoPrimeiroGolpe>0?"foi acertado":"o golpe errou")
+          +" (aviso "+(parado.avisos==0?"-":(parado.impactoPrevisto-parado.avisoEm).ToString("0.00")+"s")+", "+(parado.avisos==0?"-":parado.linha?"linha":"círculo")+" raio "+parado.raio.ToString("0.0")+"); saindo de lado "+(lado.avisos==0?"não atacou":lado.danosNoPrimeiroGolpe>0?"foi acertado":"escapou");
+       linhas.Add(resumo);Debug.Log("VARREDURA "+resumo);
+    }
+    if(apertadas.Count>0)Debug.LogWarning("COMBATE ACHADO fuga apertada: correndo, com 0,3 s de reação, o herói sai da área com folga menor que 0,5 m em "+apertadas.Count+" espécie(s); só a esquiva resolve: "+string.Join("; ",apertadas.ToArray()));
+    if(semAtaque>0)Debug.LogWarning("COMBATE ACHADO "+semAtaque+" espécie(s) não atacaram o herói parado em 14 s no pátio");
+    Conferir(linhas.Count==Especie.Lista.Length,"varredura das 24 espécies","cada espécie rodou parada e de lado, "+semAtaque+" sem ataque");
+ } IEnumerator ProvaCombate(){
     emProva=true;Application.runInBackground=true;Time.captureFramerate=30;
     falhasCombate=cenariosCombate=0;
     h=new Heroi{nome="Teste",caminho=0};treino=true;
@@ -175,10 +230,12 @@ public partial class Jogo {
     Debug.Log("Fúria, sequência de golpes (forma, raio/aviso) de fogo, gelo e raio: "+string.Join(" | ",new List<string>(furias).ToArray()));
     if(assinaturaFuria.Count<3)Debug.LogWarning("COMBATE ACHADO na fúria os dragões de fogo, gelo e raio fazem exatamente os mesmos golpes (mesma forma, raio e aviso); só a cor e o efeito mudam");
     Debug.Log("Registro de gestos: "+string.Join(" ; ",new List<string>(atqs.Keys).ConvertAll(k=>k+"="+atqs[k]).ToArray()));
+    yield return VarrerEspecies();
     yield return CenarioRampa(javali);
     // ---- Bestiário aberto pela pausa, câmera lenta e retorno ----
     yield return ConferirBestiarioPelaPausa();
     yield return ConferirTrocaDeCaminho();
+    Conferir(alertas.Count==0,"auditor de contato","nenhum dano antes do contato, através de cobertura, durante a esquiva, fora da área de perigo ou repetido no mesmo golpe, e todas as áreas desenhadas coincidem com a área de dano"+(alertas.Count==0?"":": "+string.Join(" | ",alertas.ToArray())));
     LimparArena();Time.captureFramerate=0;
     Debug.Log("Prova de combate concluída: "+cenariosCombate+" verificações, "+falhasCombate+" falhas");
     if(falhasCombate>0){Application.Quit(50);yield break;}
