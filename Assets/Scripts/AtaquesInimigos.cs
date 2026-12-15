@@ -30,9 +30,7 @@ public partial class Jogo {
        float u=Investida.Fracao(tempo-a.impacto,duracao);
        var anterior=a.t.position;
        var novo=Livre(Vector3.Lerp(a.origem,a.alvo,u));
-       var delta=novo-anterior;
-       var ateHeroi=jogador.position-anterior;
-       atingiu=!a.jaAcertou&&Investida.Alcancou(ateHeroi.x,ateHeroi.z,delta.x,delta.z,a.golpe.raio);
+       atingiu=Investida.Passou(anterior.x,anterior.z,novo.x,novo.z,jogador.position.x,jogador.position.z,a.golpe.raio,a.jaAcertou);
        a.t.position=novo;
        var g=a.corpo.perfil;
        a.corpo.Mostrar(g.ataque,g.ponto*u);
@@ -45,7 +43,7 @@ public partial class Jogo {
     }
     if(atingiu){
        a.jaAcertou=true;
-       if(tempo>=protegido&&CaminhoAberto(a.origem,jogador.position)&&DanoDoRival(a))return true;
+       if(Investida.Machuca(tempo,protegido,CaminhoAberto(a.origem,jogador.position))&&DanoDoRival(a))return true;
     }
     if(!terminou)return false;
     RemoverAviso(a);FinalizarGesto(a);

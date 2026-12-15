@@ -41,6 +41,20 @@ public partial class Jogo {
        }
        s.normalizedTime=Mathf.Clamp01(fase);
     }
+    // Aplica uma pose na hora, sem mistura entre clipes, para medir a malha. Chame Restaurar depois.
+    public bool Amostrar(string nome,float fase){
+       if(!anim||nome==null||!clipes.TryGetValue(nome,out var s))return false;
+       foreach(var outro in clipes.Values){outro.enabled=false;outro.weight=0;}
+       s.enabled=true;s.weight=1;s.wrapMode=WrapMode.ClampForever;s.speed=0;
+       s.normalizedTime=Mathf.Clamp01(fase);
+       anim.Sample();
+       return true;
+    }
+    public void Restaurar(){
+       if(!anim)return;
+       foreach(var s in clipes.Values){s.enabled=false;s.weight=0;}
+       anim.Stop();atual=null;Mostrar(perfil.descanso,0);
+    }
     public void Andar(float metros,float dt){
        var nome=metros>.05f?(metros>2?perfil.corrida:perfil.passo):perfil.descanso;
        if(!clipes.TryGetValue(nome,out var s))return;

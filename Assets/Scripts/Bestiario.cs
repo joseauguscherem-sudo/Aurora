@@ -1,4 +1,5 @@
 using UnityEngine;
+using System.Collections.Generic;
 namespace Aurora {
 public partial class Jogo {
  Tela origemLivro;
@@ -44,9 +45,127 @@ public partial class Jogo {
     t.localPosition=Vector3.zero;
     exemplar=new Inimigo{t=t,e=e,memoria=new Rival()};
     PrepararRival(exemplar);
+    AjustarQuadro(exemplar);
     giroPagina=216;tempoPagina=0;rodadaPagina=0;
     fundoEstudio.SetColor("_Tonalidade",TomRival(exemplar));
     ExibirExemplar(0);
+ }
+ // Todas as poses que o livro pode mostrar. O último campo é falso para a queda, que não define chão nem topo.
+ static List<(string clipe,float fase,bool vivo)> PosesDaEspecie(Especie e){
+    var lista=new List<(string,float,bool)>();var vistos=new HashSet<string>();
+    for(int v=0;v<4;v++){
+       var g=GestosDaEspecie.Escolher(e,v%2==0,v/2);
+       foreach(var n in new[]{g.descanso,g.passo,g.corrida,g.aviso,g.ataque,g.reacao}){
+          if(n==null)continue;
+          foreach(float f in new[]{0f,.25f,.5f,.75f,1f})if(vistos.Add(n+"@"+f))lista.Add((n,f,true));
+       }
+       if(g.queda!=null)foreach(float f in new[]{0f,.25f,.5f,.75f,1f})if(vistos.Add(g.queda+"@"+f))lista.Add((g.queda,f,false));
+    }
+    return lista;
+ }
+ // Pontos da malha na pose atual, no máximo cerca de 12 mil por pele para manter a medição barata.
+ // BakeMesh(malha,true) devolve o espaço local verdadeiro do renderer; o TransformPoint aplica a escala de 100 do FBX
+ // e a do suporte, como na tela. Com false os vértices já vêm em escala de mundo e o TransformPoint os inflaria por 100.
+ static IEnumerable<Vector3> PontosDaPose(Inimigo a,Mesh malha){
+    foreach(var pele in a.t.GetComponentsInChildren<SkinnedMeshRenderer>(true)){
+       pele.BakeMesh(malha,true);var v=malha.vertices;int passo=Mathf.Max(1,v.Length/12000);
+       for(int k=0;k<v.Length;k+=passo)yield return pele.transform.TransformPoint(v[k]);
+    }
+ }
+ const int fasesDoPiso=5;
+ // Medidas de um clipe em fases uniformes, sem nenhum ajuste: ponto mais baixo e centro horizontal do corpo.
+ sealed class PoseMedida{
+    public readonly float[] baixo=new float[fasesDoPiso],cx=new float[fasesDoPiso],cz=new float[fasesDoPiso];
+ }
+ sealed class MedidaLivro{
+    public float alto=-999,raio;
+    public readonly Dictionary<string,PoseMedida> poses=new Dictionary<string,PoseMedida>();
+    public float maiorPiso;
+ }
+ readonly Dictionary<string,MedidaLivro> medidasLivro=new Dictionary<string,MedidaLivro>();
+ MedidaLivro medidaAtual;
+ Vector3 baseLivro;
+ float reducaoLivro=1;
+ // Mede todas as poses da espécie, em metros no espaço do modelo, ignorando 0,5% de vértices soltos nas pontas.
+ MedidaLivro MedirLivro(Inimigo a){
+    if(medidasLivro.TryGetValue(a.e.modelo,out var salva))return salva;
+    var m=new MedidaLivro();
+    var malha=new Mesh();var xs=new List<float>();var ys=new List<float>();var zs=new List<float>();
+    foreach(var (clipe,fase,vivo) in PosesDaEspecie(a.e)){
+       if(!a.corpo.Amostrar(clipe,fase))continue;
+       xs.Clear();ys.Clear();zs.Clear();
+       foreach(var w in PontosDaPose(a,malha)){
+          var p=a.t.InverseTransformPoint(w);xs.Add(p.x);ys.Add(p.y);zs.Add(p.z);
+       }
+       if(ys.Count==0)continue;
+       var ax=xs.ToArray();var ay=ys.ToArray();var az=zs.ToArray();
+       System.Array.Sort(ax);System.Array.Sort(ay);System.Array.Sort(az);
+       float baixo=Enquadre.Percentil(ay,ay.Length,.005f),alto=Enquadre.Percentil(ay,ay.Length,.995f);
+       // Centro horizontal da pose: o clipe pode deslocar a raiz, e isso não é tamanho do corpo.
+       float cx=(Enquadre.Percentil(ax,ax.Length,.005f)+Enquadre.Percentil(ax,ax.Length,.995f))/2;
+       float cz=(Enquadre.Percentil(az,az.Length,.005f)+Enquadre.Percentil(az,az.Length,.995f))/2;
+       if(!m.poses.TryGetValue(clipe,out var pose)){pose=new PoseMedida();m.poses[clipe]=pose;}
+       int f=Mathf.Clamp(Mathf.RoundToInt(fase*(fasesDoPiso-1)),0,fasesDoPiso-1);
+       pose.baixo[f]=baixo;pose.cx[f]=cx;pose.cz[f]=cz;
+       var distancias=new float[ax.Length];
+       for(int k=0;k<ax.Length;k++){
+          // Distância ao centro da pose; a lista de pontos tem a mesma ordem das listas originais.
+          distancias[k]=Mathf.Sqrt((xs[k]-cx)*(xs[k]-cx)+(zs[k]-cz)*(zs[k]-cz));
+       }
+       System.Array.Sort(distancias);
+       float levanta=Mathf.Max(0,-baixo);
+       m.maiorPiso=Mathf.Max(m.maiorPiso,levanta);
+       m.alto=Mathf.Max(m.alto,alto+levanta);
+       m.raio=Mathf.Max(m.raio,Enquadre.Percentil(distancias,distancias.Length,.995f));
+    }
+    Destroy(malha);a.corpo.Restaurar();
+    return medidasLivro[a.e.modelo]=m;
+ }
+ // Posiciona o corpo para a pose indicada: centrado na plataforma, com a base tocando o chão sem atravessá-lo,
+ // em qualquer clipe e fase.
+ void AplicarPose(Inimigo a,string clipe,float fase){
+    var deslocamento=Vector3.zero;
+    if(clipe!=null&&medidaAtual!=null&&medidaAtual.poses.TryGetValue(clipe,out var pose)){
+       deslocamento=new Vector3(-Enquadre.Interpolar(pose.cx,fase),Enquadre.Piso(pose.baixo,fase),-Enquadre.Interpolar(pose.cz,fase));
+    }
+    a.t.GetChild(0).localPosition=baseLivro+deslocamento*reducaoLivro;
+ }
+ // O Modelo escala e aterra pela pose de bind. Aqui o conjunto das poses reais manda: encolhe se algo sai do quadro
+ // e, pose a pose, levanta o que atravessaria a plataforma.
+ void AjustarQuadro(Inimigo a){
+    var m=medidaAtual=MedirLivro(a);
+    float reducao=reducaoLivro=Enquadre.Reduzir(m.alto,m.raio);
+    var suporte=a.t.GetChild(0);
+    suporte.localPosition*=reducao;
+    suporte.localScale*=reducao;
+    baseLivro=suporte.localPosition;
+    Debug.Log("ENQUADRE ajuste "+a.e.modelo+" redução "+reducao.ToString("0.00")+" (topo "+m.alto.ToString("0.00")+" raio "+m.raio.ToString("0.00")+" maior piso "+m.maiorPiso.ToString("0.00")+")");
+ }
+ // Confere no quadro real da câmera, sem usar as medidas do ajuste: nenhuma pose, em nenhum giro, sai da área do modelo
+ // nem afunda na plataforma. Tolera 1% dos pontos por pose, para pontas soltas que não são o corpo.
+ string ConferirQuadroLivro(Inimigo a){
+    var malha=new Mesh();var falhas=new HashSet<string>();
+    float chao=centroEstudio.y-.03f;var giroOriginal=a.t.localRotation;
+    var suporte=a.t.GetChild(0);
+    foreach(var (clipe,fase,vivo) in PosesDaEspecie(a.e)){
+       if(!a.corpo.Amostrar(clipe,fase))continue;
+       AplicarPose(a,clipe,fase);
+       for(int g=0;g<4;g++){
+          a.t.localRotation=Quaternion.Euler(0,g*90,0);
+          int total=0,fora=0,fundo=0,esq=0,dir=0,sob=0,topo=0;
+          foreach(var w in PontosDaPose(a,malha)){
+             var vp=cam.WorldToViewportPoint(w);total++;
+             bool e1=vp.x<.41f,e2=vp.x>.995f,e3=vp.y<.29f,e4=vp.y>.985f;
+             if(e1||e2||e3||e4)fora++;
+             if(e1)esq++;if(e2)dir++;if(e3)sob++;if(e4)topo++;
+             if(w.y<chao)fundo++;
+          }
+          if(fora>total*.01f)falhas.Add("fora do quadro em "+clipe+" (giro "+g*90+", "+fora+"/"+total+": esq "+esq+" dir "+dir+" baixo "+sob+" cima "+topo+")");
+          if(fundo>total*.01f)falhas.Add("abaixo da plataforma em "+clipe+" ("+fundo+"/"+total+")");
+       }
+    }
+    Destroy(malha);a.t.localRotation=giroOriginal;suporte.localPosition=baseLivro;a.corpo.Restaurar();
+    return falhas.Count==0?null:string.Join("; ",falhas);
  }
  void ExibirExemplar(float dt){
     var a=exemplar;
@@ -75,6 +194,8 @@ public partial class Jogo {
           a.corpo.Mostrar(g.ataque,fase);
        }
     }
+    string clipeAtual=a.corpo.atual;
+    AplicarPose(a,clipeAtual,clipeAtual!=null&&a.corpo.clipes.TryGetValue(clipeAtual,out var estado)?estado.normalizedTime:0);
  }
  void Folhear(){
     if(Input.GetKeyDown(KeyCode.Escape)){FecharBestiario();return;}

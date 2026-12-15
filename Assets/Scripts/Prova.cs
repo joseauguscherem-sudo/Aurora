@@ -142,8 +142,9 @@ public partial class Jogo {
     File.WriteAllBytes(Path.Combine(Application.temporaryCachePath,"Aurora-"+nome+".png"),img.EncodeToPNG());
     Destroy(img);
  }
+ int quadrosFora;
  IEnumerator ConferirCatalogo(bool fotos){
-    var antes=jogador.position;
+    var antes=jogador.position;quadrosFora=0;
     AbrirBestiario();Time.captureFramerate=30;
     if(fotos)for(int k=0;k<18;k++)yield return null;
     for(int i=0;i<Especie.Lista.Length;i++){
@@ -157,6 +158,9 @@ public partial class Jogo {
           }
        }
        yield return null;
+       string fora=ConferirQuadroLivro(a);
+       if(fora!=null){Debug.LogError("ENQUADRE "+a.e.modelo+": "+fora);quadrosFora++;}
+       else Debug.Log("ENQUADRE OK "+a.e.modelo);
        if(fotos){
           yield return Foto("quadroEspecie"+i);
           if(i==0||i==1||i==2||i==5||i==16){
@@ -175,6 +179,7 @@ public partial class Jogo {
     }
     FecharBestiario();Time.captureFramerate=0;
     if(tela!=Tela.Inicio||jogador.position!=antes||exemplar!=null){Debug.LogError("Saída do bestiário");Application.Quit(42);yield break;}
+    if(quadrosFora>0){Debug.LogError("Bestiário com "+quadrosFora+" espécie(s) fora do quadro");Application.Quit(43);yield break;}
     Debug.Log("Bestiário validado para "+Especie.Lista.Length+" espécies");
  }
  IEnumerator Prova(){
