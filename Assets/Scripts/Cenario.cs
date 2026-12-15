@@ -97,6 +97,8 @@ public partial class Jogo {
                 m.EnableKeyword("_ALPHATEST_ON");m.SetFloat("_Cull",0);
                 m.renderQueue=2450;m.color=Cor("aabb85");
              }
+             if(dados.nome.Contains("Lona acolchoada"))m.color=Cor("782c39");
+             if(dados.nome.Contains("Couro encerado"))m.color=Cor("422f28");
              if(dados.nome.Contains("Hair"))m.color=Cor("573426");
              importados[key]=m;
           }

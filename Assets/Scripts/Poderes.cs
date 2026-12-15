@@ -42,20 +42,28 @@ public partial class Jogo {
  void Poderes(){
     sol.intensity=tempo<divinoAte?.32f:1.16f;
     if(montado)return;
+    if(pendente>=0){
+       if(tempo>=contato)ResolverGolpe();
+       return;
+    }
     int k=Input.GetKeyDown(KeyCode.R)?4:Input.GetKeyDown(KeyCode.F)?3:Input.GetKeyDown(KeyCode.E)?2:Input.GetKeyDown(KeyCode.Q)?1:Input.GetMouseButton(0)?0:-1;
     if(provaAtacar)k=0;
     if(provaSuprema)k=4;
     if(k<0||tempo<espera[k]||tempo<ataqueAte||tempo<esquiva)return;
     int m=h.Maestria(F);if(!treino&&k>m){Aviso("Requer maestria "+k);return;}
-    var c=h.Classe;var dom=c.dom;bool sup=k==4;bool divino=sup&&c.Divino(m);
-    var cor=tons[F];Vector3 p=jogador.position;
+    bool sup=k==4;bool divino=sup&&h.Classe.Divino(m);
+    Vector3 p=jogador.position;
     bool perto=F==0||F==3;
     float alcance=perto?4:26;
     var alvo=MaisProximo(p,sup?42:alcance+(k>0?7:0));
     if(k==0&&alvo==null)return;
-    ataqueAte=tempo+(F==3?.27f:.47f);
+    IniciarGolpe(k,alvo,perto,sup);
     espera[k]=tempo+new[]{.25f,3,6,11,divino?65:28}[k];
-    Animar(corpo,perto?"Attack":"Shoot");
+ }
+ void AplicarGolpe(int k,Inimigo alvo,bool perto){
+    int m=h.Maestria(F);var c=h.Classe;var dom=c.dom;
+    bool sup=k==4,divino=sup&&c.Divino(m);
+    var cor=tons[F];var p=jogador.position;
     Som(sup?"explosao":perto?"acerto":F==1?"arco_soltar":"carga_pronta");
     Vector3 centro=alvo==null?p+jogador.forward*4:alvo.t.position;
     float escala=c.Escala(m);
@@ -83,7 +91,7 @@ public partial class Jogo {
     if(F==5&&(sup||k==2||k==1))StartCoroutine(Invocar(centro,dom,h));
     bool revide=F==0&&k==1&&contra>tempo;
     if(revide){contra=0;raio=6;}
-    if(k==0){combo=tempo-ultimoCorte<1.05f?(combo+1)%3:0;ultimoCorte=tempo;}
+
     if(F==0||F==3)StartCoroutine(Cortar(p,jogador.rotation,cor,k>0?2:combo));
     Explodir(centro+Vector3.up*.8f,cor,sup?4:revide?2.4f:k>0?1.5f:.78f,F);
     if(treino&&k>0)QuebrarVasos(centro,raio);

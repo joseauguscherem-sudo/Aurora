@@ -19,6 +19,7 @@ public partial class Jogo {
     return liberado&&GUI.Button(r,"",GUIStyle.none);
  }
  void OnGUI(){
+    if(filmar)return;
     float fator=Mathf.Min(Screen.width/1280f,Screen.height/720f);
     GUI.matrix=Matrix4x4.TRS(new Vector3((Screen.width-1280*fator)/2,(Screen.height-720*fator)/2,0),Quaternion.identity,Vector3.one*fator);
     if(tela==Tela.Mundo){Hud(fator);return;}
@@ -49,6 +50,7 @@ public partial class Jogo {
         nome=GUI.TextField(new Rect(90,231,410,34),nome,18);
         for(int j=0;j<6;j++)if(Botao(90+(j%2)*210,285+j/2*50,200,Caminhos.Familias[j],F==j)){h.caminho=j*5;Vestir();}
         for(int j=0;j<3;j++)if(Botao(707+142*j,603,136,new[]{"Da classe","Viajante","Patrulheiro"}[j],h.modelo==j)){h.modelo=j;Vestir();}
+        Caixa(707,655,420,34,fundo);Texto(723,658,"Segure o botão direito e arraste para girar",15,claro);
         Texto(90,443,"Cor do manto",16,claro);
         for(int j=0;j<6;j++){
             Caixa(250+40*j,445,32,26,tons[j]);if(h.cor==j)Caixa(250+40*j,474,32,3,ouro);

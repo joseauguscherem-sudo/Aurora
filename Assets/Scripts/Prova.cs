@@ -21,9 +21,11 @@ public partial class Jogo {
        Application.Quit(0);
     }catch(System.Exception e){Debug.LogError(e);Application.Quit(10);}
  }
+ bool filmar;
  bool provaAndar,provaAtacar,provaSuprema;
  IEnumerator Foto(string nome){
-    for(int i=0;i<(nome=="corte"||nome.StartsWith("suprema")?1:24);i++)yield return null;
+    int quadros=nome.StartsWith("quadro")?0:nome=="corte"||nome.StartsWith("suprema")?1:nome.StartsWith("visual")?5:12;
+    for(int i=0;i<quadros;i++)yield return null;
     yield return new WaitForEndOfFrame();
     var img=ScreenCapture.CaptureScreenshotAsTexture();
     if(!img){
@@ -39,21 +41,37 @@ public partial class Jogo {
  }
  IEnumerator Prova(){
     emProva=true;Application.runInBackground=true;
+    if(Resources.LoadAll<AnimationClip>("Arte/mov_animacoes2").Length<6){Debug.LogError("Biblioteca incompleta");Application.Quit(21);yield break;}
     yield return Foto("menu");
     var viajante=new Heroi{nome="Teste",chefes=1};
     viajante.Memoria(1).Venceu(true);
     var copia=JsonUtility.FromJson<Heroi>(JsonUtility.ToJson(viajante));
     if(copia.Memoria(1).vitorias!=1){Debug.LogError("Falha na memória JSON");Application.Quit(2);yield break;}
     h=copia;Menu(Tela.Criar);yield return Foto("criacao");
-    treino=true;Entrar(0,copia);yield return Foto("patio");
+    for(int j=1;j<6;j++){h.caminho=j*5;Vestir();yield return Foto("visual"+j);}
+    h.caminho=0;treino=true;Entrar(0,copia);yield return Foto("patio");
+    if(System.Array.IndexOf(System.Environment.GetCommandLineArgs(),"--filmar")>=0){
+       Time.captureFramerate=24;filmar=true;provaAtacar=true;
+       inimigos[0].hp=inimigos[0].max=5000;
+       for(int i=0;i<96;i++){
+          if(i==40)provaAtacar=false;
+          if(i==52){esquiva=tempo+.28f;impulso=Vector3.right;}
+          if(i==62)provaAndar=true;
+          yield return Foto("quadro"+i.ToString("D3"));
+       }
+       Application.Quit(0);yield break;
+    }
     for(int f=0;f<6;f++){
+       if(pecas[1].GetChild(1).localScale.x>.15f||!maoCorda||!maoArco||!peito||!cintura){Debug.LogError("Traje inválido");Application.Quit(22);yield break;}
        if(F!=f){Application.Quit(6);yield break;}
-       provaAtacar=true;float fim=tempo+.13f;while(tempo<fim)yield return null;provaAtacar=false;
+       provaAtacar=true;yield return null;provaAtacar=false;
+       if(pendente!=0||inimigos[0].hp<65){Debug.LogError("Golpe sem preparação");Application.Quit(20);yield break;}
+       while(pendente>=0)yield return null;
        if(inimigos[0].hp>=65||h.xp>0){Debug.LogError("Treino inválido "+f);Application.Quit(7);yield break;}
        Debug.Log("Treino validado "+Caminhos.Familias[F]);
        if(f==0)yield return Foto("corte");
        while(tempo<ataqueAte)yield return null;
-       provaSuprema=true;yield return null;provaSuprema=false;
+       provaSuprema=true;yield return null;provaSuprema=false;while(pendente>=0)yield return null;
        if(fase==0 && inimigos[0].hp>0){Debug.LogError("Suprema falhou "+f);Application.Quit(8);yield break;}
        yield return new WaitForSeconds(.39f);
        yield return Foto("suprema"+f);
@@ -75,6 +93,7 @@ public partial class Jogo {
     provaAtacar=true;ate=tempo+.33f;
     while(tempo<ate)yield return null;
     provaAtacar=false;
+    while(pendente>=0)yield return null;
     if(inimigos[0].hp>=inimigos[0].max){Debug.LogError("Falha no contato com o lobo");Application.Quit(4);yield break;}
     Debug.Log("Dano validado: "+(inimigos[0].max-inimigos[0].hp));
     var lider=inimigos[0];var aliado=inimigos[1];
