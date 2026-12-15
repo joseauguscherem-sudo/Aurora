@@ -152,7 +152,7 @@ public partial class Jogo {
        Vector3 v=b.t.position-p;
        if(v.sqrMagnitude>alcance*alcance||!AlvoValido(b,p,alcance,perto,aliado))continue;
        float nota=perto||aliado?v.magnitude:Contato.Prioridade(v.magnitude,
-             Vector3.Dot(jogador.forward,Vector3.ProjectOnPlane(v,Vector3.up).normalized),F==1&&Input.GetMouseButton(1));
+             Vector3.Dot(jogador.forward,Vector3.ProjectOnPlane(v,Vector3.up).normalized),F==1&&MouseDireito);
        if(nota>=melhor)continue;
        melhor=nota;a=b;
     }return a;

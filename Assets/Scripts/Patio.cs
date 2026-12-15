@@ -43,9 +43,9 @@ public partial class Jogo {
     SairPatio();Entrar(slot,h);
  }
  void Especial(float dt){
-    bloqueia=!salto.Ativo&&F==0&&Input.GetMouseButton(1)&&energia>2&&!montado;
+    bloqueia=!salto.Ativo&&F==0&&MouseDireito&&energia>2&&!montado;
     if(bloqueia&&Input.GetMouseButtonDown(1))defesa=tempo+.32f;
-    cam.fieldOfView=Mathf.Lerp(cam.fieldOfView,F==1&&Input.GetMouseButton(1)?39:59,dt*10);
+    cam.fieldOfView=Mathf.Lerp(cam.fieldOfView,F==1&&MouseDireito?39:59,dt*10);
  }
  bool Defender(Inimigo a){
     if(!bloqueia||Vector3.Dot(jogador.forward,(a.origem-jogador.position).normalized)<0)return false;

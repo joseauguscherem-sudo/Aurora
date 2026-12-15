@@ -9,6 +9,8 @@ public class Preparar : AssetPostprocessor {
    m.animationType=ModelImporterAnimationType.Legacy;m.importAnimation=true;
    m.materialImportMode=ModelImporterMaterialImportMode.ImportStandard;
    m.importCameras=false;m.importLights=false;
+   // Armas pequenas ficam legíveis para a prova medir a ponta contra o chão com os vértices reais.
+   m.isReadable=System.Array.IndexOf(new[]{"espada_aprendiz","cajado_aprendiz","arco_cacador","adaga_aprendiz","necromante","guardiao"},Path.GetFileNameWithoutExtension(assetPath))>=0;
  }
  [InitializeOnLoadMethod] static void Auto(){EditorApplication.delayCall+=()=>{if(!File.Exists("Assets/Aurora.unity")&&!EditorApplication.isPlayingOrWillChangePlaymode)Criar();};}
  [MenuItem("Aurora/Preparar cena")]
@@ -21,6 +23,13 @@ public class Preparar : AssetPostprocessor {
     EditorBuildSettings.scenes=new[]{new EditorBuildSettingsScene("Assets/Aurora.unity",true)};
     PlayerSettings.companyName="Oficina do Ze";PlayerSettings.productName="Aurora";
     AssetDatabase.SaveAssets();
+ }
+ // Reimporta só as armas para que a prova do herói meça a ponta com os vértices reais.
+ public static void ReimportarArmas(){
+    foreach(var n in new[]{"espada_aprendiz","cajado_aprendiz","arco_cacador","adaga_aprendiz","necromante","guardiao"}){
+       string caminho=(n=="necromante"||n=="guardiao")?"Assets/Resources/Arte/"+n+".fbx":"Assets/Resources/Arte/"+n+".fbx";
+       if(File.Exists(caminho))AssetDatabase.ImportAsset(caminho,ImportAssetOptions.ForceUpdate);
+    }
  }
  public static void Compilar(){
     Criar();Directory.CreateDirectory("BuildPatio");

@@ -46,6 +46,7 @@ public partial class Jogo : MonoBehaviour {
     Mundo(); Menu(Tela.Inicio);
     if(Array.IndexOf(Environment.GetCommandLineArgs(),"--prova-aurora")>=0)StartCoroutine(Prova());
     if(Array.IndexOf(Environment.GetCommandLineArgs(),"--prova-combate")>=0)StartCoroutine(ProvaCombate());
+    if(Array.IndexOf(Environment.GetCommandLineArgs(),"--prova-heroi")>=0)StartCoroutine(ProvaHeroi());
  }
  void Ajustar(){
     RenderSettings.fogStartDistance=60+qualidade*55;RenderSettings.fogEndDistance=190+qualidade*100;
@@ -97,6 +98,7 @@ public partial class Jogo : MonoBehaviour {
     if(sela)Destroy(sela.gameObject);
     h.ValidarVisual();
     string[] trajes={"andarilho","patrulheiro","viajante","patrulheiro","viajante","viajante"};
+    armaMao=null;
     corpo=Modelo(h.modelo==0?trajes[F]:h.modelo==1?"viajante":"patrulheiro",jogador,1.9f);
     PrepararGestos();Aparencia();
     foreach(var osso in corpo.GetComponentsInChildren<Transform>()){
@@ -105,6 +107,7 @@ public partial class Jogo : MonoBehaviour {
 
           item.position=osso.position-osso.up*.2f;item.rotation=osso.rotation;item.SetParent(osso,true);
           if(F==1){arco=item;encaixe=arco.localPosition;giroArco=arco.localRotation;}
+          else armaMao=item;
        }
     }
     if(montado){
@@ -148,7 +151,7 @@ public partial class Jogo : MonoBehaviour {
         pousoAte=0;
         Som("dash");impulso=dir==Vector3.zero?rot*Vector3.forward:dir;esquiva=tempo+.28f;protegido=Mathf.Max(protegido,tempo+.26f);energia-=25;
     }
-    bool correr=Input.GetKey(KeyCode.LeftShift)&&energia>1&&dir.sqrMagnitude>0;
+    bool correr=(Input.GetKey(KeyCode.LeftShift)||provaCorrer)&&energia>1&&dir.sqrMagnitude>0;
     energia=Mathf.Clamp(energia+dt*(correr?-9:16),0,100);
     Vector3 origemPasso=jogador.position;
     var passo=tempo<esquiva?impulso*15:dir*(montado?17:correr?9:5.8f)*(lento>tempo?.5f:1);
