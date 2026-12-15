@@ -1,0 +1,108 @@
+# Rodada 1 do Cloud: bestiário e combate dos inimigos
+
+Base: `main` em da70d12. Branch: `cloud/aurora-bestiario`. Nada aqui foi aprovado pelo José. "Visto" quer dizer conferido por Claude em foto; não é aceite visual.
+
+## Ambiente e o que rodou
+Windows 11, Unity 6000.7.0f1 (licença Personal ativa), GPU AMD Radeon RX 6600, .NET Framework csc.
+
+| Etapa | Resultado | Como |
+|---|---|---|
+| Testes de lógica na base | 456 verificações OK | `Testar.ps1` |
+| Testes de lógica agora | 517 verificações OK | `Testar.ps1` |
+| Compilação no Unity | OK, `Build Finished, Result: Success` | `ConfigurarURP.Testar` em batch, só `BuildURP` do clone |
+| Saves (2 slots, classe fixa, isolamento) | exit 0, `SAVE OK` | `Aurora.exe --save-a` e `--save-b -batchmode -nographics` |
+| Prova jogável completa | exit 0 em 44 s, 6 supremas | `Aurora.exe --prova-aurora` em janela 1280x720 |
+| Bestiário, 24 espécies | exit 0 | `Aurora.exe --prova-aurora --criaturas` |
+
+Não rodei `Compilar.ps1` nem `Publicar.ps1`. `BuildPatio` e `Downloads\Aurora - RPG` não foram tocados. A pasta de saves reais (`AppData\LocalLow\Oficina do Ze\Aurora`) não tem nenhum `viajante-*.json`, e os hashes dos arquivos que existem lá (Player.log e analytics) são idênticos antes e depois.
+
+A prova cobre, em automação: pátio das 6 classes, passo lateral e recuo, salto, fonte e câmera diante da casa, parede, flecha que erra e flecha que acerta após o voo, aparência aplicada e cancelada, matilha, fúria do dragão, descobertas, travessia a pé no rio, ponte e as 4 grutas. Não é partida jogada por uma pessoa.
+
+## Reprodução do defeito (antes)
+O bestiário escalava e aterrava cada criatura pela pose de bind, não pelas poses que o jogo mostra. Escrevi uma conferência em coordenadas de tela (`ConferirQuadroLivro`): para cada pose (repouso, passo, corrida, aviso, ataque, reação e queda, em 5 fases) e 4 giros, nenhum ponto pode sair da área do modelo (x de 0,41 a 0,995, y de 0,29 a 0,985 do viewport) nem ficar 3 cm abaixo da plataforma.
+
+Antes da correção, **24 de 24 espécies reprovaram** (a maioria só na pose de queda ou em marcha). Casos mais fortes, medidos no antigo enquadramento:
+- Corvo: base 34 cm abaixo da plataforma no voo e no rasante; fora do quadro em Voo, Rasante e queda.
+- Salamandra: até 60 cm abaixo da plataforma (percentil 0,5% dos vértices), abrindo de x 0,29 a 1,10 (estoura os dois lados).
+- Rato: 17 cm abaixo, x de 0,36 a 1,01 (invade o painel da esquerda).
+- Sapo: pés encostados na borda inferior e fora do quadro no ataque e na morte.
+- Dragões e humanos: pose de morte fora do quadro; dragões atravessam a plataforma no segundo ataque.
+
+Não reproduzi "sapo pequeno demais" no bestiário: no repouso o sapo ocupa quase toda a largura. Não reproduzi "patas com material faltando" como material nulo: o inspetor (`Assets/Editor/InspecionarCriaturas.cs`) mostra que nenhum material é nulo, e sim modelos montados com peças soltas (ver abaixo).
+
+## O que mudou
+- `Assets/Scripts/Core/Enquadre.cs` (sem Unity): `Piso`, `Interpolar`, `Reduzir`, `Percentil`.
+- `Bestiario.cs`: mede todas as poses da espécie uma vez (percentil de 0,5% a 99,5%, para não depender de um vértice perdido), centraliza cada pose na plataforma, sobe só o que atravessaria o chão (nunca desce) e encolhe só se a altura ou a envergadura passarem de 2,0 m e 1,5 m. Vale só para a prévia; o mundo e o combate não mudam.
+- `GestosInimigos.cs`: `Amostrar` e `Restaurar`, para medir uma pose sem mistura de clipes.
+- `AtaquesInimigos.cs` + `Core/Bestiario.cs`: as decisões "o trecho percorrido neste quadro passou pelo herói?" e "esse contato machuca?" (fora da esquiva e sem parede) saíram do `ExecutarAtaque` para `Investida.Passou` e `Investida.Machuca`. O comportamento é o mesmo; agora o teste usa o mesmo código do jogo.
+- `Prova.cs`: o modo do bestiário falha com exit 43 se alguma espécie sair do quadro.
+- `Tools/Verificar.cs`: +61 verificações (ver abaixo).
+
+Depois: **24 de 24 aprovadas** na mesma conferência. O encolhimento só ocorre no sapo (0,97) e na salamandra (0,94). Prova visual: `Corvo-antes-depois.jpg` (queda e recuperação) e `Bestiario-24-especies.jpg` (as 24 após a correção).
+
+## Regressão de combate (lógica, sem Unity)
+Jogador-teste da investida, com os parâmetros do javali (aviso 1,2 s, raio 1,7) e do corvo (0,78 s, raio 1,6) numa faixa de 10 m:
+parado na faixa leva um único dano e só depois do aviso; ao lado da faixa não leva; sair da faixa durante o aviso evita; entrar depois que a criatura passou não machuca; a esquiva protege a passagem e o golpe não volta depois; sem proteção machuca; uma casa entre a criatura e o herói bloqueia o dano; quadro longo (travada) não pula o herói. Também: toda espécie tem aviso mínimo de 0,6 s e os 5 dragões têm golpes distintos (forma, alcance, raio e aviso).
+
+Teste de mutação: quebrei de propósito 7 regras numa cópia temporária (esquiva ignorada, parede ignorada, golpe repetido, varredura trocada por ponto, aviso removido, piso que desce, envergadura ignorada). A suíte reprovou as 7. Um mutante (varredura por ponto) sobreviveu na primeira versão da suíte e por isso acrescentei o caso do quadro longo.
+
+## Verificação das 24 espécies
+Estado: foto do repouso no giro padrão, vista por Claude, e conferência de enquadre das poses. "Enquadre OK" é teste automatizado, não aprovação.
+
+| # | Espécie | Foto (repouso) | Enquadre | Observação |
+|---|---|---|---|---|
+| 01 | Lobo da Trilha | sem defeito visível | OK | |
+| 02 | Javali de Ardósia | sem defeito visível | OK | |
+| 03 | Salteador | sem defeito visível | OK | |
+| 04 | Alfa da Mata | sem defeito visível | OK | mesmos clipes e mesma decisão do lobo |
+| 05 | Urso da Casca | defeito de modelo | OK | pernas em caixas e patas em discos achatados, peças separadas (55 componentes) |
+| 06 | Corvo Agoureiro | corrigido | OK | afundava 34 cm; pernas finas laranja |
+| 07 | Sapo das Brumas | sem defeito visível | OK | encolhe 0,97; ocupa quase toda a largura |
+| 08 | Espírito da Água | sem defeito visível | OK | |
+| 09 | Raiz Errante | sem defeito visível | OK | |
+| 10 | Rato das Ruínas | defeito de modelo | OK | patas são discos laranja separados abaixo do corpo (58 componentes) |
+| 11 | Sentinela do Vale | defeito leve | OK | cascos como bolas separadas |
+| 12 | Ogro Esmagador | sem defeito visível | OK | |
+| 13 | Salamandra de Brasa | defeito de modelo | OK | parte da malha aparece fora da plataforma, canto inferior esquerdo (cerca de 1,3% dos vértices em marcha). A malha é conexa, então a causa provável é peso de osso, não peça solta; não confirmei |
+| 14 | Lenhador Oco | **defeito grave de modelo** | OK | sem malha de pernas entre os pés (y 2 cm) e os ombros (y 82 cm); tronco flutua |
+| 15 | Vigia da Estrada | sem defeito visível | OK | |
+| 16 | Lobisomem | sem defeito visível | OK | |
+| 17 | Ancestral de Fogo | sem defeito visível | OK | quatro patas e duas asas visíveis |
+| 18 | Ancestral do Gelo | sem defeito visível | OK | idem |
+| 19 | Ancestral do Raio | sem defeito visível | OK | idem; maior envergadura |
+| 20 | Ancestral do Veneno | sem defeito visível | OK | idem |
+| 21 | Ignarok | sem defeito visível | OK | idem |
+| 22 | Batedor da Lua | sem defeito visível | OK | |
+| 23 | Arauto do Inverno | sem defeito visível | OK | |
+| 24 | Sacerdote da Cinza | sem defeito visível | OK | |
+
+Não verifiquei por baixo (a câmera do bestiário é fixa e a conferência gira só no eixo vertical) nem em câmera lenta. As fotos são de frente ou de lado, no repouso.
+
+## Defeitos de modelo que o enquadre não resolve
+Lenhador, rato, urso e salamandra precisam ser refeitos ou substituídos no Blender. O pipeline de exportação (`Tools/exportar.py`) lê de `..\RPG Medieval - 5e6633f\assets\3d`, que não está no Git. Preciso que você diga se quer refazer esses quatro ou trocar por outro asset.
+
+## Reuso de clipes (onde dois golpes ficam parecidos demais)
+- Lobo e Alfa: mesmos clipes e mesma decisão (Matilha). Só a escala difere. Isso é um buraco para o P4 ("lobo comum e alfa jogam diferente").
+- Humanos (Salteador, Lenhador, Ogro, Lobisomem, Batedor, Sacerdote, Vigia, Arauto, Espírito): todos usam `Sword_Attack` ou `Spell_Simple_Shoot` da mesma biblioteca. O golpe de espada é idêntico entre eles.
+- Dragões: os 5 usam `Dragon_Flying`, `Dragon_Attack` (linha), `Dragon_Attack2` (área), `Dragon_Hit` e `Dragon_Death`. Fogo e Raio (ambos linha) têm o mesmo gesto de corpo; Gelo e Veneno (ambos área) também. Hoje a diferença está no aviso (1,6 / 1,65 / 0,95 / 1,3 / 1,85 s), no formato, alcance e raio, na cor e na condição (gelo reduz velocidade, ácido zera energia, fogo +6 de dano). **A silhueta do movimento não é distinta**, então o pedido de dragões diferentes no movimento continua aberto.
+
+## O que não foi feito ou não foi testado
+- P2 a P4 não foram iniciados.
+- Javali, corvo e dragão no Unity: só a regra de contato foi testada, em lógica. Não há cenário em jogo para acerto, erro, esquiva, interrupção, borda, rampa e recuperação.
+- A fase abaixo de 50% do dragão de fogo continua coberta apenas pela prova existente ("Fúria validada").
+- Sem vídeo, sem medida de FPS, sem partida jogada por pessoa.
+- Prévia em câmera lenta e abertura pela pausa: a prova abre o bestiário a partir do menu inicial. A abertura pela pausa e o retorno à pausa seguem o mesmo código (`origemLivro`), mas não foram exercitados pela prova.
+- Três slots: a prova de saves usa dois. A troca de caminho dentro da família fora de combate não tem teste no Unity (a recusa entre famílias tem).
+- Controles: o jogo usa **Alt** para esquivar (`KeyCode.LeftAlt`), Shift para correr e Espaço para saltar. A ideia antiga era Ctrl. Não remapeei.
+
+## Reproduzir
+```
+.\Testar.ps1
+Unity.exe -batchmode -nographics -quit -projectPath . -executeMethod ConfigurarURP.Testar -logFile build.log
+BuildURP\Aurora.exe --prova-aurora --criaturas -logFile criaturas.log -screen-fullscreen 0 -screen-width 1280 -screen-height 720
+```
+Procure `ENQUADRE` no log. Fotos em `%LOCALAPPDATA%\Temp\Oficina do Ze\Aurora\Aurora-quadroEspecie*.png`.
+Inspetor sem janela: `Unity.exe -batchmode -nographics -quit -projectPath . -executeMethod InspecionarCriaturas.Rodar -especie urso -logFile inspecao.log`.
+
+## Próximo item concreto
+Cenário em jogo para o javali (acerto, erro, esquiva e parede) rodando `ExecutarAtaque` de verdade, depois o rasante do corvo, depois um dragão por vez com silhueta própria.
