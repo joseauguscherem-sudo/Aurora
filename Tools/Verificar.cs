@@ -6,6 +6,26 @@ using System.Xml.Serialization;
 class Verificar {
  static int total;
  static void Checar(bool ok,string s){if(!ok)throw new Exception(s);total++;}
+ // Jogador-teste da investida: mesma composição do jogo (aviso parado, avanço com aceleração, varredura por quadro).
+ // Devolve o instante do primeiro dano (-1 se não houve) e quantos danos ocorreram.
+ static float SimularInvestida(float atraso,float raio,float ox,float oz,float ax,float az,Func<float,float[]> heroi,float protegidoAte,Func<float,float,float,float,bool> aberto,out int danos){
+    float duracao=Investida.Duracao((float)Math.Sqrt((ax-ox)*(ax-ox)+(az-oz)*(az-oz)));
+    float x=ox,z=oz,dt=1f/60,primeiro=-1;bool jaAcertou=false;danos=0;
+    for(float t=0;t<atraso+duracao+.5f;t+=dt){
+       if(t<atraso)continue;
+       float u=Investida.Fracao(t-atraso,duracao);
+       float nx=ox+(ax-ox)*u,nz=oz+(az-oz)*u;
+       var h=heroi(t);
+       if(Investida.Passou(x,z,nx,nz,h[0],h[1],raio,jaAcertou)){
+          jaAcertou=true;
+          if(Investida.Machuca(t,protegidoAte,aberto(ox,oz,h[0],h[1]))){danos++;if(primeiro<0)primeiro=t;}
+       }
+       x=nx;z=nz;
+       if(u>=1)break;
+    }
+    return primeiro;
+ }
+ static float[] Em(float x,float z){return new float[]{x,z};}
  static void Main(){
    var a=new Heroi{nome="Ana"};var b=new Heroi{nome="Beto"};
    bool recuo;
@@ -49,6 +69,55 @@ class Verificar {
    Checar(Investida.Alcancou(1,0,0,0,1)&&!Investida.Alcancou(1.5f,0,0,0,1),"posição parada");
    Checar(Investida.Fracao(-1,.5f)==0&&Investida.Fracao(9,.5f)==1&&Investida.Fracao(.25f,.5f)<.5f,"aceleração");
    Checar(Investida.Duracao(2)<Investida.Duracao(10)&&Investida.Duracao(10)<1,"distância da investida");
+   Checar(Investida.Passou(0,0,0,12,0,6,1.7f,false)&&!Investida.Passou(0,0,0,12,5,6,1.7f,false)&&!Investida.Passou(0,0,0,12,0,6,1.7f,true),"investida: quadro longo (travada) não pula o herói e o golpe acerta uma vez");
+   Checar(Investida.Machuca(1,1,true)&&!Investida.Machuca(.9f,1,true)&&!Investida.Machuca(2,1,false),"investida: dano só fora da esquiva e sem parede");
+   // Jogador-teste: javali (atraso 1,2 s, raio 1,7) e corvo (0,78 s, raio 1,6) numa faixa de 10 m ao longo de +z.
+   Func<float,float,float,float,bool> livre=(a1,b1,c1,d1)=>true;
+   int danos;
+   foreach(var golpe in new[]{new[]{1.2f,1.7f},new[]{.78f,1.6f}}){
+      float atraso=golpe[0],raio2=golpe[1];
+      float quando=SimularInvestida(atraso,raio2,0,0,0,10,t=>Em(0,6),0,livre,out danos);
+      Checar(danos==1&&quando>=atraso,"investida: parado na faixa leva um único dano, só depois do aviso");
+      Checar(quando<atraso+.6f,"investida: o contato vem logo após o avanço começar");
+      SimularInvestida(atraso,raio2,0,0,0,10,t=>Em(raio2+1.5f,6),0,livre,out danos);
+      Checar(danos==0,"investida: ao lado da faixa não há dano");
+      SimularInvestida(atraso,raio2,0,0,0,10,t=>t<atraso-.2f?Em(0,6):Em(4,6),0,livre,out danos);
+      Checar(danos==0,"investida: sair da faixa durante o aviso evita o golpe");
+      SimularInvestida(atraso,raio2,0,0,0,10,t=>Em(0,2+(t-atraso)*0),0,livre,out danos);
+      Checar(danos==1,"investida: quem está no começo da faixa também é atingido uma vez");
+      SimularInvestida(atraso,raio2,0,0,0,10,t=>t<atraso+.45f?Em(5,6):Em(0,2),0,livre,out danos);
+      Checar(danos==0,"investida: entrar na faixa depois que a criatura já passou não machuca");
+      SimularInvestida(atraso,raio2,0,0,0,10,t=>Em(0,6),atraso+.5f,livre,out danos);
+      Checar(danos==0,"investida: a esquiva protege a passagem e o golpe não volta depois");
+      SimularInvestida(atraso,raio2,0,0,0,10,t=>Em(0,6),atraso-.1f,livre,out danos);
+      Checar(danos==1,"investida: sem proteção na hora da passagem o dano acontece");
+      Checar(atraso>=.6f,"investida: o aviso dá tempo de reagir");
+   }
+   Func<float,float,float,float,bool> semParede=(x0,z0,x1,z1)=>!Contato.CruzaCasa(x0,z0,x1,z1);
+   SimularInvestida(1.2f,1.7f,0,9,0,-3,t=>Em(0,-4.4f),0,livre,out danos);
+   Checar(danos==1,"parede: sem casa no caminho o herói atrás do alvo leva o golpe");
+   SimularInvestida(1.2f,1.7f,0,9,0,-3,t=>Em(0,-4.4f),0,semParede,out danos);
+   Checar(danos==0,"parede: casa entre a criatura e o herói bloqueia o dano");
+   foreach(var especie in Especie.Lista)
+      Checar(new Decisao(especie.ia,new Rival(),2,0,1,true,true,0).atraso>=.6f,"aviso mínimo de "+especie.nome);
+   var dragoes=new HashSet<string>();
+   foreach(var tipo in new[]{Instinto.Fogo,Instinto.Gelo,Instinto.Raio,Instinto.Acido,Instinto.Vulcao}){
+      var d1=new Decisao(tipo,new Rival(),8,0,1,true,true,0);
+      Checar(dragoes.Add(d1.linha+"/"+d1.alcance+"/"+d1.raio+"/"+d1.atraso),"dragões com golpes distintos: "+tipo);
+   }
+   // Piso por pose: sobe só o que atravessaria a plataforma e nunca desce a criatura.
+   var fundo=new float[]{-.2f,-.1f,0,.1f,.2f};
+   Checar(Math.Abs(Enquadre.Piso(fundo,0)-.2f)<.0001f&&Enquadre.Piso(fundo,.5f)==0&&Enquadre.Piso(fundo,1)==0,"enquadre: pose que mergulha sobe, pose acima do chão não");
+   Checar(Math.Abs(Enquadre.Piso(fundo,.25f)-.1f)<.0001f&&Math.Abs(Enquadre.Piso(fundo,.125f)-.15f)<.0001f,"enquadre: o piso acompanha o clipe entre as fases");
+   Checar(Math.Abs(Enquadre.Piso(new float[]{-.6f},.4f)-.6f)<.0001f&&Enquadre.Piso(null,.5f)==0&&Enquadre.Piso(new float[]{.3f},0)==0,"enquadre: piso sem medida ou com uma só fase");
+   Checar(Enquadre.Piso(fundo,-5)==Enquadre.Piso(fundo,0)&&Enquadre.Piso(fundo,9)==Enquadre.Piso(fundo,1),"enquadre: fase fora do clipe");
+   Checar(Math.Abs(Enquadre.Interpolar(new float[]{0,1,0},.25f)-.5f)<.0001f&&Enquadre.Interpolar(new float[]{3},.7f)==3&&Enquadre.Interpolar(null,.5f)==0,"enquadre: centro da pose acompanha o clipe");
+   Checar(Enquadre.Reduzir(1.5f,1)==1,"enquadre: criatura que cabe não muda");
+   Checar(Math.Abs(Enquadre.Reduzir(4,1)-.5f)<.0001f,"enquadre: altura demais encolhe");
+   Checar(Math.Abs(Enquadre.Reduzir(1,3)-.5f)<.0001f,"enquadre: envergadura demais encolhe (asas cortadas)");
+   Checar(Enquadre.Reduzir(4,6)==Enquadre.RaioMaximo/6&&Enquadre.Reduzir(4,6)<Enquadre.Reduzir(4,1),"enquadre: vale o limite mais apertado");
+   var alturas=new float[1000];for(int i=0;i<1000;i++)alturas[i]=i<3?-50:1+i*.001f;
+   Checar(Enquadre.Percentil(alturas,1000,.005f)>0&&Enquadre.Percentil(alturas,1000,0)==-50&&Enquadre.Percentil(new float[0],0,.5f)==0,"percentil ignora vértices soltos");
    var nomes=new HashSet<string>();
    for(int i=0;i<30;i++){
      var c=Caminhos.Lista[i];int f=i/5;

@@ -44,6 +44,13 @@ public static class Investida {
     float t=Math.Max(0,Math.Min(1,tempo/duracao));
     return t*(.74f+.26f*t);
  }
+ // O avanço só acerta quando o trecho percorrido neste quadro passa pelo herói, e acerta no máximo uma vez por golpe.
+ public static bool Passou(float xAntes,float zAntes,float xDepois,float zDepois,float heroiX,float heroiZ,float raio,bool jaAcertou){
+    if(jaAcertou)return false;
+    return Alcancou(heroiX-xAntes,heroiZ-zAntes,xDepois-xAntes,zDepois-zAntes,raio);
+ }
+ // Uma passagem machuca fora da proteção da esquiva e sem parede entre a criatura e o herói.
+ public static bool Machuca(float tempo,float protegidoAte,bool caminhoAberto){return tempo>=protegidoAte&&caminhoAberto;}
  // Distância ao trecho realmente percorrido entre dois quadros.
  public static bool Alcancou(float x,float z,float dx,float dz,float raio){
     float d=dx*dx+dz*dz;
