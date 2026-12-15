@@ -25,6 +25,32 @@ COMBATE OK Ancestral do Raio: fase de fúria :: avisos 8 com formas linha,círcu
 Fúria, sequência de golpes (forma, raio/aviso) de fogo, gelo e raio: L2,2/1,20 C5,0/1,65 L2,2/1,20 C5,0/1,65 L2,2/1,20 C5,0/1,65 L2,2/1,20 C5,0/1,65 | L2,2/1,20 C5,0/1,65 L2,2/1,20 C5,0/1,65 L2,2/1,20 C5,0/1,65 L2,2/1,20 C5,0/1,65 | L2,2/1,20 C5,0/1,65 L2,2/1,20 C5,0/1,65 L2,2/1,20 C5,0/1,65 L2,2/1,20 C5,0/1,65
 COMBATE ACHADO na fúria os dragões de fogo, gelo e raio fazem exatamente os mesmos golpes (mesma forma, raio e aviso); só a cor e o efeito mudam
 Registro de gestos: chefe_dragao_fogo=Dragon_Attack/linha/raio 4,0/aviso 1,60 ; chefe_dragao_gelo=Dragon_Attack2/círculo/raio 6,0/aviso 1,65 ; chefe_dragao_raio=Dragon_Attack/linha/raio 2,3/aviso 0,95
+VARREDURA Lobo da Trilha: parado foi acertado (aviso 0,78s, círculo raio 2,5); saindo de lado escapou
+VARREDURA Javali de Ardósia: parado foi acertado (aviso 1,20s, linha raio 1,7); saindo de lado escapou
+VARREDURA Salteador: parado foi acertado (aviso 1,05s, círculo raio 2,5); saindo de lado escapou
+VARREDURA Alfa da Mata: parado foi acertado (aviso 0,78s, círculo raio 2,5); saindo de lado escapou
+VARREDURA Urso da Casca: parado foi acertado (aviso 1,50s, círculo raio 5,0); saindo de lado escapou
+VARREDURA Corvo Agoureiro: parado foi acertado (aviso 0,78s, linha raio 1,6); saindo de lado escapou
+VARREDURA Sapo das Brumas: parado foi acertado (aviso 0,65s, círculo raio 2,0); saindo de lado foi acertado
+VARREDURA Espírito da Água: parado foi acertado (aviso 0,78s, círculo raio 2,7); saindo de lado escapou
+VARREDURA Raiz Errante: parado foi acertado (aviso 1,50s, círculo raio 5,0); saindo de lado escapou
+VARREDURA Rato das Ruínas: parado foi acertado (aviso 0,65s, círculo raio 2,0); saindo de lado foi acertado
+VARREDURA Sentinela do Vale: parado foi acertado (aviso 1,20s, linha raio 1,7); saindo de lado escapou
+VARREDURA Ogro Esmagador: parado foi acertado (aviso 1,50s, círculo raio 5,0); saindo de lado escapou
+VARREDURA Salamandra de Brasa: parado foi acertado (aviso 0,65s, círculo raio 2,0); saindo de lado foi acertado
+VARREDURA Lenhador Oco: parado foi acertado (aviso 1,05s, círculo raio 2,5); saindo de lado escapou
+VARREDURA Vigia da Estrada: parado foi acertado (aviso 0,78s, círculo raio 2,7); saindo de lado escapou
+VARREDURA Lobisomem: parado foi acertado (aviso 0,78s, círculo raio 2,5); saindo de lado escapou
+VARREDURA Ancestral de Fogo: parado foi acertado (aviso 1,60s, linha raio 4,0); saindo de lado escapou
+VARREDURA Ancestral do Gelo: parado foi acertado (aviso 1,65s, círculo raio 6,0); saindo de lado escapou
+VARREDURA Ancestral do Raio: parado foi acertado (aviso 0,95s, linha raio 2,3); saindo de lado escapou
+VARREDURA Ancestral do Veneno: parado foi acertado (aviso 1,30s, círculo raio 4,0); saindo de lado escapou
+VARREDURA Ignarok: parado foi acertado (aviso 1,85s, linha raio 8,0); saindo de lado escapou
+VARREDURA Batedor da Lua: parado foi acertado (aviso 0,65s, círculo raio 2,0); saindo de lado foi acertado
+VARREDURA Arauto do Inverno: parado foi acertado (aviso 0,78s, círculo raio 2,7); saindo de lado escapou
+VARREDURA Sacerdote da Cinza: parado foi acertado (aviso 1,05s, círculo raio 2,5); saindo de lado escapou
+COMBATE ACHADO fuga apertada: correndo, com 0,3 s de reação, o herói sai da área com folga menor que 0,5 m em 10 espécie(s); só a esquiva resolve: Lobo da Trilha (aviso 0,78 s, raio 2,5 m, folga 0,28 m); Alfa da Mata (aviso 0,78 s, raio 2,5 m, folga 0,28 m); Sapo das Brumas (aviso 0,65 s, raio 2,0 m, folga 0,03 m); Espírito da Água (aviso 0,78 s, raio 2,7 m, folga 0,08 m); Rato das Ruínas (aviso 0,65 s, raio 2,0 m, folga 0,03 m); Salamandra de Brasa (aviso 0,65 s, raio 2,0 m, folga 0,03 m); Vigia da Estrada (aviso 0,78 s, raio 2,7 m, folga 0,08 m); Lobisomem (aviso 0,78 s, raio 2,5 m, folga 0,28 m); Batedor da Lua (aviso 0,65 s, raio 2,0 m, folga 0,03 m); Arauto do Inverno (aviso 0,78 s, raio 2,7 m, folga 0,08 m)
+COMBATE OK varredura das 24 espécies :: cada espécie rodou parada e de lado, 0 sem ataque
 COMBATE OK javali: rampa de 59% :: a investida desliza sobre o terreno (maior afastamento do chão 0,00 m) e acerta no fim da faixa; desnível -5,3 m em 9 m; aviso 0,53s impacto 1,73s dano 2,13s danos 1 avisos 1 golpe Ataque_Tranco forma linha
 COMBATE OK bestiário pela pausa: abre :: tela Pausa, origem Pausa
 COMBATE OK bestiário: sem modelo nem câmera duplicados :: modelos 1, filhos 5/6, câmeras 1/1
@@ -34,4 +60,5 @@ COMBATE OK bestiário: volta à pausa sem alterar nada :: tela Pausa, herói e c
 COMBATE OK troca de caminho: só fora de combate :: em combate recusa, fora de combate libera
 COMBATE OK troca de caminho: só dentro da família e sem pular a prova de chefe :: outra família e dificuldade 4 sem chefe são recusadas
 COMBATE OK troca de caminho: preserva classe, maestria e progresso :: caminho 1 gravado e relido, classe fixa 1, maestria 4 mantida, voltar ao caminho 0 também
-Prova de combate concluída: 33 verificações, 0 falhas
+COMBATE OK auditor de contato :: nenhum dano antes do contato, através de cobertura, durante a esquiva, fora da área de perigo ou repetido no mesmo golpe, e todas as áreas desenhadas coincidem com a área de dano
+Prova de combate concluída: 35 verificações, 0 falhas

@@ -11,7 +11,7 @@ Windows 11, Unity 6000.7.0f1 (licença Personal ativa), GPU AMD Radeon RX 6600, 
 | Testes de lógica agora | 517 verificações OK | `Testar.ps1` |
 | Compilação no Unity | OK, `Build Finished, Result: Success` | `ConfigurarURP.Testar` em batch, só `BuildURP` do clone |
 | Saves (3 slots, classe fixa, troca de caminho na família, isolamento) | exit 0, dois `SAVE OK` | `Aurora.exe --save-a` e `--save-b -batchmode -nographics` |
-| Combate em jogo (javali, corvo, 3 dragões, pausa, troca de caminho) | **33 verificações, 0 falhas**, exit 0 | `Aurora.exe --prova-combate` em janela 1280x720 |
+| Combate em jogo (javali, corvo, 3 dragões, varredura das 24, auditor, pausa, troca de caminho) | **35 verificações, 0 falhas**, exit 0 | `Aurora.exe --prova-combate` em janela 1280x720 |
 | Prova jogável completa | exit 0 em 44 s, 6 supremas | `Aurora.exe --prova-aurora` em janela 1280x720 |
 | Bestiário, 24 espécies | exit 0 | `Aurora.exe --prova-aurora --criaturas` |
 
@@ -106,9 +106,17 @@ O jogador-teste roda o `ExecutarAtaque` real com um herói temporário no pátio
 | Bestiário aberto pela pausa | abre, sem modelo nem câmera duplicados, câmera lenta a 0,50x do avanço real, o giro não move o herói, volta à pausa com herói, câmera e save idênticos |
 | Troca de caminho dentro da família | só fora de combate, só na família, dificuldade 4 exige chefe; classe, maestria e progresso preservados após gravar e reler |
 
-**Achado aberto: na fase de fúria os dragões de fogo, gelo e raio fazem exatamente os mesmos golpes** (linha de raio 2,2 com aviso 1,20 s, círculo de raio 5,0 com aviso 1,65 s, alternando). `Core/Cerebro.cs` troca os parâmetros de qualquer dragão nessa fase. Só a cor e o efeito diferem. Isso contraria o pedido de dragões distintos e merece decisão de design antes de qualquer mudança; não alterei o balanceamento.
+| Varredura das 24 espécies | cada uma rodou parada e saindo de lado no mesmo pátio; todas atacaram |
+| Auditor de contato (todos os danos da execução) | zero alertas: nenhum dano antes do contato, através de cobertura, durante a esquiva, fora da área de perigo ou repetido no mesmo golpe |
+| Área desenhada = área de dano (todos os avisos da execução) | coincidem: mesma largura, comprimento e raio, nem maior nem menor |
 
-Os 33 cenários passam no estado atual. Na primeira execução dois reprovaram por erro do meu teste, não do jogo (contei a segunda investida como dano da primeira e medi a câmera lenta com tempo real); corrigi os testes e o comportamento do jogo não mudou.
+O auditor confere cada dano com `Perigo.Contem` (Core), independente da regra que o liberou, e cada aviso pela geometria das linhas desenhadas no chão. Ele só roda em prova (`emProva`).
+
+**Achado aberto 2: a fuga correndo é apertada em 10 das 24 espécies.** Com 0,3 s de reação e corrida de 5,8 m/s, a folga além da borda da área é menor que 0,5 m para: Lobo da Trilha e Alfa da Mata (0,28 m), Lobisomem (0,28 m), Espírito da Água, Vigia da Estrada e Arauto do Inverno (0,08 m), Sapo, Rato, Salamandra e Batedor da Lua (0,03 m). Na varredura, Sapo, Rato, Salamandra e Batedor da Lua acertam quem sai de lado. Só a esquiva (Alt, proteção de 0,26 s) resolve esses golpes. Isso é dado de balanceamento para o trecho do P4 (lobo e alfa), não defeito de código; não alterei nada.
+
+**Achado aberto 1: na fase de fúria os dragões de fogo, gelo e raio fazem exatamente os mesmos golpes** os dragões de fogo, gelo e raio fazem exatamente os mesmos golpes** (linha de raio 2,2 com aviso 1,20 s, círculo de raio 5,0 com aviso 1,65 s, alternando). `Core/Cerebro.cs` troca os parâmetros de qualquer dragão nessa fase. Só a cor e o efeito diferem. Isso contraria o pedido de dragões distintos e merece decisão de design antes de qualquer mudança; não alterei o balanceamento.
+
+Os 35 cenários passam no estado atual. Na primeira execução dois reprovaram por erro do meu teste, não do jogo (contei a segunda investida como dano da primeira e medi a câmera lenta com tempo real); corrigi os testes e o comportamento do jogo não mudou.
 
 ## O que não foi feito ou não foi testado
 - P2 a P4 não foram iniciados.
