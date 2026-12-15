@@ -53,6 +53,18 @@ public class Especie {
 }
 [Serializable] public class Heroi {
  public string nome;
+ public int rosto,cabelo,tez;
+ public void CopiarVisual(Heroi origem){
+    rosto=origem.rosto;cabelo=origem.cabelo;tez=origem.tez;modelo=origem.modelo;cor=origem.cor;
+    ValidarVisual();
+ }
+ public void ValidarVisual(){
+    if(rosto<0||rosto>=4)rosto=0;
+    if(cabelo<0||cabelo>=6)cabelo=0;
+    if(tez<0||tez>=4)tez=0;
+    if(modelo<0||modelo>=3)modelo=0;
+    if(cor<0||cor>=6)cor=0;
+ }
  public int classeFixa; // 0 antes da confirmação, 1..6 depois
  public bool Fixar(){
     if(caminho<0||caminho>=Caminhos.Lista.Length)return false;

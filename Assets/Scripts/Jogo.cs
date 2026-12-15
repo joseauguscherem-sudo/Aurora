@@ -59,7 +59,11 @@ public partial class Jogo : MonoBehaviour {
     if(t==Tela.Inicio)FecharGruta();
     tela=t; Cursor.visible=t!=Tela.Mundo;Cursor.lockState=Cursor.visible?CursorLockMode.None:CursorLockMode.Locked;
     jogador.gameObject.SetActive(t!=Tela.Inicio&&t!=Tela.Slots);
-    if(t==Tela.Criar){montado=false;Vestir();}
+    if(t==Tela.Criar){montado=false;AbrirEstudio();Vestir();}
+    else if(estudio&&estudio.gameObject.activeSelf&&t!=Tela.Confirmar){
+       estudio.gameObject.SetActive(false);cam.fieldOfView=59;
+       if(t==Tela.Mundo){cam.transform.position=jogador.position+new Vector3(0,4,-8);cam.transform.rotation=Quaternion.Euler(19,0,0);}
+    }
  }
  string Arquivo(int i){return Path.Combine(pastaProva??Application.persistentDataPath,"viajante-"+i+".json");}
  Heroi Ler(int i){
@@ -89,9 +93,10 @@ public partial class Jogo : MonoBehaviour {
  void Vestir(){
     if(corpo)Destroy(corpo.gameObject);
     if(sela)Destroy(sela.gameObject);
+    h.ValidarVisual();
     string[] trajes={"andarilho","patrulheiro","viajante","patrulheiro","viajante","viajante"};
     corpo=Modelo(h.modelo==0?trajes[F]:h.modelo==1?"viajante":"patrulheiro",jogador,1.9f);
-    PrepararGestos();
+    PrepararGestos();Aparencia();
     foreach(var osso in corpo.GetComponentsInChildren<Transform>()){
        if(osso.name=="hand_r"&&F!=1 || osso.name=="hand_l"&&(F==1||F==3)){
           var item=Modelo(new[]{"espada_aprendiz","arco_cacador","cajado_aprendiz","adaga_aprendiz","guardiao","necromante"}[F],null,new[]{1.15f,1.42f,1.85f,.55f,1.7f,1.9f}[F]);
@@ -109,14 +114,7 @@ public partial class Jogo : MonoBehaviour {
  void Aviso(string s){aviso=s;avisoAte=Time.unscaledTime+4;}
  void Update(){
     if(ceu)Ambiente();
-    if(tela==Tela.Criar){
-        if(Input.GetMouseButton(1))anguloPrevia+=Input.GetAxisRaw("Mouse X")*4;
-        cam.transform.position=new Vector3(.31f,1.21f,-2.65f);
-        cam.transform.LookAt(new Vector3(1.13f,1.025f,0));
-        jogador.position=new Vector3(2.3f,0,0);
-        jogador.rotation=Quaternion.Euler(0,205+anguloPrevia+9*Mathf.Sin(Time.time*.55f),0);
-        return;
-    }
+    if(tela==Tela.Criar){Retrato();return;}
     if(tela==Tela.Inicio||tela==Tela.Slots){
         cam.transform.position=new Vector3(14+Mathf.Sin(Time.time*.09f)*3,5,-15);
         cam.transform.LookAt(new Vector3(1,2,11));return;
@@ -171,8 +169,11 @@ public partial class Jogo : MonoBehaviour {
     var foco=jogador.position+Vector3.up*(pertoDragao?3.8f:1.65f);
     var mira=Quaternion.Euler(pitch,yaw,0);
     if(filmar){
-       cam.transform.position=jogador.position+new Vector3(3.35f,1.4f,1.85f);
-       cam.transform.LookAt(jogador.position+Vector3.up*1.05f);
+       float curva=Mathf.SmoothStep(0,1,Mathf.InverseLerp(32,86,quadroFilme));
+       var vistaProva=Quaternion.Euler(0,67+curva*94,0)*Vector3.forward*3.28f;
+       cam.transform.position=jogador.position+vistaProva+Vector3.up*Mathf.Lerp(1.33f,1.66f,curva);
+       float alturaFilme=1.02f-.47f*Mathf.Exp(-Mathf.Pow((quadroFilme-56f)/4.4f,2));
+       cam.transform.LookAt(jogador.position+Vector3.up*alturaFilme);
        return;
     }
     cam.transform.position=Vector3.Lerp(cam.transform.position,foco-mira*Vector3.forward*(distancia+(pertoDragao?8:0)),1-Mathf.Exp(-14*dt));

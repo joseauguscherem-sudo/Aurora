@@ -22,6 +22,7 @@ public partial class Jogo {
     if(filmar)return;
     float fator=Mathf.Min(Screen.width/1280f,Screen.height/720f);
     GUI.matrix=Matrix4x4.TRS(new Vector3((Screen.width-1280*fator)/2,(Screen.height-720*fator)/2,0),Quaternion.identity,Vector3.one*fator);
+    if(tela==Tela.Criar){CriarHeroi();return;}
     if(tela==Tela.Mundo){Hud(fator);return;}
     if(tela==Tela.Maestria){Maestria();return;}
     Caixa(50,52,495,616,new Color(.04f,.09f,.13f,.96f));Caixa(50,52,495,3,ouro);
@@ -45,20 +46,6 @@ public partial class Jogo {
            }
         }
         if(Botao(90,545,410,"Voltar"))Menu(Tela.Inicio);break;
-     case Tela.Criar:
-        Texto(90,192,"Nome do viajante",16,ouro);
-        nome=GUI.TextField(new Rect(90,231,410,34),nome,18);
-        for(int j=0;j<6;j++)if(Botao(90+(j%2)*210,285+j/2*50,200,Caminhos.Familias[j],F==j)){h.caminho=j*5;Vestir();}
-        for(int j=0;j<3;j++)if(Botao(707+142*j,603,136,new[]{"Da classe","Viajante","Patrulheiro"}[j],h.modelo==j)){h.modelo=j;Vestir();}
-        Caixa(707,655,420,34,fundo);Texto(723,658,"Segure o botão direito e arraste para girar",15,claro);
-        Texto(90,443,"Cor do manto",16,claro);
-        for(int j=0;j<6;j++){
-            Caixa(250+40*j,445,32,26,tons[j]);if(h.cor==j)Caixa(250+40*j,474,32,3,ouro);
-            if(GUI.Button(new Rect(250+40*j,445,32,26),"",GUIStyle.none)){h.cor=j;Vestir();}
-        }
-        if(Botao(90,493,410,"Treinar no pátio   /   "+Caminhos.Familias[F],true,nome.Trim().Length>0)){h.nome=nome.Trim();treino=true;Entrar(slot,h);}
-        if(PlayerPrefs.GetInt("patioConcluido",0)==1&&Botao(90,543,410,"Pular treino e confirmar",false,nome.Trim().Length>0)){h.nome=nome.Trim();Menu(Tela.Confirmar);}
-        if(Botao(90,595,410,"Voltar")){h=null;slot=0;Menu(Tela.Slots);}break;
      case Tela.Confirmar:
         Texto(90,230,Caminhos.Familias[F]+"    /    "+h.nome,28,ouro);
         Texto(90,304,"A classe fica fixa neste personagem.",19,claro);
@@ -70,7 +57,9 @@ public partial class Jogo {
         if(Botao(90,230,410,"Retomar"))Menu(Tela.Mundo);
         if(Botao(90,284,410,"Caminhos e montarias"))Menu(Tela.Maestria);
         if(Botao(90,338,410,"Configurações")){volta=tela;Menu(Tela.Opcoes);}
-        if(Botao(90,392,410,"Salvar e voltar ao início")){Salvar();Menu(Tela.Inicio);slot=0;h=null;}
+        if(Botao(90,392,410,"Editar aparência",false,PodeRetocar)){Retocar();return;}
+        if(!PodeRetocar)Texto(90,508,"Use a pé, fora de combate e das grutas.",15,claro);
+        if(Botao(90,446,410,"Salvar e voltar ao início")){Salvar();Menu(Tela.Inicio);slot=0;h=null;}
         break;
      case Tela.Opcoes:
         Texto(90,230,"Sensibilidade",18,claro);sens=GUI.HorizontalSlider(new Rect(90,275,410,25),sens,.4f,6);

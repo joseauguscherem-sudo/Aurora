@@ -59,6 +59,17 @@ class Verificar {
       Checar(mineiro.Coletar(i,1)&&mineiro.Coletar(i,2)&&!mineiro.Coletar(i,2),"cofre único");
    }
    Checar(mineiro.moedas==320&&mineiro.minerio==16&&!mineiro.Coletar(4,0)&&!mineiro.Coletar(-1,0),"tesouro");
+   var antigo=new Heroi();antigo.ValidarVisual();
+   Checar(antigo.rosto==0 && antigo.cabelo==0 && antigo.tez==0,"herói legado");
+   var customizado=new Heroi{rosto=3,cabelo=5,tez=3,cor=5,modelo=2};
+   customizado.ValidarVisual();customizado.Escolher(5);customizado.Fixar();
+   Checar(customizado.rosto==3 && customizado.cabelo==5 && customizado.tez==3 && customizado.cor==5 && customizado.modelo==2,"aparência independe da classe");
+   var corrompido=new Heroi{rosto=-1,cabelo=9,tez=7,cor=-1,modelo=4};corrompido.ValidarVisual();
+   Checar(corrompido.rosto+corrompido.cabelo+corrompido.tez+corrompido.cor+corrompido.modelo==0,"limites do visual");
+   var heroiEditado=new Heroi{caminho=0,classeFixa=1,nome="Estela",moedas=501,xp=67};
+   heroiEditado.CopiarVisual(customizado);
+   Checar(heroiEditado.rosto==3&&heroiEditado.cabelo==5&&heroiEditado.tez==3&&heroiEditado.modelo==2&&heroiEditado.cor==5,"aplicar visual");
+   Checar(heroiEditado.classeFixa==1&&heroiEditado.caminho==0&&heroiEditado.nome=="Estela"&&heroiEditado.moedas==501&&heroiEditado.xp==67,"preservar o herói");
    var explorador=new Heroi();
    for(int id=0;id<24;id++)Checar(explorador.Explorar(id)&&!explorador.Explorar(id),"descoberta única");
    Checar(explorador.Descobertos==24 && explorador.minerio==24 && explorador.pocoes==19 && explorador.moedas==360,"tesouros");

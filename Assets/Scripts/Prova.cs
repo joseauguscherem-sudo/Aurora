@@ -9,19 +9,38 @@ public partial class Jogo {
     emProva=true;pastaProva=Path.Combine(Application.temporaryCachePath,"TesteSlots-aurora-v1");Directory.CreateDirectory(pastaProva);
     try{
        if(System.Array.IndexOf(System.Environment.GetCommandLineArgs(),"--save-a")>=0){
-          slot=1;h=new Heroi{nome="Primeiro",moedas=314};h.Fixar();h.Explorar(23);h.Coletar(3,0);Salvar();
+          slot=1;h=new Heroi{nome="Primeiro",moedas=314,rosto=2,cabelo=3,tez=1,cor=4,modelo=1};h.Fixar();h.Explorar(23);h.Coletar(3,0);Salvar();
           File.Copy(Arquivo(1),Path.Combine(pastaProva,"referencia"),true);
        }else{
           var a=Ler(1);
-          if(a==null||!a.Coletou(3,0)||a.moedas!=314||!a.Visitou(23)||a.Explorar(23)||a.classeFixa!=1||a.Escolher(5))throw new System.Exception("Classe mudou");
+          if(a==null||!a.Coletou(3,0)||a.rosto!=2||a.cabelo!=3||a.tez!=1||a.cor!=4||a.modelo!=1||a.moedas!=314||!a.Visitou(23)||a.Explorar(23)||a.classeFixa!=1||a.Escolher(5))throw new System.Exception("Classe mudou");
           slot=2;h=new Heroi{nome="Segundo",caminho=5};h.Fixar();Salvar();
-          if(Ler(2).tesouros!=0||Ler(2).Descobertos!=0||Ler(2).classeFixa!=2||File.ReadAllText(Arquivo(1))!=File.ReadAllText(Path.Combine(pastaProva,"referencia")))throw new System.Exception("Save mudou");
+          if(Ler(2).rosto!=0||Ler(2).cabelo!=0||Ler(2).tesouros!=0||Ler(2).Descobertos!=0||Ler(2).classeFixa!=2||File.ReadAllText(Arquivo(1))!=File.ReadAllText(Path.Combine(pastaProva,"referencia")))throw new System.Exception("Save mudou");
           Debug.Log("SAVE OK: classe fixa e isolamento verificados");
        }
        Application.Quit(0);
     }catch(System.Exception e){Debug.LogError(e);Application.Quit(10);}
  }
  bool filmar;
+ int quadroFilme;
+ IEnumerator Ensaio(){
+    // Animação isolada de partículas e adversários, com a mesma malha do pátio.
+    filmar=true;Time.captureFramerate=24;editar=detalhe=false;aproxima=0;
+    for(int j=0;j<3;j++){
+       h.caminho=j==2?10:0;h.rosto=j==2?2:3;h.cor=F;
+       anguloPrevia=new[]{-18,72,157}[j];Vestir();
+       string clipe=j==0?"Sword_Regular_A":"Jog_Fwd_Loop";
+       passada=j==0?0:.8f;
+       float ritmo=j==0?1.4f:j==1?1.23f:.62f;
+       Gesto(clipe,true,ritmo,true);
+       int frames=Mathf.CeilToInt(gesto[clipe].length*24/ritmo);
+       for(int i=0;i<=frames+1;i++){
+          if(i%4==0||i==frames+1)yield return Foto("quadroP"+j+"-"+i);
+          else yield return null;
+       }
+    }
+    filmar=false;Time.captureFramerate=0;anguloPrevia=0;h.cor=0;
+ }
  bool provaAndar,provaAtacar,provaSuprema;
  IEnumerator Foto(string nome){
     int quadros=nome.StartsWith("quadro")?0:nome=="corte"||nome.StartsWith("suprema")?1:nome.StartsWith("visual")?5:12;
@@ -48,12 +67,38 @@ public partial class Jogo {
     var copia=JsonUtility.FromJson<Heroi>(JsonUtility.ToJson(viajante));
     if(copia.Memoria(1).vitorias!=1){Debug.LogError("Falha na memória JSON");Application.Quit(2);yield break;}
     h=copia;Menu(Tela.Criar);yield return Foto("criacao");
-    for(int j=1;j<6;j++){h.caminho=j*5;Vestir();yield return Foto("visual"+j);}
+    for(int j=0;j<4;j++){
+       h.rosto=j;h.cabelo=new[]{0,4,2,1}[j];editar=detalhe=true;aproxima=1;
+       Vestir();yield return Foto("visualRosto"+j);
+       if(j>0&&partesAplicadas!=totalPartes){Debug.LogError("Rosto incompleto");Application.Quit(23);yield break;}
+    }
+    editar=detalhe=false;aproxima=0;
+    for(int j=1;j<6;j++){
+       h.caminho=j*5;h.rosto=new[]{0,1,2,3,2,3}[j];h.cabelo=new[]{0,4,2,1,3,5}[j];
+       Vestir();yield return Foto("visual"+j);
+    }
+    anguloPrevia=162;editar=true;
+    for(int j=0;j<6;j++){
+       h.caminho=j*5;h.cor=j;Vestir();yield return Foto("visualCapa"+j);
+    }
+    anguloPrevia=0;editar=false;
+    if(System.Array.IndexOf(System.Environment.GetCommandLineArgs(),"--filmar")>=0){
+       yield return Ensaio();
+       h.rosto=0;h.modelo=2;
+       for(int i=0;i<6;i++){
+          h.caminho=i*5;Vestir();yield return Foto("visualCapuz"+i);
+       }
+       h.modelo=0;
+    }
+    h.rosto=0;h.cabelo=0;h.cor=0;
+    if(System.Array.IndexOf(System.Environment.GetCommandLineArgs(),"--retratos")>=0){Application.Quit(0);yield break;}
     h.caminho=0;treino=true;Entrar(0,copia);yield return Foto("patio");
     if(System.Array.IndexOf(System.Environment.GetCommandLineArgs(),"--filmar")>=0){
+       h.rosto=3;h.cabelo=1;Vestir();
        Time.captureFramerate=24;filmar=true;provaAtacar=true;
        inimigos[0].hp=inimigos[0].max=5000;
        for(int i=0;i<96;i++){
+          quadroFilme=i;
           if(i==40)provaAtacar=false;
           if(i==52){esquiva=tempo+.28f;impulso=Vector3.right;}
           if(i==62)provaAndar=true;
@@ -62,7 +107,10 @@ public partial class Jogo {
        Application.Quit(0);yield break;
     }
     for(int f=0;f<6;f++){
-       if(pecas[1].GetChild(1).localScale.x>.15f||!maoCorda||!maoArco||!peito||!cintura){Debug.LogError("Traje inválido");Application.Quit(22);yield break;}
+       if((h.rosto>0&&partesAplicadas!=totalPartes)||!tecido||pecas[1].GetChild(1).localScale.x>.15f||!maoCorda||!maoArco||!peito||!cintura){Debug.LogError("Traje inválido");Application.Quit(22);yield break;}
+       foreach(var n in tecido.normals)if(!(n.sqrMagnitude>.94f)){
+           Debug.LogError("Normal inválida no manto");Application.Quit(27);yield break;
+       }
        if(F!=f){Application.Quit(6);yield break;}
        provaAtacar=true;yield return null;provaAtacar=false;
        if(pendente!=0||inimigos[0].hp<65){Debug.LogError("Golpe sem preparação");Application.Quit(20);yield break;}
@@ -78,10 +126,26 @@ public partial class Jogo {
        yield return new WaitForSeconds(1.38f);
        if(GameObject.Find("Suprema "+Caminhos.Familias[f])){Application.Quit(9);yield break;}
        Debug.Log("Suprema validada "+Caminhos.Familias[f]);
+       h.rosto=(f+1)%6%4;h.cabelo=(f+1)%6;
        TrocarTreino();
     }
     Confirmar();
     yield return Foto("vila");
+    var antes=JsonUtility.ToJson(h);
+    var partida=jogador.position;
+    Menu(Tela.Pausa);Retocar();
+    if(originalAtelie==null){Debug.LogError("Ateliê indisponível");Application.Quit(24);yield break;}
+    h.rosto=3;aproxima=1;Vestir();yield return Foto("visualEdicao");
+    FecharAtelie(false);
+    if(antes!=JsonUtility.ToJson(h)||jogador.position!=partida||tela!=Tela.Pausa){
+       Debug.LogError("Cancelamento alterou o personagem");Application.Quit(25);yield break;
+    }
+    Retocar();h.rosto=1;h.cabelo=4;FecharAtelie(true);
+    if(h!=copia||h.classeFixa!=1||h.rosto!=1||h.cabelo!=4||jogador.position!=partida||partesAplicadas!=3){
+       Debug.LogError("Edição inválida");Application.Quit(26);yield break;
+    }
+    Debug.Log("Aparência validada ao cancelar e aplicar");
+    Menu(Tela.Mundo);
     provaAndar=true;
     float ate=tempo+.8f;
     while(tempo<ate)yield return null;
