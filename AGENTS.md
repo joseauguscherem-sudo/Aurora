@@ -18,3 +18,6 @@ Trabalhe só nesta pasta. A cópia Godot 5e6633f na pasta irmã é referência p
 ## Publicação local
 Após cada alteração jogável, execute Compilar.ps1 na sessão gráfica do José com Aurora fechado. Ele gera BuildURP, depois chama Publicar.ps1 para testar dois saves temporários e as seis supremas. O teste abre uma janela por cerca de meio minuto. A publicação salva cópias anteriores em BuildBackup com data e hora, atualiza BuildPatio e Downloads\Aurora - RPG e compara os hashes. Confirme os dois destinos antes de avisar que a versão está disponível. Não use Preparar.Compilar diretamente para publicar. Não exclua backups sem autorização.
 Supremas.cs desenha os efeitos por família. Poderes.cs define o alcance e o dano. Para conferir em jogo, use Tab e R no pátio.
+
+## Encontros
+Na campanha, ataques diretos atualizam a memória de curta ou longa distância de cada rival. O limite de seis pontos permite mudar de estratégia. Dano contínuo, invocações e o pátio ficam fora dessa contagem. Lobos próximos coordenam as janelas de ataque. Dragões com metade da vida ou menos alternam entre linha e círculo. Prova.cs simula a entrada de um segundo lobo durante o aviso e a transição do dragão de fogo. A prova usa um herói temporário.

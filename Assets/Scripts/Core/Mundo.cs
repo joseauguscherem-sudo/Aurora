@@ -37,8 +37,16 @@ public class Especie {
 [Serializable] public class Rival {
  public int id, vitorias, perto, longe, derrotas;
  public string titulo="";
+ // Janela limitada para permitir que o jogador mude de estilo na revanche.
+ public void Observar(float distancia){
+    bool curta=distancia<=6;
+    perto=Math.Max(0,Math.Min(6,perto)+(curta?1:-1));
+    longe=Math.Max(0,Math.Min(6,longe)+(curta?-1:1));
+    perto=Math.Min(6,perto);longe=Math.Min(6,longe);
+ }
+ public bool EsperaDistancia {get{return longe>perto;}}
  public void Venceu(bool corpo){
-    vitorias++; if(corpo)perto++;else longe++;
+    vitorias++; if(corpo)perto=Math.Min(6,perto+1);else longe=Math.Min(6,longe+1);
     titulo=new[]{"Cinza","Vésper","Dente de Lua","Ferrugem","Noctis","Rastro"}[id%6]+(vitorias>=3?" • Flagelo":" • Rival");
  }
  public float Bonus {get{return 1+.1f*Math.Min(5,vitorias);}}

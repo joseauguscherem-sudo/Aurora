@@ -113,6 +113,7 @@ public partial class Jogo {
        }
        if(revide)dano*=2.8f;
        if(F==0&&k==0&&combo==2)dano*=1.65f;
+       if(!treino)b.memoria.Observar(Vector3.Distance(p,b.t.position));
        Ferir(b,dano);
     }
  }

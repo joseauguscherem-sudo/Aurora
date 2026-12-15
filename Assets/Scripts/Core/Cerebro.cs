@@ -22,8 +22,13 @@ public struct Decisao {
      case Instinto.Acido: alcance=17;raio=4;atraso=1.3f;min=6;break;
      case Instinto.Vulcao: alcance=25;raio=8;atraso=1.85f;linha=turno%2==1;break;
     }
-    if(memoria.longe>memoria.perto)grupo=true;
-    if(memoria.perto>memoria.longe && !pronto) min=4;
+    if(tipo>=Instinto.Fogo && vida<=.5f){
+       // Alterna sopro e área sem mudar o aviso de um golpe já iniciado.
+       if(turno%2==0){linha=false;raio=tipo==Instinto.Vulcao?8:5;atraso=1.65f;}
+       else {linha=true;raio=2.2f;atraso=1.2f;}
+    }
+    if(memoria.EsperaDistancia)grupo=true;
+    if(memoria.perto>memoria.longe && !pronto && min<4) min=4;
     if(casa>52 || distancia>48)acao=Acao.Voltar;
     else if(!alerta && distancia>(tipo==Instinto.Emboscada?9:21)+memoria.vitorias*2)acao=Acao.Patrulhar;
     else if(distancia<min && casa<36)acao=Acao.Recuar;

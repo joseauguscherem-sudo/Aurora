@@ -110,6 +110,12 @@ public partial class Jogo {
        float x=640+(p.x-Screen.width/2)/escala-95,y=360-(p.y-Screen.height/2)/escala;
        Caixa(x,y,205,31,fundo);Texto(x+5,y,a.nivel+"  "+(a.memoria.vitorias>0?a.memoria.titulo:a.e.nome),14,a.chefe?ouro:claro);
        Caixa(x,y+28,205*a.hp/a.max,4,Cor("e35744"));
+       if(a.furia || a.impacto>tempo){
+          Caixa(x,y+33,205,22,fundo);
+          string acao=a.impacto>tempo?(a.golpe.linha?"Saia da linha":"Saia do círculo"):"Fúria";
+          Texto(x+5,y+32,(a.furia && a.impacto>tempo?"Fúria • ":"")+acao,13,ouro);
+          if(a.impacto>tempo)Caixa(x,y+54,205*Mathf.Clamp01(1-(a.impacto-tempo)/a.golpe.atraso),3,ouro);
+       }
     }
     for(int j=0;j<5;j++){
        Caixa(447+j*78,626,72,54,fundo);

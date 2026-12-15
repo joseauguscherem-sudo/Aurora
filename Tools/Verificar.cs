@@ -29,6 +29,16 @@ class Verificar {
    Checar(copia.Memoria(3).vitorias==3,"memória serializável");
    a.Vitoria(3,5,true);Checar(a.xp==840&&a.chefes==1&&r.vitorias==0,"revanche");
    a.caminho=5;a.Vitoria(3,5,false);Checar(a.experiencia[0]==840&&a.experiencia[1]==70,"maestria separada");
+   var adaptativo=new Rival();
+   for(int i=0;i<20;i++)adaptativo.Observar(12);
+   Checar(adaptativo.longe==6 && new Decisao(Instinto.Matilha,adaptativo,10,0,1,true,true,0).acao==Acao.Flanquear,"aprende distância");
+   for(int i=0;i<4;i++)adaptativo.Observar(2);
+   Checar(!adaptativo.EsperaDistancia && new Decisao(Instinto.Matilha,adaptativo,3,0,1,true,false,0).acao==Acao.Recuar,"muda estilo");
+   foreach(var tipo in new[]{Instinto.Fogo,Instinto.Gelo,Instinto.Raio,Instinto.Acido,Instinto.Vulcao}){
+      var area=new Decisao(tipo,adaptativo,8,0,.5f,true,true,2);
+      var linha=new Decisao(tipo,adaptativo,8,0,.4f,true,true,3);
+      Checar(!area.linha && linha.linha && area.atraso>1 && linha.atraso>1,"segunda fase "+tipo);
+   }
    var vistos=new HashSet<Instinto>();
    foreach(var e in Especie.Lista){
      vistos.Add(e.ia);

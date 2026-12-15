@@ -6,7 +6,7 @@ public partial class Jogo {
     public Transform t,marca; public Especie e;public Rival memoria;
     public int nivel,turno; public float hp,max,proximo,impacto,volta,parado,dot,alerta;
     public Vector3 casa,origem,alvo; public Decisao golpe;
-    public bool chefe;
+    public bool chefe,furia;
  }
  List<Inimigo> inimigos=new List<Inimigo>();
  bool pertoDragao;
@@ -23,22 +23,40 @@ public partial class Jogo {
        a.hp=a.max;a.t=Modelo(e.modelo,null,e.altura);a.t.position=p;inimigos.Add(a);
    }
  }
+ void ChamarMatilha(Inimigo lider){
+    bool chamou=false;
+    foreach(var b in inimigos){
+       if(b==lider || b.hp<=0 || b.e.ia!=Instinto.Matilha ||
+          (b.t.position-lider.t.position).sqrMagnitude>1600 ||
+          (b.t.position-jogador.position).sqrMagnitude>48*48)continue;
+       if(b.alerta<=tempo)chamou=true;
+       b.alerta=tempo+7;
+    }
+    if(chamou){Som("uivo",.42f);Aviso("Uivo de alerta • A matilha está a caminho");}
+ }
  void AtualizarBatalha(float dt){
     pertoDragao=false;
     foreach(var a in inimigos){
       if(a.hp<=0){
          if(tempo<a.volta)continue;
-         a.t.position=a.casa;a.hp=a.max;
+         a.t.position=a.casa;a.furia=false;a.turno=0;a.alerta=0;
+         a.max=(48+a.nivel*12)*(a.chefe?2.5f:1)*a.memoria.Bonus;a.hp=a.max;
       }
       Vector3 p=a.t.position;
       float d=Vector3.Distance(jogador.position,p);
       if(d>100&&a.impacto==0){a.t.gameObject.SetActive(false);continue;}
       if(!a.t.gameObject.activeSelf)a.t.gameObject.SetActive(true);
-      if(a.e.Dragao&&d<30)pertoDragao=true;
+      if(a.e.Dragao&&d<30){
+         pertoDragao=true;
+         if(!a.furia && a.hp<=a.max*.5f){
+            a.furia=true;Som("rosnado");Aviso("Fúria • O dragão alterna sopro e explosão");
+            Explodir(p+Vector3.up*3,Cor("ff783c"),2,2);
+         }
+      }
       if(a.dot>tempo){Ferir(a,dt*12);if(a.hp<=0)continue;}
       if(a.impacto>0){
          if(tempo<a.impacto)continue;
-         a.impacto=0;Destroy(a.marca.gameObject);a.proximo=tempo+(a.e.Dragao?3:1.8f);
+         a.impacto=0;Destroy(a.marca.gameObject);a.proximo=tempo+(a.e.Dragao?(a.furia?2:3):1.8f);
          Vector3 v=a.alvo-a.origem;
          float u=Mathf.Clamp01(Vector3.Dot(jogador.position-a.origem,v)/Mathf.Max(.001f,v.sqrMagnitude));
          Vector3 centro=a.golpe.linha?a.origem+u*v:a.alvo;
@@ -54,7 +72,7 @@ public partial class Jogo {
             if(a.e.ia==Instinto.Acido)energia=0;
             if(vida<=0){
               if(treino){Entrar(slot,h);Aviso("Tente de novo, sem perder progresso");return;}
-              a.memoria.Venceu(F==0||F==3);
+              a.memoria.Venceu(Vector3.Distance(jogador.position,a.origem)<=6);
               string msg=a.e.nome+" virou "+a.memoria.titulo+"  •  Volte para a revanche";
               Entrar(slot,h);if(h.descanso)jogador.position=sitio;Aviso(msg);return;
             }
@@ -64,6 +82,17 @@ public partial class Jogo {
       var dec=new Decisao(a.e.ia,a.memoria,d,Vector3.Distance(a.casa,p),a.hp/a.max,a.alerta>tempo,tempo>=a.proximo,a.turno+a.memoria.id);
       Vector3 rumo=(jogador.position-p).normalized;
       if(dec.acao==Acao.Avisar){
+        if(a.e.ia==Instinto.Matilha&&!treino){
+           // Um aliado pode chegar quando outro já começou o aviso.
+           foreach(var b in inimigos)
+             if(b!=a && b.hp>0 && b.e.ia==Instinto.Matilha && (b.t.position-p).sqrMagnitude<144 && b.impacto>0)
+                a.proximo=Mathf.Max(a.proximo,b.impacto+.32f);
+           if(a.proximo>tempo)continue;
+           foreach(var b in inimigos)
+             if(b!=a && b.hp>0 && b.e.ia==Instinto.Matilha && (b.t.position-p).sqrMagnitude<144)
+                b.proximo=Mathf.Max(b.proximo,tempo+dec.atraso+.32f);
+        }
+        if(rumo.sqrMagnitude>.001f)a.t.forward=rumo;
         a.turno++;a.golpe=dec;a.origem=p;a.alvo=jogador.position;
         if(dec.linha)a.alvo=p+rumo*dec.alcance;
         else if(a.e.ia==Instinto.Colosso)a.alvo=p;
@@ -88,9 +117,9 @@ public partial class Jogo {
  }
  void Ferir(Inimigo a,float dano){
     if(a.hp<=0)return;
+    if(!treino && a.e.ia==Instinto.Matilha && a.alerta<=tempo)ChamarMatilha(a);
     a.hp-=dano;a.alerta=tempo+7;combate=tempo+4;
-    if(a.e.ia==Instinto.Matilha)foreach(var b in inimigos)
-      if(b.e.ia==Instinto.Matilha&&Vector3.Distance(b.t.position,a.t.position)<40)b.alerta=tempo+6;
+
     if(a.hp>0)return;
     if(a.marca)Destroy(a.marca.gameObject);a.impacto=0;a.dot=0;a.volta=tempo+75;
     a.t.gameObject.SetActive(false);

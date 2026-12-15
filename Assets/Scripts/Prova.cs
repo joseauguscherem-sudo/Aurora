@@ -77,10 +77,23 @@ public partial class Jogo {
     provaAtacar=false;
     if(inimigos[0].hp>=inimigos[0].max){Debug.LogError("Falha no contato com o lobo");Application.Quit(4);yield break;}
     Debug.Log("Dano validado: "+(inimigos[0].max-inimigos[0].hp));
+    var lider=inimigos[0];var aliado=inimigos[1];
+    if(lider.memoria.perto==0 || aliado.alerta<=tempo){Debug.LogError("Falha de memória ou uivo");Application.Quit(11);yield break;}
+    aliado.t.position=lider.t.position+Vector3.right*.6f;
+    lider.proximo=aliado.proximo=tempo;
+    yield return null;
+    if((lider.impacto>tempo)==(aliado.impacto>tempo)){Debug.LogError("Falha no revezamento");Application.Quit(12);yield break;}
+    Debug.Log("Matilha validada");
     yield return Foto("lobo");jogador.position=Vector3.zero;
     for(int i=0;i<6;i++){h.caminho=i*5;Vestir();yield return Foto("familia"+i);}
     for(int i=0;i<4;i++){montado=true;h.montaria=i;Vestir();yield return Foto("montaria"+i);}
     montado=false;Vestir();jogador.position=inimigos[11].casa-Vector3.forward*15;yield return Foto("chefe");
+    var dragao=inimigos[11];dragao.hp=dragao.max*.45f;
+    float limite=tempo+8;
+    while(tempo<limite && (!dragao.furia || dragao.impacto<=tempo || dragao.golpe.linha))yield return null;
+    if(!dragao.furia || dragao.impacto<=tempo || dragao.golpe.linha){Debug.LogError("Falha na segunda fase");Application.Quit(13);yield break;}
+    Debug.Log("Fúria validada");
+    yield return Foto("furia");
     Debug.Log("Prova de Aurora concluída em "+Application.temporaryCachePath);
     Application.Quit();
  }
