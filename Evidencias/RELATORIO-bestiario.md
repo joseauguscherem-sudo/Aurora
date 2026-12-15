@@ -1,4 +1,4 @@
-# Rodada 1 do Cloud: bestiário e combate dos inimigos
+# Rodadas 1 e 2 do Cloud: bestiário e combate dos inimigos
 
 Base: `main` em da70d12. Branch: `cloud/aurora-bestiario`. Nada aqui foi aprovado pelo José. "Visto" quer dizer conferido por Claude em foto; não é aceite visual.
 
@@ -10,7 +10,8 @@ Windows 11, Unity 6000.7.0f1 (licença Personal ativa), GPU AMD Radeon RX 6600, 
 | Testes de lógica na base | 456 verificações OK | `Testar.ps1` |
 | Testes de lógica agora | 517 verificações OK | `Testar.ps1` |
 | Compilação no Unity | OK, `Build Finished, Result: Success` | `ConfigurarURP.Testar` em batch, só `BuildURP` do clone |
-| Saves (2 slots, classe fixa, isolamento) | exit 0, `SAVE OK` | `Aurora.exe --save-a` e `--save-b -batchmode -nographics` |
+| Saves (3 slots, classe fixa, troca de caminho na família, isolamento) | exit 0, dois `SAVE OK` | `Aurora.exe --save-a` e `--save-b -batchmode -nographics` |
+| Combate em jogo (javali, corvo, 3 dragões, pausa, troca de caminho) | **33 verificações, 0 falhas**, exit 0 | `Aurora.exe --prova-combate` em janela 1280x720 |
 | Prova jogável completa | exit 0 em 44 s, 6 supremas | `Aurora.exe --prova-aurora` em janela 1280x720 |
 | Bestiário, 24 espécies | exit 0 | `Aurora.exe --prova-aurora --criaturas` |
 
@@ -86,13 +87,35 @@ Lenhador, rato, urso e salamandra precisam ser refeitos ou substituídos no Blen
 - Humanos (Salteador, Lenhador, Ogro, Lobisomem, Batedor, Sacerdote, Vigia, Arauto, Espírito): todos usam `Sword_Attack` ou `Spell_Simple_Shoot` da mesma biblioteca. O golpe de espada é idêntico entre eles.
 - Dragões: os 5 usam `Dragon_Flying`, `Dragon_Attack` (linha), `Dragon_Attack2` (área), `Dragon_Hit` e `Dragon_Death`. Fogo e Raio (ambos linha) têm o mesmo gesto de corpo; Gelo e Veneno (ambos área) também. Hoje a diferença está no aviso (1,6 / 1,65 / 0,95 / 1,3 / 1,85 s), no formato, alcance e raio, na cor e na condição (gelo reduz velocidade, ácido zera energia, fogo +6 de dano). **A silhueta do movimento não é distinta**, então o pedido de dragões diferentes no movimento continua aberto.
 
+## Combate em jogo (`--prova-combate`, rodada 2)
+O jogador-teste roda o `ExecutarAtaque` real com um herói temporário no pátio (arena plana e isolada), sem gravar saves. Cada cenário registra aviso, impacto previsto, instante do dano e resultado; o log completo está em `combate-resultado.txt`.
+
+| Cenário | Resultado |
+|---|---|
+| Javali parado na faixa | um dano só depois do aviso de 1,20 s; contato 0,30 s depois do impacto |
+| Javali só acerta quando passa pelo alvo | herói perto leva o dano 0,03 s após o impacto, herói longe 0,30 s: a faixa não acerta de uma vez |
+| Javali: sair da faixa, esquiva no instante, proteção | sem dano nos três; a proteção cobre a passagem e o golpe não volta |
+| Javali: recuperação | o segundo aviso vem 1,83 s depois do fim do primeiro golpe |
+| Javali: cobertura da fonte | com a fonte no caminho, nenhum aviso e nenhum dano; o controle sem fonte ataca e acerta |
+| Javali: interrupção pelo Arqueiro | o tiro durante o aviso cancela a investida (fim em 1,17 s, impacto previsto em 1,70 s); a criatura só tenta de novo 3,0 s depois |
+| Javali: rampa de 59% (desnível de 5,3 m em 9 m) | acompanha o terreno e acerta no fim da faixa |
+| Corvo: parado, sair da faixa, esquiva, cobertura | um dano só depois de 0,78 s de aviso; sem dano nos outros três |
+| Fogo, gelo e raio: aviso legível | fogo 1,60 s (linha, raio 4,0), gelo 1,65 s (círculo, raio 6,0, reduz a velocidade), raio 0,95 s (linha, raio 2,3); um dano só depois do aviso |
+| Fogo, gelo e raio: sair da área a tempo | possível em todos (8,1 m, 8,4 m e 4,4 m percorridos durante o aviso) |
+| Fase abaixo de 50% de vida | os três alternam linha e círculo, 8 avisos, menor aviso 1,20 s |
+| Bestiário aberto pela pausa | abre, sem modelo nem câmera duplicados, câmera lenta a 0,50x do avanço real, o giro não move o herói, volta à pausa com herói, câmera e save idênticos |
+| Troca de caminho dentro da família | só fora de combate, só na família, dificuldade 4 exige chefe; classe, maestria e progresso preservados após gravar e reler |
+
+**Achado aberto: na fase de fúria os dragões de fogo, gelo e raio fazem exatamente os mesmos golpes** (linha de raio 2,2 com aviso 1,20 s, círculo de raio 5,0 com aviso 1,65 s, alternando). `Core/Cerebro.cs` troca os parâmetros de qualquer dragão nessa fase. Só a cor e o efeito diferem. Isso contraria o pedido de dragões distintos e merece decisão de design antes de qualquer mudança; não alterei o balanceamento.
+
+Os 33 cenários passam no estado atual. Na primeira execução dois reprovaram por erro do meu teste, não do jogo (contei a segunda investida como dano da primeira e medi a câmera lenta com tempo real); corrigi os testes e o comportamento do jogo não mudou.
+
 ## O que não foi feito ou não foi testado
 - P2 a P4 não foram iniciados.
-- Javali, corvo e dragão no Unity: só a regra de contato foi testada, em lógica. Não há cenário em jogo para acerto, erro, esquiva, interrupção, borda, rampa e recuperação.
-- A fase abaixo de 50% do dragão de fogo continua coberta apenas pela prova existente ("Fúria validada").
-- Sem vídeo, sem medida de FPS, sem partida jogada por pessoa.
-- Prévia em câmera lenta e abertura pela pausa: a prova abre o bestiário a partir do menu inicial. A abertura pela pausa e o retorno à pausa seguem o mesmo código (`origemLivro`), mas não foram exercitados pela prova.
-- Três slots: a prova de saves usa dois. A troca de caminho dentro da família fora de combate não tem teste no Unity (a recusa entre famílias tem).
+- Cobertura de combate em jogo ainda estreita: interrupção só pelo tiro do Arqueiro (os efeitos de gelo, tempo e fios do Mago e do Assassino não têm cenário); cobertura só pela fonte (casas e muros de grutas não); rampa só para o javali; corvo sem rampa; dragões sem rampa nem cobertura. O jogador-teste anda em linha reta e esquiva uma vez, não é um jogador que reage ao aviso.
+- Sem vídeo, sem medida de FPS, sem partida jogada por pessoa. Os tempos em `combate-resultado.txt` são de relógio virtual a 30 quadros por segundo, não de desempenho.
+- A prova da troca de caminho testa a regra (`PodeTrocar`) e a gravação, não o clique no botão da tela de caminhos.
+- "Por baixo": fotos em `Bestiario-vistas-1.jpg` e `-2.jpg` para 9 espécies. As outras 15 não foram vistas por baixo. A faixa de céu no topo dessas fotos é a borda do cenário do ateliê, não um defeito dos modelos.
 - Controles: o jogo usa **Alt** para esquivar (`KeyCode.LeftAlt`), Shift para correr e Espaço para saltar. A ideia antiga era Ctrl. Não remapeei.
 
 ## Reproduzir
@@ -101,8 +124,9 @@ Lenhador, rato, urso e salamandra precisam ser refeitos ou substituídos no Blen
 Unity.exe -batchmode -nographics -quit -projectPath . -executeMethod ConfigurarURP.Testar -logFile build.log
 BuildURP\Aurora.exe --prova-aurora --criaturas -logFile criaturas.log -screen-fullscreen 0 -screen-width 1280 -screen-height 720
 ```
+Combate em jogo: `BuildURP\Aurora.exe --prova-combate -logFile combate.log -screen-fullscreen 0 -screen-width 1280 -screen-height 720` (procure `COMBATE`; sai com 50 se algo falhar). Vistas por baixo: `--prova-aurora --criaturas --por-baixo`.
 Procure `ENQUADRE` no log. Fotos em `%LOCALAPPDATA%\Temp\Oficina do Ze\Aurora\Aurora-quadroEspecie*.png`.
 Inspetor sem janela: `Unity.exe -batchmode -nographics -quit -projectPath . -executeMethod InspecionarCriaturas.Rodar -especie urso -logFile inspecao.log`.
 
 ## Próximo item concreto
-Cenário em jogo para o javali (acerto, erro, esquiva e parede) rodando `ExecutarAtaque` de verdade, depois o rasante do corvo, depois um dragão por vez com silhueta própria.
+Decidir com você como cada dragão deve se diferenciar na fúria e no movimento (hoje iguais), e então implementar um dragão por vez com a regressão `--prova-combate` como rede de segurança. Em paralelo, o jogador-teste pode ganhar um herói que reage ao aviso (andar de lado, entrar atrás de um muro) para as casas e para os outros inimigos.

@@ -1,0 +1,37 @@
+﻿COMBATE OK javali parado na faixa :: um dano só depois do aviso de 1,20s; atraso até o contato 0,30s; aviso 0,52s impacto 1,72s dano 2,02s danos 1 avisos 1 golpe Ataque_Tranco forma linha
+COMBATE OK javali só acerta quando passa pelo alvo :: herói perto leva o dano 0,03s após o aviso, herói longe 0,30s: a faixa não acerta de uma vez
+COMBATE OK javali: sair da faixa no aviso :: sem dano; aviso 5,85s impacto 7,05s dano -s danos 0 avisos 1 golpe Ataque_Tranco forma linha
+COMBATE OK javali: esquiva no instante do impacto :: sem dano; aviso 8,49s impacto 9,69s dano -s danos 0 avisos 1 golpe Ataque_Tranco forma linha
+COMBATE OK javali: proteção cobre a passagem :: o herói ficou na faixa e não foi ferido; aviso 11,12s impacto 12,32s dano -s danos 0 avisos 1 golpe Ataque_Tranco forma linha
+COMBATE OK javali: recuperação depois do golpe :: segundo aviso 1,83s depois do fim do primeiro golpe (mínimo 1,6); avisos 3
+COMBATE OK javali: cobertura da fonte :: caminho fechado True, nenhum aviso e nenhum dano em 4 s; aviso -s impacto -s dano -s danos 0 avisos 0 golpe - forma -
+COMBATE OK javali: controle sem cobertura :: mesma distância sem a fonte: ataca e acerta; aviso 28,85s impacto 30,05s dano 30,42s danos 1 avisos 1 golpe Ataque_Tranco forma linha
+COMBATE OK javali: interrupção pelo Arqueiro :: o tiro durante o aviso cancela a primeira investida (fim em 1,17s, antes do impacto em 1,70s); vida do rival 46/65; a criatura só tenta de novo 3,0s depois; aviso 0,50s impacto 1,70s dano 5,47s danos 1 avisos 2 golpe Ataque_Tranco forma linha
+COMBATE OK corvo parado na faixa :: um dano só depois de 0,78s de aviso; aviso 0,50s impacto 1,28s dano 1,60s danos 1 avisos 1 golpe Rasante forma linha
+COMBATE OK corvo: sair da faixa no aviso :: sem dano; aviso 2,70s impacto 3,48s dano -s danos 0 avisos 1 golpe Rasante forma linha
+COMBATE OK corvo: esquiva no instante do impacto :: sem dano; aviso 4,90s impacto 5,68s dano -s danos 0 avisos 1 golpe Rasante forma linha
+COMBATE OK corvo: cobertura da fonte :: sem aviso e sem dano; aviso -s impacto -s dano -s danos 0 avisos 0 golpe - forma -
+COMBATE OK Ancestral de Fogo parado: aviso legível :: um dano só depois de 1,60s; aviso 11,07s impacto 12,67s dano 12,67s danos 1 avisos 1 golpe Dragon_Attack forma linha
+COMBATE OK Ancestral de Fogo: sair da área a tempo :: sem dano; o herói percorre 8,1 m durante o aviso para uma área de raio 4,0 m; aviso 13,67s impacto 15,27s dano -s danos 0 avisos 1 golpe Dragon_Attack forma linha
+COMBATE OK Ancestral do Gelo parado: aviso legível :: um dano só depois de 1,65s; aviso 16,30s impacto 17,95s dano 17,97s danos 1 avisos 1 golpe Dragon_Attack2 forma círculo
+COMBATE OK Ancestral do Gelo: o gelo reduz a velocidade :: lento até 21,0s
+COMBATE OK Ancestral do Gelo: sair da área a tempo :: sem dano; o herói percorre 8,4 m durante o aviso para uma área de raio 6,0 m; aviso 19,03s impacto 20,68s dano -s danos 0 avisos 1 golpe Dragon_Attack2 forma círculo
+COMBATE OK Ancestral do Raio parado: aviso legível :: um dano só depois de 0,95s; aviso 21,77s impacto 22,72s dano 22,73s danos 1 avisos 1 golpe Dragon_Attack forma linha
+COMBATE OK Ancestral do Raio: sair da área a tempo :: sem dano; o herói percorre 4,4 m durante o aviso para uma área de raio 2,3 m; aviso 23,80s impacto 24,75s dano -s danos 0 avisos 1 golpe Dragon_Attack forma linha
+COMBATE OK dragões distintos no jogo :: fogo, gelo e raio com forma, raio ou aviso diferentes: Dragon_Attack/linha/raio 4,0/aviso 1,60 | Dragon_Attack2/círculo/raio 6,0/aviso 1,65 | Dragon_Attack/linha/raio 2,3/aviso 0,95
+COMBATE OK Ancestral de Fogo: fase de fúria :: avisos 8 com formas linha,círculo,linha,círculo,linha,círculo,linha,círculo e menor aviso 1,20s
+COMBATE OK Ancestral do Gelo: fase de fúria :: avisos 8 com formas linha,círculo,linha,círculo,linha,círculo,linha,círculo e menor aviso 1,20s
+COMBATE OK Ancestral do Raio: fase de fúria :: avisos 8 com formas linha,círculo,linha,círculo,linha,círculo,linha,círculo e menor aviso 1,20s
+Fúria, sequência de golpes (forma, raio/aviso) de fogo, gelo e raio: L2,2/1,20 C5,0/1,65 L2,2/1,20 C5,0/1,65 L2,2/1,20 C5,0/1,65 L2,2/1,20 C5,0/1,65 | L2,2/1,20 C5,0/1,65 L2,2/1,20 C5,0/1,65 L2,2/1,20 C5,0/1,65 L2,2/1,20 C5,0/1,65 | L2,2/1,20 C5,0/1,65 L2,2/1,20 C5,0/1,65 L2,2/1,20 C5,0/1,65 L2,2/1,20 C5,0/1,65
+COMBATE ACHADO na fúria os dragões de fogo, gelo e raio fazem exatamente os mesmos golpes (mesma forma, raio e aviso); só a cor e o efeito mudam
+Registro de gestos: chefe_dragao_fogo=Dragon_Attack/linha/raio 4,0/aviso 1,60 ; chefe_dragao_gelo=Dragon_Attack2/círculo/raio 6,0/aviso 1,65 ; chefe_dragao_raio=Dragon_Attack/linha/raio 2,3/aviso 0,95
+COMBATE OK javali: rampa de 59% :: a investida desliza sobre o terreno (maior afastamento do chão 0,00 m) e acerta no fim da faixa; desnível -5,3 m em 9 m; aviso 0,53s impacto 1,73s dano 2,13s danos 1 avisos 1 golpe Ataque_Tranco forma linha
+COMBATE OK bestiário pela pausa: abre :: tela Pausa, origem Pausa
+COMBATE OK bestiário: sem modelo nem câmera duplicados :: modelos 1, filhos 5/6, câmeras 1/1
+COMBATE OK bestiário: câmera lenta :: avanço da prévia por segundo real: normal 1,00x, lenta 0,50x
+COMBATE OK bestiário: o giro não move o herói :: rotação do herói inalterada
+COMBATE OK bestiário: volta à pausa sem alterar nada :: tela Pausa, herói e câmera idênticos, save inalterado, sobras 0
+COMBATE OK troca de caminho: só fora de combate :: em combate recusa, fora de combate libera
+COMBATE OK troca de caminho: só dentro da família e sem pular a prova de chefe :: outra família e dificuldade 4 sem chefe são recusadas
+COMBATE OK troca de caminho: preserva classe, maestria e progresso :: caminho 1 gravado e relido, classe fixa 1, maestria 4 mantida, voltar ao caminho 0 também
+Prova de combate concluída: 33 verificações, 0 falhas
