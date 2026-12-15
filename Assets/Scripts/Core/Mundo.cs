@@ -45,6 +45,16 @@ public class Especie {
 }
 [Serializable] public class Heroi {
  public string nome;
+ public int classeFixa; // 0 antes da confirmação, 1..6 depois
+ public bool Fixar(){
+    if(caminho<0||caminho>=Caminhos.Lista.Length)return false;
+    if(classeFixa==0)classeFixa=1+caminho/5;
+    return classeFixa==1+caminho/5;
+ }
+ public bool Escolher(int id){
+    if(id<0||id>=Caminhos.Lista.Length||!Liberado(id))return false;
+    caminho=id;return true;
+ }
  public int caminho, moedas, xp, montaria, cor, modelo, abates, chefes;
  public bool terreno;
  public int missao,progresso,pocoes=3,forja,minerio;
@@ -78,7 +88,7 @@ public class Especie {
  }
  public bool Liberado(int i){
     var c=Caminhos.Lista[i];
-    return Maestria(c.familia)>=c.Requisito && (c.dificuldade<4||chefes>0);
+    return (classeFixa==0||classeFixa==1+c.familia)&&Maestria(c.familia)>=c.Requisito && (c.dificuldade<4||chefes>0);
  }
  public void Vitoria(int id,int nivel,bool chefe){
     var r=Memoria(id);int ganho=(35+7*nivel)*(chefe?6:1);

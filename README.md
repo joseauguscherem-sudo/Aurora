@@ -10,13 +10,13 @@ Abra esta pasta no Unity Hub com a licença pessoal ativa. A primeira importaç�
 | Shift, Alt | Corrida e esquiva |
 | Clique esquerdo | Ataque direcionado ao alvo mais próximo no campo frontal |
 | Q, E, F, R | Poder, ação de família, proteção e suprema. Desbloqueios nas maestrias 1 a 4 |
-| Tab | Trocar de família, caminho e montaria fora de combate |
+| Tab | Pátio — experimentar a próxima classe. Campanha — rever caminho e montaria |
 | G | Montar ou descer. Desça para lutar |
 | T, 1 | Conversar ou usar um serviço, beber poção |
 | Esc | Pausa, ajustes e salvar |
 
 ## Primeira rota
-Crie um viajante e aproxime-se da fonte. Fale com Brenna e siga a estrada do norte. Volte após os três lobos, entregue e peça o próximo contrato. O ferreiro usa 3 minérios e 60 moedas. O Sítio dos Campos fica ao sul e custa 400 moedas a partir do nível 4. Descansar ativa o retorno à fogueira. Os rivais ganham nome, força e lembrança do estilo de quem derrotaram. A revanche rende experiência extra.
+Escolha um dos três espaços, digite o nome e teste as seis classes com Tab. Enter abre a confirmação. A classe fica permanente quando você confirma. O próximo personagem poderá pular o treino. Aproxime-se da fonte. Fale com Brenna e siga a estrada do norte. Volte após os três lobos, entregue e peça o próximo contrato. O ferreiro usa 3 minérios e 60 moedas. O Sítio dos Campos fica ao sul e custa 400 moedas a partir do nível 4. Descansar ativa o retorno à fogueira. Os rivais ganham nome, força e lembrança do estilo de quem derrotaram. A revanche rende experiência extra.
 
 ## Estado e limites
 - Primeira implementação local de 30 caminhos em seis famílias, 24 tipos de inimigos com 12 comportamentos, 96 posições de encontro e quatro montarias alternativas. Algumas habilidades e animações ainda são compartilhadas. Os caminhos mais raros exigem maestria 16 e um chefe. Na maestria 32 a suprema deles alcança 55 m de dano e ganha um efeito vertical de 230 m.

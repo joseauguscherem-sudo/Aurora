@@ -40,8 +40,9 @@ public partial class Jogo {
     sol.intensity=tempo<divinoAte?.32f:1.16f;
     if(montado)return;
     int k=Input.GetKeyDown(KeyCode.R)?4:Input.GetKeyDown(KeyCode.F)?3:Input.GetKeyDown(KeyCode.E)?2:Input.GetKeyDown(KeyCode.Q)?1:Input.GetMouseButton(0)?0:-1;
+    if(provaAtacar)k=0;
     if(k<0||tempo<espera[k]||tempo<ataqueAte||tempo<esquiva)return;
-    int m=h.Maestria(F);if(k>m){Aviso("Requer maestria "+k);return;}
+    int m=h.Maestria(F);if(!treino&&k>m){Aviso("Requer maestria "+k);return;}
     var c=h.Classe;var dom=c.dom;bool sup=k==4;bool divino=sup&&c.Divino(m);
     var cor=tons[F];Vector3 p=jogador.position;
     bool perto=F==0||F==3;
@@ -74,8 +75,14 @@ public partial class Jogo {
        if(dom==Dom.Cura)vida=MaxVida;
        if(dom==Dom.Barreira||dom==Dom.Voo||dom==Dom.Profecia)protegido=tempo+5;
     }
-    if(F==5&&(sup||k==2))StartCoroutine(Invocar(centro,dom,h));
-    Pulso(centro,raio,cor,sup?1.3f:.35f);
+    if(F==5&&(sup||k==2||k==1))StartCoroutine(Invocar(centro,dom,h));
+    bool revide=F==0&&k==1&&contra>tempo;
+    if(revide){contra=0;raio=6;}
+    if(k==0){combo=tempo-ultimoCorte<1.05f?(combo+1)%3:0;ultimoCorte=tempo;}
+    if(F==0||F==3)StartCoroutine(Cortar(p,jogador.rotation,cor,k>0?2:combo));
+    Explodir(centro+Vector3.up*.8f,cor,sup?4:revide?2.4f:k>0?1.5f:.78f,F);
+    if(treino&&k>0)QuebrarVasos(centro,raio);
+    if(k>0)Pulso(centro,raio,cor,sup?1.3f:.35f);
     if(!perto)StartCoroutine(Rastro(p+Vector3.up,centro+Vector3.up,cor));
     foreach(var b in inimigos){
        if(b.hp<=0)continue;
@@ -99,6 +106,11 @@ public partial class Jogo {
           case Dom.Raio:case Dom.Rajada:case Dom.Estrelas:StartCoroutine(Coluna(b.t.position,12,cor));dano*=1.25f;break;
         }
        }
+       if(F==1&&b.impacto>tempo&&b.golpe.linha&&Vector3.Dot(jogador.forward,(b.t.position-p).normalized)>.94f){
+           Destroy(b.marca.gameObject);b.impacto=0;b.parado=tempo+1.8f;b.proximo=tempo+3;Aviso("Investida interrompida!");Som("carga_pronta");
+       }
+       if(revide)dano*=2.8f;
+       if(F==0&&k==0&&combo==2)dano*=1.65f;
        Ferir(b,dano);
     }
  }

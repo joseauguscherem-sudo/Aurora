@@ -4,7 +4,7 @@ using System.IO;
 using System;
 namespace Aurora {
 public partial class Jogo : MonoBehaviour {
- enum Tela { Inicio, Slots, Criar, Mundo, Maestria, Pausa, Opcoes }
+ enum Tela { Inicio, Slots, Criar, Mundo, Maestria, Pausa, Opcoes, Confirmar }
  Tela tela,volta;
  Heroi h;
  int slot;
@@ -42,6 +42,7 @@ public partial class Jogo : MonoBehaviour {
     sens=PlayerPrefs.GetFloat("sens",2);qualidade=PlayerPrefs.GetInt("qualidade",1);Ajustar();
     jogador=new GameObject("Viajante").transform;
     audioJogo=gameObject.AddComponent<AudioSource>();
+    if(Array.IndexOf(Environment.GetCommandLineArgs(),"--save-a")>=0||Array.IndexOf(Environment.GetCommandLineArgs(),"--save-b")>=0){TestarSlots();return;}
     Mundo(); Menu(Tela.Inicio);
     if(Array.IndexOf(Environment.GetCommandLineArgs(),"--prova-aurora")>=0)StartCoroutine(Prova());
  }
@@ -55,7 +56,7 @@ public partial class Jogo : MonoBehaviour {
     jogador.gameObject.SetActive(t!=Tela.Inicio&&t!=Tela.Slots);
     if(t==Tela.Criar){montado=false;Vestir();}
  }
- string Arquivo(int i){return Path.Combine(Application.persistentDataPath,"viajante-"+i+".json");}
+ string Arquivo(int i){return Path.Combine(pastaProva??Application.persistentDataPath,"viajante-"+i+".json");}
  Heroi Ler(int i){
     foreach(string sufixo in new[]{"",".bak"}){
         try{
@@ -66,19 +67,19 @@ public partial class Jogo : MonoBehaviour {
     }return null;
  }
  void Salvar(){
-    if(h==null || slot<1||emProva)return;
+    if(h==null||slot<1||(emProva&&pastaProva==null)||treino||h.classeFixa==0||!h.Fixar())return;
     try{
      var p=Arquivo(slot);File.WriteAllText(p+".tmp",JsonUtility.ToJson(h,true));
      if(File.Exists(p))File.Replace(p+".tmp",p,p+".bak");else File.Move(p+".tmp",p);
-     PlayerPrefs.SetInt("ultimo",slot);PlayerPrefs.Save();
+     if(!emProva){PlayerPrefs.SetInt("ultimo",slot);PlayerPrefs.Save();}
     }catch(Exception e){Debug.LogError(e);Aviso("Falha ao salvar. Confira o espaço em disco.");}
  }
  void OnApplicationQuit(){if(tela!=Tela.Criar)Salvar();}
  void Entrar(int i,Heroi heroi){
-    slot=i;h=heroi;montado=false;tempo=0;vida=MaxVida;escudo=0;energia=100;combate=lento=protegido=esquiva=0;
+    if(!treino&&!heroi.Fixar()){Aviso("Classe inválida. Progresso preservado.");return;} slot=i;h=heroi;montado=false;tempo=0;vida=MaxVida;escudo=0;energia=100;combate=lento=protegido=esquiva=0;
     Array.Clear(espera,0,5);jogador.position=Vector3.zero;yaw=0;pitch=19;
-    ataqueAte=divinoAte=0;aba=F;
-    Vestir();Povoar();Menu(Tela.Mundo);Salvar();Aviso("Encontre Brenna junto à fonte   •   Tab abre os caminhos");
+    contra=defesa=ataqueAte=divinoAte=0;combo=0;aba=F;
+    Vestir();if(treino){MontarPatio();Menu(Tela.Mundo);return;}Povoar();Menu(Tela.Mundo);Salvar();Aviso("Encontre Brenna junto à fonte   •   Tab abre os caminhos");
  }
  void Vestir(){
     if(corpo)Destroy(corpo.gameObject);
@@ -95,7 +96,7 @@ public partial class Jogo : MonoBehaviour {
        sela=Modelo(montarias[h.montaria],jogador,2.1f);
        corpo.localPosition+=Vector3.up*1.15f;
     }
-    var faixa=Forma(PrimitiveType.Cube,new Vector3(0,montado?2.45f:1.3f,-.22f),new Vector3(.51f,.78f,.06f),tons[h.cor],jogador);
+    var faixa=Forma(PrimitiveType.Cube,new Vector3(0,montado?2.45f:1.3f,-.22f),new Vector3(.41f,.58f,.035f),tons[h.cor],jogador);
     faixa.SetParent(corpo,true);
     Animar(corpo,"Idle");
  }
@@ -112,9 +113,15 @@ public partial class Jogo : MonoBehaviour {
         cam.transform.position=new Vector3(14+Mathf.Sin(Time.time*.09f)*3,5,-15);
         cam.transform.LookAt(new Vector3(1,2,11));return;
     }
+    if(tela==Tela.Confirmar){if(Input.GetKeyDown(KeyCode.Escape))Menu(treino?Tela.Mundo:Tela.Criar);return;}
     if(tela!=Tela.Mundo){
         if(Input.GetKeyDown(KeyCode.Escape)||Input.GetKeyDown(KeyCode.Tab))Menu(tela==Tela.Opcoes?volta:Tela.Mundo);
         return;
+    }
+    if(treino){
+       if(Input.GetKeyDown(KeyCode.Escape)){SairPatio();Menu(Tela.Criar);return;}
+       if(Input.GetKeyDown(KeyCode.Tab)){TrocarTreino();return;}
+       if(Input.GetKeyDown(KeyCode.Return)||Input.GetKeyDown(KeyCode.KeypadEnter)){Menu(Tela.Confirmar);return;}
     }
     if(Input.GetKeyDown(KeyCode.Escape)){Salvar();Menu(Tela.Pausa);return;}
     if(Input.GetKeyDown(KeyCode.Tab)){aba=F;Menu(Tela.Maestria);return;}
@@ -123,7 +130,8 @@ public partial class Jogo : MonoBehaviour {
     distancia=Mathf.Clamp(distancia-Input.mouseScrollDelta.y,4,21);
     var rot=Quaternion.Euler(0,yaw,0);
     Vector3 dir=rot*Vector3.ClampMagnitude(new Vector3(Input.GetAxisRaw("Horizontal"),0,Input.GetAxisRaw("Vertical")),1);
-    if(Input.GetKeyDown(KeyCode.G)&&tempo>=combate){montado=!montado;Vestir();}
+    if(emProva){yaw=0;pitch=19;dir=provaAndar?Vector3.forward:Vector3.zero;}
+    if(!treino&&Input.GetKeyDown(KeyCode.G)&&tempo>=combate){montado=!montado;Vestir();}
     if(Input.GetKeyDown(KeyCode.LeftAlt)&&energia>=25&&tempo>=esquiva&&!montado){
         Som("dash");impulso=dir==Vector3.zero?rot*Vector3.forward:dir;esquiva=tempo+.28f;protegido=Mathf.Max(protegido,tempo+.26f);energia-=25;
     }
@@ -135,7 +143,8 @@ public partial class Jogo : MonoBehaviour {
     if(tempo>ataqueAte)Animar(corpo,dir.sqrMagnitude>0&&!montado?"Jog":"Idle");
     if(montado)Animar(sela,dir.sqrMagnitude>0?"Gallop":"Idle");
     if(tempo>combate)vida=Mathf.Min(MaxVida,vida+dt*6);
-    Jornada(dt);
+    if(treino)jogador.position=Vector3.ClampMagnitude(jogador.position,13);else Jornada(dt);
+    Especial(dt);
     AtualizarBatalha(dt);
     var foco=jogador.position+Vector3.up*(pertoDragao?3.8f:1.65f);
     var mira=Quaternion.Euler(pitch,yaw,0);

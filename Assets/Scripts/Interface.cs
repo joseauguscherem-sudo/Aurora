@@ -54,8 +54,16 @@ public partial class Jogo {
             Caixa(250+40*j,445,32,26,tons[j]);if(h.cor==j)Caixa(250+40*j,474,32,3,ouro);
             if(GUI.Button(new Rect(250+40*j,445,32,26),"",GUIStyle.none)){h.cor=j;Vestir();}
         }
-        if(Botao(90,505,410,"Começar como "+h.Classe.nome,true,nome.Trim().Length>0)){h.nome=nome.Trim();Entrar(slot,h);}
-        if(Botao(90,562,410,"Voltar")){h=null;slot=0;Menu(Tela.Slots);}break;
+        if(Botao(90,493,410,"Treinar no pátio   /   "+Caminhos.Familias[F],true,nome.Trim().Length>0)){h.nome=nome.Trim();treino=true;Entrar(slot,h);}
+        if(PlayerPrefs.GetInt("patioConcluido",0)==1&&Botao(90,543,410,"Pular treino e confirmar",false,nome.Trim().Length>0)){h.nome=nome.Trim();Menu(Tela.Confirmar);}
+        if(Botao(90,595,410,"Voltar")){h=null;slot=0;Menu(Tela.Slots);}break;
+     case Tela.Confirmar:
+        Texto(90,230,Caminhos.Familias[F]+"    /    "+h.nome,28,ouro);
+        Texto(90,304,"A classe fica fixa neste personagem.",19,claro);
+        Texto(90,341,"Os caminhos podem ser revistos na maestria.",16,claro);
+        if(Botao(90,419,410,"Confirmar e partir para a primeira missão",true))Confirmar();
+        if(Botao(90,477,410,"Voltar"))Menu(treino?Tela.Mundo:Tela.Criar);
+        break;
      case Tela.Pausa:
         if(Botao(90,230,410,"Retomar"))Menu(Tela.Mundo);
         if(Botao(90,284,410,"Caminhos e montarias"))Menu(Tela.Maestria);
@@ -73,12 +81,12 @@ public partial class Jogo {
  void Maestria(){
     Caixa(45,45,1190,630,fundo);
     Texto(85,68,"Caminhos de "+h.nome,30,ouro);
-    Texto(85,118,"Troque livremente fora de combate. Cada família mantém sua experiência.",16,claro);
-    for(int j=0;j<6;j++)if(Botao(85+185*j,174,177,Caminhos.Familias[j]+"   "+h.Maestria(j),aba==j))aba=j;
+    Texto(85,118,"Classe permanente. Mude de caminho fora de combate sem perder maestria.",16,claro);
+    aba=F;Texto(85,175,Caminhos.Familias[F]+"    /    Maestria "+h.Maestria(F),23,tons[F]);
     for(int j=0;j<5;j++){
        int id=aba*5+j;var c=Caminhos.Lista[id];bool ok=h.Liberado(id);
        if(Botao(85,244+j*58,335,c.nome,h.caminho==id,ok&&tempo>=combate)){
-          h.caminho=id;Vestir();Salvar();
+          if(h.Escolher(id)){Vestir();Salvar();}
        }
        Texto(445,250+j*58,c.suprema,17,tons[aba]);
        Texto(810,250+j*58,ok?tempo<combate?"Em combate":"Disponível":"Maestria "+c.Requisito+(c.dificuldade==4?" + vencer um chefe":""),15,claro);
@@ -88,14 +96,14 @@ public partial class Jogo {
     Texto(85,618,"G   Montar ou descer     /     Alt   Esquivar     /     Shift   Correr     /     Mouse   Atacar e ajustar câmera",15,ouro);
  }
  void Hud(float escala){
-    MostrarJornada();
+    if(treino)PainelPatio();else MostrarJornada();
     Caixa(24,24,328,103,fundo);Texto(39,29,h.nome+"    /    Nv. "+h.Nivel+"   •   "+h.moedas+" moedas",16,ouro);
-    Texto(39,58,h.Classe.nome+"   /   Maestria "+h.Maestria(F),15,claro);
+    Texto(39,58,(treino?Caminhos.Familias[F]:h.Classe.nome)+"   /   Maestria "+h.Maestria(F),15,claro);
     Caixa(40,94,294*vida/MaxVida,9,Cor("cf5350"));Caixa(40,109,294*energia/100,4,tons[F]);
     int reg=Mathf.RoundToInt(Mathf.Atan2(jogador.position.x,jogador.position.z)*Mathf.Rad2Deg/45);
-    Texto(966,27,jogador.position.magnitude<35?"Oakhaven":regioes[(reg+8)%8],21,ouro);
+    if(!treino){Caixa(948,21,315,103,fundo);Texto(966,27,jogador.position.magnitude<35?"Oakhaven":regioes[(reg+8)%8],21,ouro);
     Texto(966,62,"Tab   Caminhos    /    Esc   Pausa",15,claro);
-    Texto(966,90,"G   "+nomesMontaria[h.montaria],15,claro);
+    Texto(966,90,"G   "+nomesMontaria[h.montaria],15,claro);}
     foreach(var a in inimigos){
        if(a.hp<=0||(a.t.position-jogador.position).sqrMagnitude>1225)continue;
        var p=cam.WorldToScreenPoint(a.t.position+Vector3.up*(a.e.altura+.4f));if(p.z<=0)continue;
@@ -105,11 +113,11 @@ public partial class Jogo {
     }
     for(int j=0;j<5;j++){
        Caixa(447+j*78,626,72,54,fundo);
-       Texto(466+j*78,638,j>h.Maestria(F)?"M"+j:espera[j]>tempo?Mathf.CeilToInt(espera[j]-tempo).ToString():new[]{"M1","Q","E","F","R"}[j],18,tons[F]);
+       Texto(466+j*78,638,!treino&&j>h.Maestria(F)?"M"+j:espera[j]>tempo?Mathf.CeilToInt(espera[j]-tempo).ToString():new[]{"M1","Q","E","F","R"}[j],18,tons[F]);
     }
-    if(Time.unscaledTime<avisoAte){Caixa(363,71,552,40,fundo);Texto(380,76,aviso,16,ouro);}
-    Texto(449,682,montado?"Desça da montaria para atacar":"R   "+h.Classe.suprema,14,claro);
-    Texto(24,657,"Vida "+Mathf.CeilToInt(vida)+" / "+(int)MaxVida+"    •    Barreira "+Mathf.CeilToInt(escudo),15,claro);
+    if(Time.unscaledTime<avisoAte){Caixa(363,115,552,40,fundo);Texto(380,120,aviso,16,ouro);}
+    Caixa(447,680,384,35,fundo);Texto(459,682,montado?"Desça da montaria para atacar":"R   "+h.Classe.suprema,14,claro);
+    Caixa(16,652,318,41,fundo);Texto(24,657,"Vida "+Mathf.CeilToInt(vida)+" / "+(int)MaxVida+"    •    Barreira "+Mathf.CeilToInt(escudo),15,claro);
  }
 }
 }

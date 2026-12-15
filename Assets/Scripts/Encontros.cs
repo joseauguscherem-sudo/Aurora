@@ -45,6 +45,7 @@ public partial class Jogo {
          if(a.e.ia==Instinto.Investida||a.e.ia==Instinto.Emboscada)a.t.position=Livre(a.alvo);
          Pulso(a.alvo,a.golpe.raio,Cor("ff6834"),.35f);
          if(Vector3.Distance(jogador.position,centro)<=a.golpe.raio && tempo>=protegido){
+            if(Defender(a))continue;
             float dano=(8+1.3f*a.nivel)*a.memoria.Bonus*(a.chefe?1.35f:1);
             if(a.e.ia==Instinto.Fogo||a.e.ia==Instinto.Vulcao)dano+=6;
             float absorve=Mathf.Min(dano,escudo);escudo-=absorve;vida-=dano-absorve;combate=tempo+5;
@@ -52,13 +53,14 @@ public partial class Jogo {
             if(a.e.ia==Instinto.Gelo)lento=tempo+3;
             if(a.e.ia==Instinto.Acido)energia=0;
             if(vida<=0){
+              if(treino){Entrar(slot,h);Aviso("Tente de novo, sem perder progresso");return;}
               a.memoria.Venceu(F==0||F==3);
               string msg=a.e.nome+" virou "+a.memoria.titulo+"  •  Volte para a revanche";
               Entrar(slot,h);if(h.descanso)jogador.position=sitio;Aviso(msg);return;
             }
          }continue;
       }
-      if(a.parado>tempo)continue;
+      if(a.parado>tempo||treino&&fase==0)continue;
       var dec=new Decisao(a.e.ia,a.memoria,d,Vector3.Distance(a.casa,p),a.hp/a.max,a.alerta>tempo,tempo>=a.proximo,a.turno+a.memoria.id);
       Vector3 rumo=(jogador.position-p).normalized;
       if(dec.acao==Acao.Avisar){
@@ -92,6 +94,7 @@ public partial class Jogo {
     if(a.hp>0)return;
     if(a.marca)Destroy(a.marca.gameObject);a.impacto=0;a.dot=0;a.volta=tempo+75;
     a.t.gameObject.SetActive(false);
+    if(treino){a.volta=tempo+9999;Etapa();return;}
     int antes=h.moedas;h.Vitoria(a.memoria.id,a.nivel,a.chefe);
     Aviso(a.e.nome+" derrotado  •  +"+(h.moedas-antes)+" moedas");Salvar();
  }

@@ -1,0 +1,10 @@
+Treino validado Guerreiro
+Treino validado Arqueiro
+Treino validado Mago
+Treino validado Assassino
+Treino validado Sacerdote
+Treino validado Invocador
+Movimento validado em metros: 4,789555
+Dano validado: 19
+Prova de Aurora concluída
+SAVE OK: classe fixa e isolamento verificados
