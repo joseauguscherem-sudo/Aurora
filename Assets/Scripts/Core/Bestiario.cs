@@ -37,6 +37,19 @@ public sealed class GestosDaEspecie {
          magia?"Spell_Simple_Shoot":"Sword_Attack",magia?.58f:.54f,"Hit_Chest","Death01");
  }
 }
+// Área de perigo de um golpe: faixa (retângulo de meia largura raio ao longo de origem a alvo) ou círculo em torno do alvo.
+public static class Perigo {
+ public static float Distancia(float px,float pz,float ox,float oz,float ax,float az,bool linha){
+    if(!linha){float x=px-ax,z=pz-az;return (float)Math.Sqrt(x*x+z*z);}
+    float dx=ax-ox,dz=az-oz,d=dx*dx+dz*dz;
+    float t=d<.00001f?0:Math.Max(0,Math.Min(1,((px-ox)*dx+(pz-oz)*dz)/d));
+    float a=px-(ox+t*dx),b=pz-(oz+t*dz);
+    return (float)Math.Sqrt(a*a+b*b);
+ }
+ public static bool Contem(float px,float pz,float ox,float oz,float ax,float az,float raio,bool linha){
+    return Distancia(px,pz,ox,oz,ax,az,linha)<=raio+.001f;
+ }
+}
 public static class Investida {
  public static bool PercorreLinha(Instinto tipo){return tipo==Instinto.Investida||tipo==Instinto.Voo;}
  public static float Duracao(float metros){return Math.Min(.72f,Math.Max(.26f,metros/18));}

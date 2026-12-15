@@ -69,6 +69,8 @@ class Verificar {
    Checar(Investida.Alcancou(1,0,0,0,1)&&!Investida.Alcancou(1.5f,0,0,0,1),"posição parada");
    Checar(Investida.Fracao(-1,.5f)==0&&Investida.Fracao(9,.5f)==1&&Investida.Fracao(.25f,.5f)<.5f,"aceleração");
    Checar(Investida.Duracao(2)<Investida.Duracao(10)&&Investida.Duracao(10)<1,"distância da investida");
+   Checar(Perigo.Contem(0,6,0,0,0,10,1.7f,true)&&Perigo.Contem(1.7f,6,0,0,0,10,1.7f,true)&&!Perigo.Contem(1.8f,6,0,0,0,10,1.7f,true)&&!Perigo.Contem(0,-2,0,0,0,10,1.7f,true),"perigo: a faixa acaba nas pontas e na meia largura");
+   Checar(Perigo.Contem(0,0,9,9,3,4,6,false)&&!Perigo.Contem(0,0,9,9,3,4,4.9f,false)&&Math.Abs(Perigo.Distancia(0,10,5,5,0,0,false)-10)<.0001f,"perigo: o círculo vale em torno do alvo, não da criatura");
    Checar(Investida.Passou(0,0,0,12,0,6,1.7f,false)&&!Investida.Passou(0,0,0,12,5,6,1.7f,false)&&!Investida.Passou(0,0,0,12,0,6,1.7f,true),"investida: quadro longo (travada) não pula o herói e o golpe acerta uma vez");
    Checar(Investida.Machuca(1,1,true)&&!Investida.Machuca(.9f,1,true)&&!Investida.Machuca(2,1,false),"investida: dano só fora da esquiva e sem parede");
    // Jogador-teste: javali (atraso 1,2 s, raio 1,7) e corvo (0,78 s, raio 1,6) numa faixa de 10 m ao longo de +z.
