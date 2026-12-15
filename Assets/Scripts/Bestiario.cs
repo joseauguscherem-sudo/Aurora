@@ -7,6 +7,7 @@ public partial class Jogo {
  float campoLivro,tempoPagina,giroPagina;
  int pagina,acaoPagina,rodadaPagina;
  bool lentoLivro;
+ float elevacaoProva;
  Inimigo exemplar;
  const int porPagina=6;
  readonly string[] gestosLivro={"Repouso","Movimento","Ataque","Queda"};
@@ -208,6 +209,14 @@ public partial class Jogo {
     cam.fieldOfView=35;
     cam.transform.position=centroEstudio+new Vector3(-recuo*lado,.485f,-recuo);
     cam.transform.rotation=Quaternion.identity;
+    if(emProva&&elevacaoProva!=0){
+       // Só na prova: câmera em órbita, abaixo do modelo quando a elevação é positiva.
+       var centro=centroEstudio+Vector3.up*.9f;float a=elevacaoProva*Mathf.Deg2Rad;
+       var posicao=centro+new Vector3(0,-Mathf.Sin(a),-Mathf.Cos(a))*5.2f;
+       var giroCamera=Quaternion.LookRotation(centro-posicao);
+       // O mesmo deslocamento lateral da câmera normal deixa o modelo na área livre, à direita do painel.
+       cam.transform.SetPositionAndRotation(posicao+giroCamera*Vector3.right*(-recuo*lado),giroCamera);
+    }
     estudio.GetChild(0).localPosition=new Vector3(lado*3,1.04f,3);
     estudio.GetChild(0).localScale=new Vector3(10,6,1);
  }

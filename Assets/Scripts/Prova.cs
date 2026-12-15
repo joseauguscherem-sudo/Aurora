@@ -1,6 +1,7 @@
 using UnityEngine;
 using System.Collections;
 using System.IO;
+using System.Collections.Generic;
 namespace Aurora {
 public partial class Jogo {
  bool emProva;
@@ -16,7 +17,19 @@ public partial class Jogo {
           if(a==null||!a.Coletou(3,0)||a.rosto!=2||a.cabelo!=3||a.tez!=1||a.cor!=4||a.modelo!=1||a.moedas!=314||!a.Visitou(23)||a.Explorar(23)||a.classeFixa!=1||a.Escolher(5))throw new System.Exception("Classe mudou");
           slot=2;h=new Heroi{nome="Segundo",caminho=5};h.Fixar();Salvar();
           if(Ler(2).rosto!=0||Ler(2).cabelo!=0||Ler(2).tesouros!=0||Ler(2).Descobertos!=0||Ler(2).classeFixa!=2||File.ReadAllText(Arquivo(1))!=File.ReadAllText(Path.Combine(pastaProva,"referencia")))throw new System.Exception("Save mudou");
+          string segundo=File.ReadAllText(Arquivo(2));
+          slot=3;h=new Heroi{nome="Terceiro",caminho=15,moedas=99};h.experiencia[3]=500000;h.Fixar();
+          // Mesma família é livre, outra família é recusada e a dificuldade 4 exige chefe.
+          if(h.Escolher(18)||h.Escolher(5)||!h.Escolher(16))throw new System.Exception("Troca de caminho");
+          Salvar();
+          var terceiro=Ler(3);
+          if(terceiro==null||terceiro.nome!="Terceiro"||terceiro.caminho!=16||terceiro.classeFixa!=4||terceiro.experiencia[3]!=500000||terceiro.moedas!=99||terceiro.Maestria(3)!=80)throw new System.Exception("Terceiro slot");
+          h.Escolher(15);Salvar();
+          terceiro=Ler(3);
+          if(terceiro.caminho!=15||terceiro.classeFixa!=4||terceiro.experiencia[3]!=500000||terceiro.Maestria(3)!=80)throw new System.Exception("Troca preservou a maestria");
+          if(File.ReadAllText(Arquivo(1))!=File.ReadAllText(Path.Combine(pastaProva,"referencia"))||File.ReadAllText(Arquivo(2))!=segundo||Ler(1).classeFixa!=1||Ler(2).classeFixa!=2)throw new System.Exception("Isolamento com três slots");
           Debug.Log("SAVE OK: classe fixa e isolamento verificados");
+          Debug.Log("SAVE OK: três slots, troca de caminho dentro da família e isolamento verificados");
        }
        Application.Quit(0);
     }catch(System.Exception e){Debug.LogError(e);Application.Quit(10);}
@@ -142,6 +155,24 @@ public partial class Jogo {
     File.WriteAllBytes(Path.Combine(Application.temporaryCachePath,"Aurora-"+nome+".png"),img.EncodeToPNG());
     Destroy(img);
  }
+ // Frente, lado e por baixo (sem a plataforma) das espécies com defeitos de modelo ou clipes de maior risco.
+ IEnumerator FotografarVistas(){
+    AbrirBestiario();Time.captureFramerate=30;
+    var chao=new List<Renderer>();
+    foreach(var rd in estudio.GetComponentsInChildren<Renderer>(true))if(rd.gameObject.name=="Cylinder")chao.Add(rd);
+    var vistas=new[]{new[]{180f,0},new[]{90f,0},new[]{216f,35}};
+    foreach(int i in new[]{0,1,4,5,6,9,12,13,16}){
+       VerEspecie(i);
+       for(int v=0;v<3;v++){
+          giroPagina=vistas[v][0];elevacaoProva=vistas[v][1];
+          foreach(var rd in chao)rd.enabled=elevacaoProva==0;
+          for(int k=0;k<8;k++)yield return null;
+          yield return Foto("quadroVista"+i+"-"+v);
+       }
+    }
+    elevacaoProva=0;foreach(var rd in chao)rd.enabled=true;
+    FecharBestiario();Time.captureFramerate=0;
+ }
  int quadrosFora;
  IEnumerator ConferirCatalogo(bool fotos){
     var antes=jogador.position;quadrosFora=0;
@@ -186,7 +217,9 @@ public partial class Jogo {
     emProva=true;Application.runInBackground=true;
     if(Resources.LoadAll<AnimationClip>("Arte/mov_animacoes2").Length<6){Debug.LogError("Biblioteca incompleta");Application.Quit(21);yield break;}
     if(System.Array.IndexOf(System.Environment.GetCommandLineArgs(),"--criaturas")>=0){
-       yield return ConferirCatalogo(true);Application.Quit(0);yield break;
+       yield return ConferirCatalogo(true);
+       if(System.Array.IndexOf(System.Environment.GetCommandLineArgs(),"--por-baixo")>=0)yield return FotografarVistas();
+       Application.Quit(0);yield break;
     }
     yield return Foto("menu");
     yield return ConferirCatalogo(false);
