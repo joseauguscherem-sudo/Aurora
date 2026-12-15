@@ -1,5 +1,5 @@
 # Aurora · Protótipo Unity de RPG Medieval
-Projeto separado, em desenvolvimento. Editor alvo 6000.7.0f1. Sem migração de saves Godot. O lançamento público não está preparado.
+Projeto separado, em desenvolvimento. Editor alvo 6000.7.0f1 com Universal Render Pipeline 17.7.0. O cenário usa o material AuroraLit e os efeitos usam o shader Aurora/Fulgor. Sem migração de saves Godot. O lançamento público não está preparado.
 
 ## Uso
 Abra esta pasta no Unity Hub com a licença pessoal ativa. A primeira importação cria Assets/Aurora.unity. Pressione Play. Para criar o executável, feche o Editor e use Compilar.ps1 no PowerShell. Testar.ps1 roda apenas as regras independentes. O jogo não exige conexão ao Meshy.

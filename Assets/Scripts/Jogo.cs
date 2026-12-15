@@ -48,7 +48,11 @@ public partial class Jogo : MonoBehaviour {
  }
  void Ajustar(){
     RenderSettings.fogStartDistance=60+qualidade*55;RenderSettings.fogEndDistance=190+qualidade*100;
-    QualitySettings.shadowDistance=34+qualidade*30;QualitySettings.antiAliasing=qualidade*2;
+    var pipeline = UnityEngine.Rendering.GraphicsSettings.currentRenderPipeline as UnityEngine.Rendering.Universal.UniversalRenderPipelineAsset;
+    if (pipeline != null) {
+        pipeline.shadowDistance = 34 + qualidade * 30;
+        pipeline.msaaSampleCount = Mathf.Max(1, qualidade * 2);
+    }
     AudioListener.volume=PlayerPrefs.GetFloat("som",.65f);
  }
  void Menu(Tela t){

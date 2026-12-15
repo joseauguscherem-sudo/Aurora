@@ -3,7 +3,7 @@ Trabalhe só nesta pasta. A cópia Godot 5e6633f na pasta irmã é referência p
 
 ## Entrada
 - Leia README.md e Tools/origens.json. O nome Aurora é provisório.
-- Unity 6000.7.0f1, renderização integrada, entrada clássica, Windows x64. Assets/Editor/Preparar.cs cria uma cena vazia. Jogo.Abrir instancia o controlador depois do carregamento. Não duplicar o controlador na cena.
+- Unity 6000.7.0f1, URP 17.7.0 (Assets/Settings/AuroraURP.asset), entrada clássica, Windows x64. Assets/Editor/Preparar.cs cria uma cena vazia. Jogo.Abrir instancia o controlador depois do carregamento. Não duplicar o controlador na cena.
 - Execute Testar.ps1 para testar o núcleo sem Unity. Compilar.ps1 usa a licença ativa local e gera BuildPatio/Aurora.exe. Inspecione build.log. Registre separadamente compilação, teste lógico, vídeo nativo e aceite visual.
 - Arte vem dos arquivos locais. Tools/exportar.py requer Blender 5.3 em modo background e a pasta Aurora como diretório de trabalho. Tools/validar_fbx.py reabre cada FBX e grava Tools/fbx.json. Não distribuir os modelos avulsos. Preserve os avisos de Tools/LICENCAS-ORIGEM.txt. Verifique origem e direitos dos modelos Meshy antes de distribuição.
 

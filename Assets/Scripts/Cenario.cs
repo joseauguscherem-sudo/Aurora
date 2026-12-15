@@ -10,7 +10,7 @@ public partial class Jogo {
  Material Mat(Color c){
     Material m;
     if(!materiais.TryGetValue(c,out m)){
-       m=new Material(Shader.Find("Standard"));m.color=c;m.SetFloat("_Glossiness",.12f);materiais[c]=m;
+       m=new Material(Resources.Load<Material>("AuroraLit"));m.color=c;m.SetFloat("_Smoothness",.12f);materiais[c]=m;
        if(c==Cor("d6b990"))Textura(m,"T_Brick_BaseColor",2,1,Color.white);
        if(c==Cor("708050"))Textura(m,"PathRocks_Diffuse",84,84,Cor("86ad65"));
        if(c==Cor("a4865f"))Textura(m,"PathRocks_Diffuse",1.5f,108,Cor("c7ae89"));
@@ -87,10 +87,10 @@ public partial class Jogo {
           var key=id+"/"+mats[i].name;
           if(!importados.TryGetValue(key,out var m)){
              var dados=System.Array.Find(paleta.itens,x=>x.nome==mats[i].name)??paleta.itens[Mathf.Min(i,paleta.itens.Length-1)];
-             m=new Material(Shader.Find("Standard"));
+             m=new Material(Resources.Load<Material>("AuroraLit"));
              if(!string.IsNullOrEmpty(dados.imagem))m.mainTexture=Resources.Load<Texture2D>("Tintas/"+dados.imagem);
              else m.color=new Color(dados.cor[0],dados.cor[1],dados.cor[2]).gamma;
-             m.SetFloat("_Glossiness",.15f);
+             m.SetFloat("_Smoothness",.15f);
              if(id=="Bush_Common")m.color=Cor("597d39");
              if(dados.nome.Contains("Hair"))m.color=Cor("573426");
              importados[key]=m;
