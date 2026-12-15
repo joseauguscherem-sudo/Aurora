@@ -1,4 +1,4 @@
-# Rodadas 1 e 2 do Cloud: bestiário e combate dos inimigos
+# Rodadas 1 a 3 do Cloud: bestiário, combate dos inimigos e encaixe do Guerreiro e do Arqueiro
 
 Base: `main` em da70d12. Branch: `cloud/aurora-bestiario`. Nada aqui foi aprovado pelo José. "Visto" quer dizer conferido por Claude em foto; não é aceite visual.
 
@@ -12,6 +12,7 @@ Windows 11, Unity 6000.7.0f1 (licença Personal ativa), GPU AMD Radeon RX 6600, 
 | Compilação no Unity | OK, `Build Finished, Result: Success` | `ConfigurarURP.Testar` em batch, só `BuildURP` do clone |
 | Saves (3 slots, classe fixa, troca de caminho na família, isolamento) | exit 0, dois `SAVE OK` | `Aurora.exe --save-a` e `--save-b -batchmode -nographics` |
 | Combate em jogo (javali, corvo, 3 dragões, varredura das 24, auditor, pausa, troca de caminho) | **35 verificações, 0 falhas**, exit 0 | `Aurora.exe --prova-combate` em janela 1280x720 |
+| Encaixe do Guerreiro e do Arqueiro (rodada 3) | **24 verificações, 0 falhas**, exit 0 | `Aurora.exe --prova-heroi` em janela 1280x720 |
 | Prova jogável completa | exit 0 em 44 s, 6 supremas | `Aurora.exe --prova-aurora` em janela 1280x720 |
 | Bestiário, 24 espécies | exit 0 | `Aurora.exe --prova-aurora --criaturas` |
 
@@ -82,6 +83,33 @@ Não verifiquei por baixo (a câmera do bestiário é fixa e a conferência gira
 ## Defeitos de modelo que o enquadre não resolve
 Lenhador, rato, urso e salamandra precisam ser refeitos ou substituídos no Blender. O pipeline de exportação (`Tools/exportar.py`) lê de `..\RPG Medieval - 5e6633f\assets\3d`, que não está no Git. Preciso que você diga se quer refazer esses quatro ou trocar por outro asset.
 
+## Encaixe do Guerreiro e do Arqueiro (rodada 3, P2)
+`--prova-heroi` mede, depois do `LateUpdate`, no pipeline real e na mesma sequência para as duas classes (repouso, trote 5,8 m/s, corrida 9 m/s, ataques, esquivas, mira e largar). O pé usa o ponto de contato do próprio jogo (entre o tornozelo e a bola do pé). Primeiro medi, depois corrigi; antes e depois com as mesmas medidas:
+
+| Medida | Antes | Depois |
+|---|---|---|
+| Guerreiro, ponta da espada no ataque | 30 cm **abaixo** do chão (27 de 130 quadros) | 7 cm acima (0 de 130) |
+| Guerreiro, ponta da espada na esquiva | 24 cm abaixo (12 de 94) | 8 cm acima (0 de 94) |
+| Guerreiro, giro do pulso no ataque | de -107° a 0° | de -90° a 0° |
+| Arqueiro, ponta do arco parado | 12 cm abaixo (37 de 37 quadros) | 7 cm acima (0 de 37) |
+| Arqueiro, ponta do arco ao largar a mira | 12 cm abaixo (24 de 61) | 8 cm acima (0 de 61) |
+| Arqueiro, salto do arco em um quadro ao largar a mira | 0,74 m | 0,14 m |
+| Arqueiro, ponta do arco na esquiva | 94 cm abaixo (75 de 94 quadros) | 16 cm abaixo (8 de 94) |
+
+Como: a espada do Guerreiro sobe pela mão com o IK de dois segmentos (`ErguerArma`), sem separar a arma da mão; o pulso é limitado a ±90° (`LimitarPulso`); o arco gira em torno da mão só o necessário para a ponta não entrar no chão (`AfastarArcoDoChao`); a mira entra com peso (0,12 s) e sai com peso (0,24 s), misturando a pose de mira com a da animação; na esquiva o arco passa para as costas com transição de 0,08 s. Só o Guerreiro e o Arqueiro foram alterados; as outras quatro classes não foram medidas nem mexidas. As malhas das 6 armas passaram a ser legíveis (`isReadable`) para a prova medir com vértices reais; os `.meta` delas mudam em uma linha cada e o Unity reimporta só essas 6.
+
+Fotos dos quadros-chave: `Heroi-guerreiro.jpg` e `Heroi-arqueiro.jpg` (conferência de Claude, não aceite).
+
+**Não reproduzi:**
+- "Corrida que parece caminhada acelerada" pela cadência: o Arqueiro corre a 3,3 passos/s com passada de 2,7 m, coerente com 9 m/s. O 4,2 passos/s do Guerreiro é ruído da métrica (o peso do pé oscila perto de 0,9). A impressão visual, se existir, vem da pose do clipe, que eu não consigo medir com este método.
+- Arco atravessando o tronco, fora da transição da esquiva: a menor distância ao eixo do tronco é 0,27 m (o corpo tem cerca de 0,17 m de raio).
+
+**Medido, mas é decisão sua (proposta, não mexi):**
+- **Pé deslizando na corrida (Shift):** o pé plantado se move 1,5 a 1,7 m/s em média (picos de 3 a 4 m/s), contra 0,00 m/s no trote. Causa: 9 m/s está acima da velocidade natural do clipe `Sprint_Loop`. O pé fica plantado só ~0,2 s por passo e deriva ~0,2 m, e o IK puxa de volta no máximo 7,9 cm por quadro. Opções: reduzir a corrida para ~7,5 m/s, acelerar o clipe (a cadência sobe de 3,3 para ~3,9 passos/s) ou aceitar.
+- **Câmera pequena demais:** o herói ocupa 22% da altura da tela no jogo normal (32 a 37% ao mirar). A distância padrão é 6,7 m. Aproximar para 5,5 m daria cerca de 27%. Não alterei.
+- **Arco parado inclinado:** o arco agora fica inclinado para trás no repouso, em vez de pender reto. É a forma mais simples de ele não entrar no chão; se preferir a pose antiga, dá para trocar por arco nas costas também parado.
+
+**Pendências desta rodada:** 2 a 3 quadros de transição na entrada e na saída da esquiva do Arqueiro em que o arco cruza o corpo ou aparece esticado na diagonal; o arco ainda entra 16 cm no chão em 8 de 94 quadros da esquiva; Assassino, Mago, Sacerdote e Invocador não foram revistos.
 ## Reuso de clipes (onde dois golpes ficam parecidos demais)
 - Lobo e Alfa: mesmos clipes e mesma decisão (Matilha). Só a escala difere. Isso é um buraco para o P4 ("lobo comum e alfa jogam diferente").
 - Humanos (Salteador, Lenhador, Ogro, Lobisomem, Batedor, Sacerdote, Vigia, Arauto, Espírito): todos usam `Sword_Attack` ou `Spell_Simple_Shoot` da mesma biblioteca. O golpe de espada é idêntico entre eles.
@@ -119,7 +147,7 @@ O auditor confere cada dano com `Perigo.Contem` (Core), independente da regra qu
 Os 35 cenários passam no estado atual. Na primeira execução dois reprovaram por erro do meu teste, não do jogo (contei a segunda investida como dano da primeira e medi a câmera lenta com tempo real); corrigi os testes e o comportamento do jogo não mudou.
 
 ## O que não foi feito ou não foi testado
-- P2 a P4 não foram iniciados.
+- P2 foi iniciado só para Guerreiro e Arqueiro (ver acima). P3 e P4 não foram iniciados.
 - Cobertura de combate em jogo ainda estreita: interrupção só pelo tiro do Arqueiro (os efeitos de gelo, tempo e fios do Mago e do Assassino não têm cenário); cobertura só pela fonte (casas e muros de grutas não); rampa só para o javali; corvo sem rampa; dragões sem rampa nem cobertura. O jogador-teste anda em linha reta e esquiva uma vez, não é um jogador que reage ao aviso.
 - Sem vídeo, sem medida de FPS, sem partida jogada por pessoa. Os tempos em `combate-resultado.txt` são de relógio virtual a 30 quadros por segundo, não de desempenho.
 - A prova da troca de caminho testa a regra (`PodeTrocar`) e a gravação, não o clique no botão da tela de caminhos.
@@ -132,6 +160,7 @@ Os 35 cenários passam no estado atual. Na primeira execução dois reprovaram p
 Unity.exe -batchmode -nographics -quit -projectPath . -executeMethod ConfigurarURP.Testar -logFile build.log
 BuildURP\Aurora.exe --prova-aurora --criaturas -logFile criaturas.log -screen-fullscreen 0 -screen-width 1280 -screen-height 720
 ```
+Encaixe do herói: `BuildURP\Aurora.exe --prova-heroi [--fotos]` (procure `HEROI`; sai com 51 se um limite falhar; com `--fotos` o salto do arco não é conferido). Fotos em `...\Aurora-quadroHeroi*.png`.
 Combate em jogo: `BuildURP\Aurora.exe --prova-combate -logFile combate.log -screen-fullscreen 0 -screen-width 1280 -screen-height 720` (procure `COMBATE`; sai com 50 se algo falhar). Vistas por baixo: `--prova-aurora --criaturas --por-baixo`.
 Procure `ENQUADRE` no log. Fotos em `%LOCALAPPDATA%\Temp\Oficina do Ze\Aurora\Aurora-quadroEspecie*.png`.
 Inspetor sem janela: `Unity.exe -batchmode -nographics -quit -projectPath . -executeMethod InspecionarCriaturas.Rodar -especie urso -logFile inspecao.log`.

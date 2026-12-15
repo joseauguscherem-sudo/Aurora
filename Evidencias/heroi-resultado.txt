@@ -1,0 +1,37 @@
+﻿HEROI Guerreiro repouso: ponta mais baixa 0,23 m do chão (0/37 quadros abaixo); pé plantado desliza 0,01 m/s em média (p90 0,02); pulso -14° a -14°; herói ocupa 23% da altura da tela
+COMBATE OK herói Guerreiro: repouso: a arma não atravessa o chão :: ponta mais baixa a 0,23 m do chão, limite -0,03 m
+COMBATE OK herói Guerreiro: repouso: pulso dentro de 90° :: pulso de -14° a -14°
+HEROI Guerreiro trote: ponta mais baixa 0,41 m do chão (0/97 quadros abaixo); velocidade 5,8 m/s, 2,2 passos/s, passada 2,70 m; pé plantado desliza 0,00 m/s em média (p90 0,00); pulso 5° a 5°; herói ocupa 22% da altura da tela
+COMBATE OK herói Guerreiro: trote: a arma não atravessa o chão :: ponta mais baixa a 0,41 m do chão, limite -0,03 m
+COMBATE OK herói Guerreiro: trote: pulso dentro de 90° :: pulso de 5° a 5°
+HEROI Guerreiro corrida: ponta mais baixa 0,37 m do chão (0/72 quadros abaixo); velocidade 9,0 m/s, 4,2 passos/s, passada 2,16 m; pé plantado desliza 1,69 m/s em média (p90 3,85); pulso 5° a 5°; herói ocupa 22% da altura da tela
+COMBATE OK herói Guerreiro: corrida: a arma não atravessa o chão :: ponta mais baixa a 0,37 m do chão, limite -0,03 m
+COMBATE OK herói Guerreiro: corrida: pulso dentro de 90° :: pulso de 5° a 5°
+HEROI Guerreiro ataque: ponta mais baixa 0,07 m do chão (0/130 quadros abaixo); pé plantado desliza 1,40 m/s em média (p90 3,42); pulso -90° a 0°; herói ocupa 22% da altura da tela
+COMBATE OK herói Guerreiro: ataque: a arma não atravessa o chão :: ponta mais baixa a 0,07 m do chão, limite -0,03 m
+COMBATE OK herói Guerreiro: ataque: pulso dentro de 90° :: pulso de -90° a 0°
+HEROI Guerreiro esquiva: ponta mais baixa 0,08 m do chão (0/94 quadros abaixo); pé plantado desliza 0,69 m/s em média (p90 4,06); pulso -14° a 5°; herói ocupa 22% da altura da tela
+COMBATE OK herói Guerreiro: esquiva: a arma não atravessa o chão :: ponta mais baixa a 0,08 m do chão, limite -0,03 m
+COMBATE OK herói Guerreiro: esquiva: pulso dentro de 90° :: pulso de -14° a 5°
+HEROI Guerreiro defesa e largar: ponta mais baixa 0,23 m do chão (0/61 quadros abaixo); pé plantado desliza 0,06 m/s em média (p90 0,04); pulso -14° a -6°; herói ocupa 23% da altura da tela
+COMBATE OK herói Guerreiro: defesa e largar: a arma não atravessa o chão :: ponta mais baixa a 0,23 m do chão, limite -0,03 m
+COMBATE OK herói Guerreiro: defesa e largar: pulso dentro de 90° :: pulso de -14° a -6°
+HEROI Arqueiro repouso: ponta mais baixa 0,07 m do chão (0/37 quadros abaixo); pé plantado desliza 0,02 m/s em média (p90 0,03); pulso 0° a 0°; arco a 0,32 m do eixo do tronco; herói ocupa 23% da altura da tela
+COMBATE OK herói Arqueiro: repouso: a arma não atravessa o chão :: ponta mais baixa a 0,07 m do chão, limite -0,03 m
+COMBATE OK herói Arqueiro: repouso: arco fora do tronco :: menor distância ao eixo do tronco 0,32 m
+HEROI Arqueiro trote: ponta mais baixa 0,17 m do chão (0/97 quadros abaixo); velocidade 5,8 m/s, 2,2 passos/s, passada 2,70 m; pé plantado desliza 0,00 m/s em média (p90 0,00); pulso 5° a 5°; arco a 0,38 m do eixo do tronco; salto do arco ao largar a mira 0,14 m; herói ocupa 22% da altura da tela
+COMBATE OK herói Arqueiro: trote: a arma não atravessa o chão :: ponta mais baixa a 0,17 m do chão, limite -0,03 m
+COMBATE OK herói Arqueiro: trote: arco fora do tronco :: menor distância ao eixo do tronco 0,38 m
+HEROI Arqueiro corrida: ponta mais baixa 0,16 m do chão (0/72 quadros abaixo); velocidade 9,0 m/s, 3,3 passos/s, passada 2,70 m; pé plantado desliza 1,46 m/s em média (p90 3,24); pulso 5° a 5°; arco a 0,29 m do eixo do tronco; salto do arco ao largar a mira 0,13 m; herói ocupa 22% da altura da tela
+COMBATE OK herói Arqueiro: corrida: a arma não atravessa o chão :: ponta mais baixa a 0,16 m do chão, limite -0,03 m
+COMBATE OK herói Arqueiro: corrida: arco fora do tronco :: menor distância ao eixo do tronco 0,29 m
+HEROI Arqueiro ataque: ponta mais baixa 0,81 m do chão (0/130 quadros abaixo); pé plantado desliza 0,02 m/s em média (p90 0,05); pulso 24° a 24°; arco a 0,65 m do eixo do tronco; salto do arco ao largar a mira 0,03 m; herói ocupa 22% da altura da tela
+COMBATE OK herói Arqueiro: ataque: a arma não atravessa o chão :: ponta mais baixa a 0,81 m do chão, limite -0,03 m
+COMBATE OK herói Arqueiro: ataque: arco fora do tronco :: menor distância ao eixo do tronco 0,65 m
+HEROI Arqueiro esquiva: ponta mais baixa -0,16 m do chão (8/94 quadros abaixo); pé plantado desliza 0,68 m/s em média (p90 4,12); pulso 0° a 5°; arco a 0,00 m do eixo do tronco; salto do arco ao largar a mira 0,32 m; herói ocupa 22% da altura da tela
+COMBATE OK herói Arqueiro: esquiva: a arma não atravessa o chão :: ponta mais baixa a -0,16 m do chão, limite -0,25 m
+HEROI Arqueiro mira e largar: ponta mais baixa 0,08 m do chão (0/61 quadros abaixo); pé plantado desliza 0,01 m/s em média (p90 0,02); pulso 0° a 0°; arco a 0,27 m do eixo do tronco; maior salto do arco em um quadro 0,00 m; salto do arco ao largar a mira 0,14 m; herói ocupa 32% da altura da tela
+COMBATE OK herói Arqueiro: mira e largar: a arma não atravessa o chão :: ponta mais baixa a 0,08 m do chão, limite -0,03 m
+COMBATE OK herói Arqueiro: mira e largar: sem estalo ao largar a mira :: maior salto do arco em um quadro 0,14 m
+COMBATE OK herói Arqueiro: mira e largar: arco fora do tronco :: menor distância ao eixo do tronco 0,27 m
+Prova do herói concluída: 24 verificações, 0 falhas
