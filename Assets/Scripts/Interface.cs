@@ -72,6 +72,8 @@ public partial class Jogo {
     }
     if(Time.unscaledTime<avisoAte)Texto(90,622,aviso,13,ouro);
  }
+ // Só dentro da família, com maestria suficiente e fora de combate. A maestria e o progresso não mudam.
+ bool PodeTrocar(int id){return h.Liberado(id)&&tempo>=combate;}
  void Maestria(){
     Caixa(45,45,1190,630,fundo);
     Texto(85,68,"Caminhos de "+h.nome,30,ouro);
@@ -79,7 +81,7 @@ public partial class Jogo {
     aba=F;Texto(85,175,Caminhos.Familias[F]+"    /    Maestria "+h.Maestria(F),23,tons[F]);
     for(int j=0;j<5;j++){
        int id=aba*5+j;var c=Caminhos.Lista[id];bool ok=h.Liberado(id);
-       if(Botao(85,244+j*58,335,c.nome,h.caminho==id,ok&&tempo>=combate)){
+       if(Botao(85,244+j*58,335,c.nome,h.caminho==id,PodeTrocar(id))){
           if(h.Escolher(id)){Vestir();Salvar();}
        }
        Texto(445,250+j*58,c.suprema,17,tons[aba]);

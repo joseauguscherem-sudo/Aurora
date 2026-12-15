@@ -45,6 +45,7 @@ public partial class Jogo : MonoBehaviour {
     if(Array.IndexOf(Environment.GetCommandLineArgs(),"--save-a")>=0||Array.IndexOf(Environment.GetCommandLineArgs(),"--save-b")>=0){TestarSlots();return;}
     Mundo(); Menu(Tela.Inicio);
     if(Array.IndexOf(Environment.GetCommandLineArgs(),"--prova-aurora")>=0)StartCoroutine(Prova());
+    if(Array.IndexOf(Environment.GetCommandLineArgs(),"--prova-combate")>=0)StartCoroutine(ProvaCombate());
  }
  void Ajustar(){
     RenderSettings.fogStartDistance=60+qualidade*55;RenderSettings.fogEndDistance=190+qualidade*100;
