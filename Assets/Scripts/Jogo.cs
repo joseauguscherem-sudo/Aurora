@@ -4,7 +4,7 @@ using System.IO;
 using System;
 namespace Aurora {
 public partial class Jogo : MonoBehaviour {
- enum Tela { Inicio, Slots, Criar, Mundo, Maestria, Pausa, Opcoes, Confirmar }
+ enum Tela { Inicio, Slots, Criar, Mundo, Maestria, Pausa, Opcoes, Confirmar, Bestiario }
  Tela tela,volta;
  Heroi h;
  int slot;
@@ -58,9 +58,9 @@ public partial class Jogo : MonoBehaviour {
  void Menu(Tela t){
     if(t==Tela.Inicio)FecharGruta();
     tela=t; Cursor.visible=t!=Tela.Mundo;Cursor.lockState=Cursor.visible?CursorLockMode.None:CursorLockMode.Locked;
-    jogador.gameObject.SetActive(t!=Tela.Inicio&&t!=Tela.Slots);
+    jogador.gameObject.SetActive(t!=Tela.Inicio&&t!=Tela.Slots&&t!=Tela.Bestiario);
     if(t==Tela.Criar){montado=false;AbrirEstudio();Vestir();}
-    else if(estudio&&estudio.gameObject.activeSelf&&t!=Tela.Confirmar){
+    else if(estudio&&estudio.gameObject.activeSelf&&t!=Tela.Confirmar&&t!=Tela.Bestiario){
        estudio.gameObject.SetActive(false);cam.fieldOfView=59;
        if(t==Tela.Mundo){cam.transform.position=jogador.position+new Vector3(0,4,-8);cam.transform.rotation=Quaternion.Euler(19,0,0);}
     }
@@ -117,6 +117,7 @@ public partial class Jogo : MonoBehaviour {
     if(ceu)Ambiente();
     AnimarFonte();
     if(tela==Tela.Criar){Retrato();return;}
+    if(tela==Tela.Bestiario){Folhear();return;}
     if(tela==Tela.Inicio||tela==Tela.Slots){
         cam.transform.position=new Vector3(14+Mathf.Sin(Time.time*.09f)*3,5,-15);
         cam.transform.LookAt(new Vector3(1,2,11));return;

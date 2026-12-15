@@ -142,10 +142,49 @@ public partial class Jogo {
     File.WriteAllBytes(Path.Combine(Application.temporaryCachePath,"Aurora-"+nome+".png"),img.EncodeToPNG());
     Destroy(img);
  }
+ IEnumerator ConferirCatalogo(bool fotos){
+    var antes=jogador.position;
+    AbrirBestiario();Time.captureFramerate=30;
+    if(fotos)for(int k=0;k<18;k++)yield return null;
+    for(int i=0;i<Especie.Lista.Length;i++){
+       if(i>0)VerEspecie(i);
+       var a=exemplar;
+       for(int j=0;j<2;j++){
+          var perfil=GestosDaEspecie.Escolher(a.e,j==0,j);
+          if(!a.corpo.Completo(perfil)){
+             Debug.LogError("Repertório incompleto "+a.e.modelo+" "+string.Join(",",a.corpo.clipes.Keys));
+             Application.Quit(41);yield break;
+          }
+       }
+       yield return null;
+       if(fotos){
+          yield return Foto("quadroEspecie"+i);
+          if(i==0||i==1||i==2||i==5||i==16){
+             acaoPagina=2;tempoPagina=0;ExibirExemplar(0);
+             giroPagina=270;
+             for(int j=0;j<3;j++){
+                tempoPagina=a.golpe.atraso*(.3f+.35f*j);ExibirExemplar(0);
+                for(int k=0;k<4;k++)yield return null;
+                yield return Foto("quadroAtaque"+i+"-"+j);
+             }
+             acaoPagina=3;tempoPagina=1.46f;ExibirExemplar(0);
+             for(int k=0;k<6;k++)yield return null;
+             yield return Foto("quadroQueda"+i);acaoPagina=0;
+          }
+       }
+    }
+    FecharBestiario();Time.captureFramerate=0;
+    if(tela!=Tela.Inicio||jogador.position!=antes||exemplar!=null){Debug.LogError("Saída do bestiário");Application.Quit(42);yield break;}
+    Debug.Log("Bestiário validado para "+Especie.Lista.Length+" espécies");
+ }
  IEnumerator Prova(){
     emProva=true;Application.runInBackground=true;
     if(Resources.LoadAll<AnimationClip>("Arte/mov_animacoes2").Length<6){Debug.LogError("Biblioteca incompleta");Application.Quit(21);yield break;}
+    if(System.Array.IndexOf(System.Environment.GetCommandLineArgs(),"--criaturas")>=0){
+       yield return ConferirCatalogo(true);Application.Quit(0);yield break;
+    }
     yield return Foto("menu");
+    yield return ConferirCatalogo(false);
     var viajante=new Heroi{nome="Teste",chefes=1};
     viajante.Memoria(1).Venceu(true);
     var copia=JsonUtility.FromJson<Heroi>(JsonUtility.ToJson(viajante));

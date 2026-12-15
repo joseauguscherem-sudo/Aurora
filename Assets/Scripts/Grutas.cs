@@ -55,6 +55,7 @@ public partial class Jogo {
     Texto(37,285,nomesGruta[entrada]+"   •   "+lado+"   "+Mathf.RoundToInt(v.magnitude)+" m",14,ouro);
  }
  void AbrirGruta(int id){
+    foreach(var a in inimigos)if(a.impacto>0)InterromperRival(a,.42f);
     gruta=id;montado=false;Vestir();sessaoVisual++;esquiva=0;pertoDragao=false;
     acao="";interacao=-1;entrada=-1;
     caverna=new GameObject(nomesGruta[id]).transform;caverna.position=fundoGruta;

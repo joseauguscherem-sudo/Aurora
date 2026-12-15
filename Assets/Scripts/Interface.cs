@@ -23,6 +23,7 @@ public partial class Jogo {
     float fator=Mathf.Min(Screen.width/1280f,Screen.height/720f);
     GUI.matrix=Matrix4x4.TRS(new Vector3((Screen.width-1280*fator)/2,(Screen.height-720*fator)/2,0),Quaternion.identity,Vector3.one*fator);
     if(tela==Tela.Criar){CriarHeroi();return;}
+    if(tela==Tela.Bestiario){PainelBestiario();return;}
     if(tela==Tela.Mundo){Hud(fator);return;}
     if(tela==Tela.Maestria){Maestria();return;}
     Caixa(50,52,495,616,new Color(.04f,.09f,.13f,.96f));Caixa(50,52,495,3,ouro);
@@ -35,7 +36,8 @@ public partial class Jogo {
         }
         if(Botao(90,301,410,"Criar ou carregar personagem"))Menu(Tela.Slots);
         if(Botao(90,358,410,"Configurações")){volta=tela;Menu(Tela.Opcoes);}
-        if(Botao(90,415,410,"Sair"))Application.Quit();
+        if(Botao(90,415,410,"Bestiário")){AbrirBestiario();return;}
+        if(Botao(90,472,410,"Sair"))Application.Quit();
         Texto(90,585,"PROTÓTIPO LOCAL    /    0.1",13,ouro);break;
      case Tela.Slots:
         Texto(90,201,"Viajantes",24,ouro);
@@ -58,7 +60,8 @@ public partial class Jogo {
         if(Botao(90,284,410,"Caminhos e montarias"))Menu(Tela.Maestria);
         if(Botao(90,338,410,"Configurações")){volta=tela;Menu(Tela.Opcoes);}
         if(Botao(90,392,410,"Editar aparência",false,PodeRetocar)){Retocar();return;}
-        if(!PodeRetocar)Texto(90,508,"Use em solo firme, fora de combate e das grutas.",15,claro);
+        if(Botao(90,500,410,"Bestiário")){AbrirBestiario();return;}
+        if(!PodeRetocar)Texto(90,553,"Use em solo firme, fora de combate e das grutas.",15,claro);
         if(Botao(90,446,410,"Salvar e voltar ao início")){Salvar();Menu(Tela.Inicio);slot=0;h=null;}
         break;
      case Tela.Opcoes:

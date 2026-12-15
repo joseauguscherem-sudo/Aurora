@@ -114,14 +114,14 @@ public partial class Jogo {
          StartCoroutine(Rastro(p+Vector3.up,b.t.position+Vector3.up,cor));
        }else if(k==0?b!=alvo:v.magnitude>raio)continue;
        if(k>0&&!sup&&!CaminhoAberto(p,b.t.position))continue;
-       if(k==1&&F==2)b.parado=tempo+1;
+       if(k==1&&F==2)InterromperRival(b,1);
        if(k==1&&F==5)b.dot=tempo+3;
        float dano=(17+2*h.Nivel+h.forja*3)*(1+k*.37f)*(sup?2.2f*escala:1);
        if(k>0){
         switch(dom){
-          case Dom.Gelo:case Dom.Tempo:case Dom.Fios:case Dom.Raizes:b.parado=tempo+(sup?5:1.5f);break;
+          case Dom.Gelo:case Dom.Tempo:case Dom.Fios:case Dom.Raizes:InterromperRival(b,sup?5:1.5f);break;
           case Dom.Fogo:case Dom.Veneno:case Dom.Luz:b.dot=tempo+(sup?7:3);break;
-          case Dom.Onda:case Dom.Impacto:b.t.position=Livre(b.t.position+(b.t.position-p).normalized*4);break;
+          case Dom.Onda:case Dom.Impacto:InterromperRival(b,.28f);b.t.position=Livre(b.t.position+(b.t.position-p).normalized*4);break;
           case Dom.Sombra:protegido=tempo+1;break;
           case Dom.Dreno:vida=Mathf.Min(MaxVida,vida+dano*.22f);break;
           case Dom.Perfurar:case Dom.Cortes:dano*=b.hp<b.max*.4f?2:1.1f;break;
@@ -129,7 +129,7 @@ public partial class Jogo {
         }
        }
        if(F==1&&b.impacto>tempo&&b.golpe.linha&&Vector3.Dot(jogador.forward,(b.t.position-p).normalized)>.94f){
-           Destroy(b.marca.gameObject);b.impacto=0;b.parado=tempo+1.8f;b.proximo=tempo+3;Aviso("Investida interrompida!");Som("carga_pronta");
+           InterromperRival(b,1.8f);b.proximo=tempo+3;Aviso("Investida interrompida!");Som("carga_pronta");
        }
        if(revide)dano*=2.8f;
        if(F==0&&k==0&&combo==2)dano*=1.65f;

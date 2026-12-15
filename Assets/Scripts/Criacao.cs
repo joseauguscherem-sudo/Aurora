@@ -45,7 +45,7 @@ public partial class Jogo {
        }
     }
     estudio.gameObject.SetActive(true);detalhe=editar=false;aproxima=anguloPrevia=0;
-    jogador.position=centroEstudio;jogador.rotation=Quaternion.Euler(0,198,0);
+    if(tela==Tela.Criar){jogador.position=centroEstudio;jogador.rotation=Quaternion.Euler(0,198,0);}
  }
  void Retrato(){
     if(originalAtelie!=null&&Input.GetKeyDown(KeyCode.Escape)){FecharAtelie(false);return;}

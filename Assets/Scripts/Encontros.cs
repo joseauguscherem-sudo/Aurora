@@ -6,14 +6,16 @@ public partial class Jogo {
     public Transform t,marca; public Especie e;public Rival memoria;
     public int nivel,turno; public float hp,max,proximo,impacto,volta,parado,dot,alerta;
     public Vector3 casa,origem,alvo; public Decisao golpe;
-    public bool chefe,furia;
+    public bool chefe,furia,jaAcertou;
+    public float inicioRetorno,fimRetorno;
+    public CorpoRival corpo;
     public float inicioReacao,forcaReacao;
     public Vector3 baseVisual,vetorReacao;
  }
  List<Inimigo> inimigos=new List<Inimigo>();
  bool pertoDragao;
  void Povoar(){
-   foreach(var a in inimigos){Destroy(a.t.gameObject);if(a.marca)Destroy(a.marca.gameObject);}
+   foreach(var a in inimigos){if(a.t)Destroy(a.t.gameObject);if(a.marca)Destroy(a.marca.gameObject);}
    inimigos=new List<Inimigo>();
    for(int i=0;i<8;i++)for(int k=0;k<12;k++){
        int id=i*12+k;
@@ -22,7 +24,7 @@ public partial class Jogo {
        Vector3 p=d*(47+30*k)+Vector3.Cross(Vector3.up,d)*((k%3-1)*Mathf.Min(23,3+2*k));
        p=Chao(p);var a=new Inimigo{e=e,memoria=h.Memoria(id),casa=p,nivel=1+i*2+k,chefe=k==11||k==5};
        a.max=(48+a.nivel*12)*(a.chefe?2.5f:1)*a.memoria.Bonus;
-       a.hp=a.max;a.t=Modelo(e.modelo,null,e.altura);a.t.position=p;inimigos.Add(a);
+       a.hp=a.max;a.t=Modelo(e.modelo,null,e.altura);a.t.position=p;PrepararRival(a);inimigos.Add(a);
    }
  }
  void ReagirAoGolpe(Inimigo a,Vector3 origem,float peso){
@@ -59,6 +61,8 @@ public partial class Jogo {
       if(a.hp<=0){
          if(tempo<a.volta)continue;
          a.t.position=a.casa;a.furia=false;a.turno=0;a.alerta=0;
+         a.fimRetorno=0;a.parado=0;a.proximo=tempo+.7f;
+         a.corpo.atual=null;a.corpo.Mostrar(a.corpo.perfil.descanso,0);
          a.max=(48+a.nivel*12)*(a.chefe?2.5f:1)*a.memoria.Bonus;a.hp=a.max;
       }
       Vector3 p=a.t.position;
@@ -74,52 +78,31 @@ public partial class Jogo {
       }
       if(a.dot>tempo){Ferir(a,dt*12);if(a.hp<=0)continue;}
       if(a.impacto>0){
-         if(tempo<a.impacto)continue;
-         a.impacto=0;Destroy(a.marca.gameObject);a.proximo=tempo+(a.e.Dragao?(a.furia?2:3):1.8f);
-         Vector3 v=Vector3.ProjectOnPlane(a.alvo-a.origem,Vector3.up);
-         float u=Mathf.Clamp01(Vector3.Dot(jogador.position-a.origem,v)/Mathf.Max(.001f,v.sqrMagnitude));
-         Vector3 centro=a.golpe.linha?a.origem+u*v:a.alvo;
-         if(!CaminhoAberto(a.origem,jogador.position))continue;
-         if((a.e.ia==Instinto.Investida||a.e.ia==Instinto.Emboscada)&&CaminhoAberto(a.origem,a.alvo))a.t.position=Livre(a.alvo);
-         Pulso(a.alvo,a.golpe.raio,Cor("ff6834"),.35f);
-         if(Vector3.ProjectOnPlane(jogador.position-centro,Vector3.up).magnitude<=a.golpe.raio && tempo>=protegido){
-            if(Defender(a))continue;
-            float dano=(8+1.3f*a.nivel)*a.memoria.Bonus*(a.chefe?1.35f:1);
-            if(a.e.ia==Instinto.Fogo||a.e.ia==Instinto.Vulcao)dano+=6;
-            float absorve=Mathf.Min(dano,escudo);escudo-=absorve;vida-=dano-absorve;combate=tempo+5;
-            if(absorve<dano)Som("dano");
-            if(a.e.ia==Instinto.Gelo)lento=tempo+3;
-            if(a.e.ia==Instinto.Acido)energia=0;
-            if(vida<=0){
-              if(treino){Entrar(slot,h);Aviso("Tente de novo, sem perder progresso");return;}
-              a.memoria.Venceu(Vector3.Distance(jogador.position,a.origem)<=6);
-              string msg=a.e.nome+" virou "+a.memoria.titulo+"  •  Volte para a revanche";
-              Entrar(slot,h);if(h.descanso)jogador.position=sitio;Aviso(msg);return;
-            }
-         }continue;
+         if(ExecutarAtaque(a))return;
+         continue;
       }
-      if(a.parado>tempo||treino&&fase==0)continue;
+      if(a.parado>tempo||treino&&fase==0){MoverRival(a,Vector3.zero,dt);continue;}
+      if(a.fimRetorno>tempo){
+         var g=a.corpo.perfil;
+         a.corpo.Mostrar(g.ataque,Mathf.Lerp(g.ponto,1,Mathf.InverseLerp(a.inicioRetorno,a.fimRetorno,tempo)));
+         continue;
+      }
       var dec=new Decisao(a.e.ia,a.memoria,d,Vector3.Distance(a.casa,p),a.hp/a.max,a.alerta>tempo,tempo>=a.proximo,a.turno+a.memoria.id);
       Vector3 rumo=Vector3.ProjectOnPlane(jogador.position-p,Vector3.up).normalized;
       if(dec.acao==Acao.Avisar){
-        if(!CaminhoAberto(p,jogador.position)){a.proximo=tempo+.24f;continue;}
+        if(!CaminhoAberto(p,jogador.position)){a.proximo=tempo+.24f;MoverRival(a,Vector3.zero,dt);continue;}
         if(a.e.ia==Instinto.Matilha&&!treino){
            // Um aliado pode chegar quando outro já começou o aviso.
            foreach(var b in inimigos)
              if(b!=a && b.hp>0 && b.e.ia==Instinto.Matilha && (b.t.position-p).sqrMagnitude<144 && b.impacto>0)
                 a.proximo=Mathf.Max(a.proximo,b.impacto+.32f);
-           if(a.proximo>tempo)continue;
+           if(a.proximo>tempo){MoverRival(a,Vector3.zero,dt);continue;}
            foreach(var b in inimigos)
              if(b!=a && b.hp>0 && b.e.ia==Instinto.Matilha && (b.t.position-p).sqrMagnitude<144)
                 b.proximo=Mathf.Max(b.proximo,tempo+dec.atraso+.32f);
         }
         if(rumo.sqrMagnitude>.001f)a.t.forward=rumo;
-        a.turno++;a.golpe=dec;a.origem=p;a.alvo=jogador.position;
-        if(dec.linha)a.alvo=Chao(p+rumo*dec.alcance);
-        else if(a.e.ia==Instinto.Colosso)a.alvo=p;
-        a.impacto=tempo+dec.atraso;
-        a.marca=Avisar(p,a.alvo,dec.raio,dec.linha);
-        Animar(a.t,"Attack");continue;
+        IniciarAviso(a,dec,rumo);continue;
       }
       float vel=3.5f;
       switch(dec.acao){
@@ -129,10 +112,7 @@ public partial class Jogo {
         case Acao.Flanquear:rumo+=Vector3.Cross(Vector3.up,rumo)*(a.memoria.id%2==0?1:-1);break;
         default:if(d<2.15f)rumo=Vector3.zero;break;
       }
-      if(rumo.sqrMagnitude>.02f){
-         a.t.forward=Vector3.ProjectOnPlane(rumo,Vector3.up).normalized;a.t.position=Livre(p+Vector3.ClampMagnitude(rumo,1)*vel*dt);
-         Animar(a.t,a.e.Dragao?"Flying":vel>2?"Gallop":"Walk");
-      }else Animar(a.t,a.e.Dragao?"Flying":"Idle");
+      MoverRival(a,rumo.sqrMagnitude>.02f?Vector3.ClampMagnitude(rumo,1)*vel*dt:Vector3.zero,dt);
     }
     Poderes();
  }
@@ -143,8 +123,8 @@ public partial class Jogo {
     a.hp-=dano;a.alerta=tempo+7;combate=tempo+4;
 
     if(a.hp>0)return;
-    if(a.marca)Destroy(a.marca.gameObject);a.impacto=0;a.dot=0;a.volta=tempo+75;
-    a.t.gameObject.SetActive(false);
+    RemoverAviso(a);a.dot=0;a.volta=tempo+75;
+    StartCoroutine(Tombar(a));
     if(treino){a.volta=tempo+9999;Etapa();return;}
     int antes=h.moedas;h.Vitoria(a.memoria.id,a.nivel,a.chefe);
     Aviso(a.e.nome+" derrotado  •  +"+(h.moedas-antes)+" moedas");Salvar();

@@ -61,6 +61,11 @@ public partial class Jogo {
        suporte.localPosition=-new Vector3(b.center.x,b.min.y,b.center.z)*k;
        // Os clipes FBX do Blender usam centímetros nos ossos e metros na raiz.
        float unidades=anim&&b.size.y>35?100f:1f;
+       // Neste FBX há uma segunda conversão de centímetros na raiz animada.
+       if(id=="sapo_bestiario"&&b.size.y>5000)unidades*=100;
+       if(id=="urso"||id=="roedor"||id=="salamandra"){
+          suporte.localPosition+=Vector3.up*(b.min.y*k);
+       }
        suporte.localScale=Vector3.one*(k*unidades);
        Colorir(id,rs);
        if(!registrados.Contains(id)){
@@ -97,7 +102,17 @@ public partial class Jogo {
                 m.EnableKeyword("_ALPHATEST_ON");m.SetFloat("_Cull",0);
                 m.renderQueue=2450;m.color=Cor("aabb85");
              }
-             if(dados.nome.Contains("Lona acolchoada"))m.color=Cor("782c39");
+             if(id.StartsWith("meshy_")||id=="lobo_meshy"||id=="lobo_alfa"||id.StartsWith("chefe_")){
+                  float luz=id.StartsWith("meshy_")?1.72f:1.31f;
+                  m.SetColor("_BaseColor",new Color(luz,luz,luz,1));m.SetFloat("_Smoothness",.29f);
+               }
+               if(dados.nome.EndsWith("_pele")){
+                  m.color=id=="corvo"?Cor("6c4934"):id=="roedor"?Cor("855239"):Cor("3e3029");
+               }
+               int matLuz=dados.nome.IndexOf("_luz_");
+               if(matLuz>=0&&dados.nome.Length==matLuz+11)m.color=Cor(dados.nome.Substring(matLuz+5));
+               if(dados.nome.Contains("_pelo_")||dados.nome.Contains("_casca_"))m.SetColor("_BaseColor",new Color(1.62f,1.56f,1.45f,1));
+               if(dados.nome.Contains("Lona acolchoada"))m.color=Cor("782c39");
              if(dados.nome.Contains("Couro encerado"))m.color=Cor("422f28");
              if(dados.nome.Contains("Hair"))m.color=Cor("573426");
              importados[key]=m;

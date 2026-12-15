@@ -14,7 +14,7 @@ public partial class Jogo {
  "Q chama um aliado temporário para atacar o alvo."};
  readonly string[] desafios={"Derrube o alvo imóvel","Vença o lobo","Interrompa ou evite a investida","Derrote a dupla","Treino concluído"};
  void SairPatio(){
-    LimparVasos();treino=false;foreach(var a in inimigos){if(a.marca)Destroy(a.marca.gameObject);Destroy(a.t.gameObject);}
+    LimparVasos();treino=false;foreach(var a in inimigos){if(a.marca)Destroy(a.marca.gameObject);if(a.t)Destroy(a.t.gameObject);}
     inimigos=new List<Inimigo>();destino.gameObject.SetActive(true);avisoAte=0;
  }
  void MontarPatio(){
@@ -27,14 +27,13 @@ public partial class Jogo {
        var e=Especie.Lista[fase==0?2:fase==2?1:i==0?0:2];
        Vector3 p=new Vector3(fase==3?(i==0?-2:2):0,0,fase==0?-2:3);
        var a=new Inimigo{e=e,nivel=1,hp=65,max=65,memoria=new Rival{id=i},casa=p,t=Modelo(e.modelo,null,e.altura),proximo=tempo+1};
-       a.t.position=p;a.t.forward=Vector3.back;Animar(a.t,"Idle");inimigos.Add(a);
+       a.t.position=p;a.t.forward=Vector3.back;PrepararRival(a);inimigos.Add(a);
     }
  }
  void Etapa(){
     foreach(var a in inimigos)if(a.hp>0)return;
     fase++;Som("nivel");
-    var anterior=inimigos;inimigos=new List<Inimigo>();
-    foreach(var b in anterior)Destroy(b.t.gameObject);
+    inimigos=new List<Inimigo>();
     GerarDesafio();
  }
  void TrocarTreino(){h.Escolher((F+1)%6*5);Entrar(slot,h);}

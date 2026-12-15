@@ -37,6 +37,18 @@ class Verificar {
    salto.Reiniciar();Checar(!salto.Ativo&&salto.Velocidade==0,"limpar salto");
    Checar(Contato.Prioridade(16,1,true)<Contato.Prioridade(5,.8f,true),"mira prioriza o centro");
    Checar(Contato.Prioridade(16,1,false)>Contato.Prioridade(5,.8f,false),"prioridade por proximidade sem mira");
+   for(int i=0;i<Especie.Lista.Length;i++){
+      var especies=Especie.Lista[i];
+      var clipes=GestosDaEspecie.Escolher(especies,true,0);
+      Checar(!string.IsNullOrEmpty(clipes.corrida)&&!string.IsNullOrEmpty(clipes.queda)&&clipes.ponto>.2f&&clipes.ponto<.9f,"movimentos de "+especies.nome);
+      if(especies.Dragao)Checar(clipes.ataque!=GestosDaEspecie.Escolher(especies,false,1).ataque,"alternar ataques do dragão");
+   }
+   Checar(Investida.PercorreLinha(Instinto.Voo)&&Investida.PercorreLinha(Instinto.Investida)&&!Investida.PercorreLinha(Instinto.Raio),"avanço físico");
+   Checar(!Investida.Alcancou(0,7,0,1,1.7f),"ainda fora do contato");
+   Checar(Investida.Alcancou(.8f,2,0,4,1.7f)&&!Investida.Alcancou(1.8f,2,0,4,1.7f),"passagem entre quadros e desvio");
+   Checar(Investida.Alcancou(1,0,0,0,1)&&!Investida.Alcancou(1.5f,0,0,0,1),"posição parada");
+   Checar(Investida.Fracao(-1,.5f)==0&&Investida.Fracao(9,.5f)==1&&Investida.Fracao(.25f,.5f)<.5f,"aceleração");
+   Checar(Investida.Duracao(2)<Investida.Duracao(10)&&Investida.Duracao(10)<1,"distância da investida");
    var nomes=new HashSet<string>();
    for(int i=0;i<30;i++){
      var c=Caminhos.Lista[i];int f=i/5;
