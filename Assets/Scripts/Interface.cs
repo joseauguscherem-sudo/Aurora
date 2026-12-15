@@ -96,19 +96,19 @@ public partial class Jogo {
     Texto(85,618,"G   Montar ou descer     /     Alt   Esquivar     /     Shift   Correr     /     Mouse   Atacar e ajustar câmera",15,ouro);
  }
  void Hud(float escala){
-    if(treino)PainelPatio();else MostrarJornada();
+    if(gruta>=0)PainelGruta();else if(treino)PainelPatio();else MostrarJornada();
     Caixa(24,24,328,103,fundo);Texto(39,29,h.nome+"    /    Nv. "+h.Nivel+"   •   "+h.moedas+" moedas",16,ouro);
     Texto(39,58,(treino?Caminhos.Familias[F]:h.Classe.nome)+"   /   Maestria "+h.Maestria(F),15,claro);
     Caixa(40,94,294*vida/MaxVida,9,Cor("cf5350"));Caixa(40,109,294*energia/100,4,tons[F]);
     int reg=Mathf.RoundToInt(Mathf.Atan2(jogador.position.x,jogador.position.z)*Mathf.Rad2Deg/45);
-    if(!treino){Caixa(948,21,315,103,fundo);Texto(966,27,jogador.position.magnitude<35?"Oakhaven":regioes[(reg+8)%8],21,ouro);
+    if(!treino){Caixa(948,21,315,103,fundo);Texto(966,27,gruta>=0?nomesGruta[gruta]:jogador.position.magnitude<35?"Oakhaven":regioes[(reg+8)%8],21,ouro);
     Texto(966,62,"Tab   Caminhos    /    Esc   Pausa",15,claro);
-    Texto(966,90,"G   "+nomesMontaria[h.montaria],15,claro);}
+    Texto(966,90,gruta>=0?"T   Interagir":"G   "+nomesMontaria[h.montaria],15,claro);}
     foreach(var a in inimigos){
        if(a.hp<=0||(a.t.position-jogador.position).sqrMagnitude>1225)continue;
        var p=cam.WorldToScreenPoint(a.t.position+Vector3.up*(a.e.altura+.4f));if(p.z<=0)continue;
        float x=640+(p.x-Screen.width/2)/escala-95,y=360-(p.y-Screen.height/2)/escala;
-       if(x<357 && y<280 && y>0)y=284;
+       if(x<357 && y<318 && y>0)y=320;
        if(x+205>946 && y<126 && y>0)y=130;
        Caixa(x,y,205,31,fundo);Texto(x+5,y,a.nivel+"  "+(a.memoria.vitorias>0?a.memoria.titulo:a.e.nome),14,a.chefe?ouro:claro);
        Caixa(x,y+28,205*a.hp/a.max,4,Cor("e35744"));

@@ -66,7 +66,18 @@ public class Especie {
  public int caminho, moedas, xp, montaria, cor, modelo, abates, chefes;
  public bool terreno;
  public int missao,progresso,pocoes=3,forja,minerio;
- public int descobertas;
+ public int descobertas,tesouros;
+ public bool Coletou(int id,int etapa){
+    return id>=0&&id<4&&etapa>=0&&etapa<3&&(tesouros&(1<<(id*3+etapa)))!=0;
+ }
+ public bool Coletar(int id,int etapa){
+    if(id<0||id>=4||etapa<0||etapa>=3||Coletou(id,etapa))return false;
+    if(etapa==2){
+       if(!Coletou(id,0)||!Coletou(id,1))return false;
+       moedas+=80;minerio+=4;
+    }
+    tesouros|=1<<(id*3+etapa);return true;
+ }
  public bool Visitou(int id){return id>=0 && id<24 && (descobertas & (1<<id))!=0;}
  public int Descobertos {get{int total=0;for(int i=0;i<24;i++)if(Visitou(i))total++;return total;}}
  public bool Explorar(int id){

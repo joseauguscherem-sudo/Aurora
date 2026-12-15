@@ -5,17 +5,20 @@ public partial class Jogo {
  float ataqueAte,divinoAte;
  Transform Avisar(Vector3 p,Vector3 alvo,float raio,bool linha){
     var t=new GameObject("Área de perigo").transform;
-    t.position=(linha?(p+alvo)/2:alvo)+Vector3.up*.055f;
-    if(linha&&alvo!=p)t.forward=alvo-p;
+    var eixo=Vector3.ProjectOnPlane(alvo-p,Vector3.up);
+    var lateral=Vector3.Cross(Vector3.up,eixo.normalized)*raio;
+    var cantos=new[]{p+lateral,alvo+lateral,alvo-lateral,p-lateral};
     for(int j=0;j<2;j++){
        var r=new GameObject("Borda").AddComponent<LineRenderer>();r.transform.SetParent(t,false);
-       r.useWorldSpace=false;r.loop=true;r.sharedMaterial=Mat(j==0?Cor("301727"):Cor("ff6c33"));
-       r.widthMultiplier=j==0?.32f:.15f;r.positionCount=linha?4:56;
+       r.useWorldSpace=true;r.loop=true;r.sharedMaterial=Mat(j==0?Cor("301727"):Cor("ff6c33"));
+       r.widthMultiplier=j==0?.32f:.15f;r.positionCount=linha?128:80;
        for(int i=0;i<r.positionCount;i++){
           float f=i*2*Mathf.PI/r.positionCount;
-          var x=linha?(i<2?1:-1):Mathf.Sin(f);
-          var z=linha?(i==0||i==3?1:-1):Mathf.Cos(f);
-          r.SetPosition(i,new Vector3(x*raio,j*.05f,z*(linha?(p-alvo).magnitude/2:raio)));
+          Vector3 v=linha?Vector3.Lerp(cantos[i/32],cantos[(i/32+1)%4],(i%32)/32f):
+              alvo+new Vector3(Mathf.Sin(f),0,Mathf.Cos(f))*raio;
+          v=Chao(v);
+          if(Margem(v)<7)v.y=Mathf.Max(v.y,-.35f);
+          r.SetPosition(i,v+Vector3.up*(.085f+j*.05f));
        }
     }return t;
  }
@@ -137,7 +140,7 @@ public partial class Jogo {
     while(sessao==sessaoVisual&&tempo<fim&&h==dono&&tela!=Tela.Inicio&&rodada==inimigos){
        var b=MaisProximo(t.position,19);
        if(b!=null&&tela==Tela.Mundo){
-          t.position=Vector3.MoveTowards(t.position,b.t.position,7*Time.deltaTime);
+          t.position=Chao(Vector3.MoveTowards(t.position,b.t.position,7*Time.deltaTime));
           if((t.position-b.t.position).magnitude<2&&tempo>=vez){Ferir(b,24+h.Nivel);vez=tempo+1;Animar(t,"Attack");}
        }yield return null;
     }Destroy(t.gameObject);

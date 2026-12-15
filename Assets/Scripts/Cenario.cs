@@ -128,7 +128,7 @@ public partial class Jogo {
        borda.rotation=ang;
     }
     var terreno=new GameObject("Oito fronteiras").transform;
-    MontarMarcos(terreno);Paisagem(terreno);
+    MontarMarcos(terreno);Portais(terreno);Paisagem(terreno);
     for(int i=0;i<8;i++){
         var n=Norte(i);var l=Vector3.Cross(Vector3.up,n);
 
@@ -138,13 +138,42 @@ public partial class Jogo {
     for(int i=0;i<8;i++){
        var n=Quaternion.Euler(0,22.5f,0)*Norte(i);
        var casa=new GameObject("Oakhaven").transform;casa.position=n*21;casa.forward=-n;casa.SetParent(terreno);
-       Forma(PrimitiveType.Cube,Vector3.up*2,new Vector3(8,4,7),Cor("d6b990"),casa);
+       float andar=i%3==1?3.2f:0;
+       Color vigas=Cor("533327"),pedra=Cor("94897a");
+       Color telha=i%3==0?Cor("40536a"):i%3==1?Cor("63544b"):Cor("943f30");
+       Forma(PrimitiveType.Cube,Vector3.up*(2+andar/2),new Vector3(8,4+andar,7),Cor("d6b990"),casa);
+       Forma(PrimitiveType.Cube,Vector3.up*.32f,new Vector3(8.22f,.64f,7.15f),pedra,casa);
+       for(int lado=-1;lado<=1;lado+=2){
+          for(int j=0;j<5;j++){
+             float w=7.6f-j*1.5f;
+             Forma(PrimitiveType.Cube,new Vector3(0,4.18f+andar+.42f*j,lado*3.44f),new Vector3(w,.44f,.13f),Cor("bf9660"),casa);
+          }
+          Forma(PrimitiveType.Cube,new Vector3(0,5+andar,lado*3.57f),new Vector3(.21f,2.26f,.23f),vigas,casa);
+          Forma(PrimitiveType.Cube,new Vector3(0,4+andar,lado*3.56f),new Vector3(8.5f,.23f,.24f),vigas,casa);
+          for(int j=-1;j<=1;j++){
+             Forma(PrimitiveType.Cube,new Vector3(lado*4,2+andar/2,j*3.36f),new Vector3(.22f,4+andar,.27f),vigas,casa);
+          }
+          if(andar>0){
+             Forma(PrimitiveType.Cube,new Vector3(lado*2,5.55f,3.55f),new Vector3(1.6f,1.85f,.18f),vigas,casa);
+             Forma(PrimitiveType.Cube,new Vector3(lado*2,5.55f,3.66f),new Vector3(1.3f,1.5f,.12f),Cor("ffd786"),casa);
+             Forma(PrimitiveType.Cube,new Vector3(lado*2,5.55f,3.75f),new Vector3(.11f,1.5f,.12f),vigas,casa);
+          }
+          Forma(PrimitiveType.Cube,new Vector3(lado*1,1.38f,3.62f),new Vector3(.2f,2.75f,.22f),vigas,casa);
+          Forma(PrimitiveType.Cube,new Vector3(lado*2.5f,1.13f,3.74f),new Vector3(1.8f,.19f,.47f),vigas,casa);
+       }
+       for(int j=-2;j<=2;j++){
+          var tecido=j%2==0?tons[(i+1)%6]:Cor("fff1c2");
+          Forma(PrimitiveType.Cube,new Vector3(j*.51f,2.92f,4.13f),new Vector3(.52f,.12f,1.37f),tecido,casa).localRotation=Quaternion.Euler(15,0,0);
+          Forma(PrimitiveType.Cube,new Vector3(j*.51f,2.63f,4.78f),new Vector3(.52f,.29f,.1f),tecido,casa);
+       }
+       Forma(PrimitiveType.Sphere,new Vector3(.62f,1.2f,3.67f),Vector3.one*.18f,ouro,casa);
+       Forma(PrimitiveType.Cube,new Vector3(0,.12f,3.8f),new Vector3(2.45f,.24f,.64f),pedra,casa);
        Forma(PrimitiveType.Cube,new Vector3(0,4,3.55f),new Vector3(8.2f,.3f,.32f),Cor("533327"),casa);
-       Forma(PrimitiveType.Cube,new Vector3(-2.8f,5,.2f),new Vector3(1,3,1),Cor("d6b990"),casa);
+       Forma(PrimitiveType.Cube,new Vector3(-2.8f,5+andar,.2f),new Vector3(1,3,1),Cor("d6b990"),casa);
        for(int j=-1;j<=1;j+=2){
           Forma(PrimitiveType.Cube,new Vector3(j*2.5f,2,3.51f),new Vector3(1.35f,1.7f,.08f),Cor("533327"),casa);
           Forma(PrimitiveType.Cube,new Vector3(j*2.5f,2,3.62f),new Vector3(.07f,1.42f,.07f),Cor("533327"),casa);
-          Forma(PrimitiveType.Cube,new Vector3(j*2,5,0),new Vector3(5.3f,.36f,8),Cor("943f30"),casa).localRotation=Quaternion.Euler(0,0,-j*30);
+          Forma(PrimitiveType.Cube,new Vector3(j*2,5+andar,0),new Vector3(5.3f,.36f,8),telha,casa).localRotation=Quaternion.Euler(0,0,-j*30);
           Forma(PrimitiveType.Cube,new Vector3(j*2.5f,2,3.51f),new Vector3(1,1.35f,.1f),Cor("ffcb75"),casa);
           Forma(PrimitiveType.Cube,new Vector3(j*3.9f,2,3.51f),new Vector3(.3f,4,.3f),Cor("533327"),casa);
        }
@@ -157,7 +186,7 @@ public partial class Jogo {
        var d=pos-n*21;float x=Vector3.Dot(d,l),z=Vector3.Dot(d,n);
        if(Mathf.Abs(x)<4.45f&&Mathf.Abs(z)<4.05f)
          pos+=4.45f-Mathf.Abs(x)<4.05f-Mathf.Abs(z)?l*(Mathf.Sign(x)*4.45f-x):n*(Mathf.Sign(z)*4.05f-z);
-    }return pos;
+    }return Chao(pos);
  }
 }
 }

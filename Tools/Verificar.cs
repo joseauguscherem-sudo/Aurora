@@ -53,6 +53,12 @@ class Verificar {
    Checar(new Decisao(Instinto.Matilha,r,2,0,.1f,true,false,1).acao==Acao.Recuar,"aprendizado");
    Checar(new Decisao(Instinto.Distancia,r,2,0,1,true,true,0).acao==Acao.Recuar,"distância");
    Checar(new Decisao(Instinto.Emboscada,r,12,0,1,false,true,0).acao==Acao.Patrulhar,"emboscada");
+   var mineiro=new Heroi();
+   for(int i=0;i<4;i++){
+      Checar(!mineiro.Coletar(i,2)&&mineiro.Coletar(i,0)&&!mineiro.Coletar(i,2),"cofre fechado");
+      Checar(mineiro.Coletar(i,1)&&mineiro.Coletar(i,2)&&!mineiro.Coletar(i,2),"cofre único");
+   }
+   Checar(mineiro.moedas==320&&mineiro.minerio==16&&!mineiro.Coletar(4,0)&&!mineiro.Coletar(-1,0),"tesouro");
    var explorador=new Heroi();
    for(int id=0;id<24;id++)Checar(explorador.Explorar(id)&&!explorador.Explorar(id),"descoberta única");
    Checar(explorador.Descobertos==24 && explorador.minerio==24 && explorador.pocoes==19 && explorador.moedas==360,"tesouros");

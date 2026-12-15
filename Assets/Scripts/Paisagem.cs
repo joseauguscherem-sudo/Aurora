@@ -14,7 +14,7 @@ public partial class Jogo {
     RenderSettings.ambientGroundColor=Cor("867159");
     sol.shadowStrength=.72f;
     folhas=new Material(Resources.Load<Shader>("Prado"));
-    var solo=Forma(PrimitiveType.Plane,Vector3.down*.045f,Vector3.one*100,Color.white,raiz);
+
     var soloMat=new Material(Resources.Load<Material>("AuroraLit"));
     soloMat.SetFloat("_Smoothness",.02f);
     // O plano padrão do Unity tem UV invertido nos dois eixos.
@@ -39,7 +39,7 @@ public partial class Jogo {
        pixels[z*tam+x]=c*(.67f+n*.43f+.27f*Mathf.PerlinNoise(x*.38f,z*.38f));
     }
     mapa.SetPixels32(pixels);mapa.Apply(true,true);soloMat.mainTexture=mapa;
-    solo.GetComponent<Renderer>().sharedMaterial=soloMat;
+    GerarSolo(raiz,soloMat);
     var rng=new System.Random(2203);
     for(int i=0;i<8;i++){
        Vector3 n=Norte(i),l=Vector3.Cross(Vector3.up,n);
@@ -48,11 +48,11 @@ public partial class Jogo {
           Vector3 centro=n*d+l*((k%2==0?1:-1)*(9+(float)rng.NextDouble()*d*.30f));
           for(int j=0;j<4;j++){
              Vector3 p=centro+n*rng.Next(-6,7)+l*rng.Next(-4,5);
-             if(PertoDeMarco(p,7))continue;
+             if(PertoDeMarco(p,7)||Margem(p)<8||System.Array.Exists(bocas,q=>(q-p).sqrMagnitude<121))continue;
              bool arvore=j<2;
              string id=arvore?(i==7||i==4?"DeadTree_1":i==6||rng.Next(3)==0?"Pine_4":"CommonTree_3"):j==2?"Bush_Common":"Rock_Medium_1";
              var t=Modelo(id,raiz,arvore?rng.Next(6,14):.65f+(float)rng.NextDouble()*1.5f);
-             t.position=p;t.Rotate(0,rng.Next(360),0);
+             t.position=Chao(p);t.Rotate(0,rng.Next(360),0);
           }
        }
        for(int k=0;k<8;k++)Prado(raiz,i,k,rng);
@@ -76,15 +76,15 @@ public partial class Jogo {
        float d=19+faixa*53+(float)rng.NextDouble()*53;
        float lado=(j%2==0?1:-1)*(3.8f+(float)rng.NextDouble()*Mathf.Min(62,d*.32f));
        Vector3 p=n*d+l*lado;
-       if(d<27 && Mathf.Abs(lado)>5 || PertoDeMarco(p,2))continue;
+       if(d<27 && Mathf.Abs(lado)>5 || PertoDeMarco(p,2)||Margem(p)<8)continue;
        for(int k=0;k<12;k++){
           Vector3 dir=Norte(rng.Next(8)),b=p+dir*(float)rng.NextDouble()*1.45f;
-          float alt=.16f+(float)rng.NextDouble()*.44f;
+          b.y=Altura(b);float alt=.16f+(float)rng.NextDouble()*.44f;
           Vector3 largura=Vector3.Cross(dir,Vector3.up)*.067f;
           int m=v.Count;
           v.Add(b-largura-Vector3.up*.06f);v.Add(b+largura-Vector3.up*.06f);v.Add(b+Vector3.up*alt+dir*.12f);
           Color tom=verde*(.72f+(float)rng.NextDouble()*.38f);
-          c.Add(tom);c.Add(tom);c.Add(j%9==0?flor:tom*1.23f);
+          tom.a=0;c.Add(tom);c.Add(tom);var topo=j%9==0?flor:tom*1.23f;topo.a=1;c.Add(topo);
           indices.Add(m);indices.Add(m+1);indices.Add(m+2);
        }
     }

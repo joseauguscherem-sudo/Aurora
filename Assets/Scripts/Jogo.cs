@@ -56,6 +56,7 @@ public partial class Jogo : MonoBehaviour {
     AudioListener.volume=PlayerPrefs.GetFloat("som",.65f);
  }
  void Menu(Tela t){
+    if(t==Tela.Inicio)FecharGruta();
     tela=t; Cursor.visible=t!=Tela.Mundo;Cursor.lockState=Cursor.visible?CursorLockMode.None:CursorLockMode.Locked;
     jogador.gameObject.SetActive(t!=Tela.Inicio&&t!=Tela.Slots);
     if(t==Tela.Criar){montado=false;Vestir();}
@@ -81,8 +82,8 @@ public partial class Jogo : MonoBehaviour {
  void OnApplicationQuit(){if(tela!=Tela.Criar)Salvar();}
  void Entrar(int i,Heroi heroi){
     if(!treino&&!heroi.Fixar()){Aviso("Classe inválida. Progresso preservado.");return;} slot=i;h=heroi;montado=false;tempo=0;vida=MaxVida;escudo=0;energia=100;combate=lento=protegido=esquiva=0;
-    Array.Clear(espera,0,5);jogador.position=Vector3.zero;yaw=0;pitch=19;
-    sessaoVisual++;ultimoCorte=-2;contra=defesa=ataqueAte=divinoAte=0;combo=0;aba=F;
+    FecharGruta();Array.Clear(espera,0,5);yaw=0;pitch=19;
+    jogador.position=Vector3.zero;sessaoVisual++;ultimoCorte=-2;contra=defesa=ataqueAte=divinoAte=0;combo=0;aba=F;
     Vestir();if(treino){MontarPatio();Menu(Tela.Mundo);return;}Povoar();Menu(Tela.Mundo);Salvar();Aviso("Encontre Brenna junto à fonte   •   Tab abre os caminhos");
  }
  void Vestir(){
@@ -136,25 +137,41 @@ public partial class Jogo : MonoBehaviour {
     var rot=Quaternion.Euler(0,yaw,0);
     Vector3 dir=rot*Vector3.ClampMagnitude(new Vector3(Input.GetAxisRaw("Horizontal"),0,Input.GetAxisRaw("Vertical")),1);
     if(emProva){yaw=0;pitch=19;dir=provaAndar?Vector3.forward:Vector3.zero;}
-    if(!treino&&Input.GetKeyDown(KeyCode.G)&&tempo>=combate){montado=!montado;Vestir();}
+    if(gruta<0&&!treino&&Input.GetKeyDown(KeyCode.G)&&tempo>=combate){montado=!montado;Vestir();}
     if(Input.GetKeyDown(KeyCode.LeftAlt)&&energia>=25&&tempo>=esquiva&&!montado){
         Som("dash");impulso=dir==Vector3.zero?rot*Vector3.forward:dir;esquiva=tempo+.28f;protegido=Mathf.Max(protegido,tempo+.26f);energia-=25;
     }
     bool correr=Input.GetKey(KeyCode.LeftShift)&&energia>1&&dir.sqrMagnitude>0;
     energia=Mathf.Clamp(energia+dt*(correr?-9:16),0,100);
     var passo=tempo<esquiva?impulso*15:dir*(montado?17:correr?9:5.8f)*(lento>tempo?.5f:1);
-    jogador.position=Livre(Vector3.ClampMagnitude(jogador.position+passo*dt,448));
+    if(gruta>=0)jogador.position=CaminharGruta(jogador.position,passo*dt);
+    else {
+       if(Margem(jogador.position)<5 && !Ponte(jogador.position))passo*=.58f;
+       Vector3 novo=jogador.position+passo*dt;novo.y=0;
+       jogador.position=Livre(Vector3.ClampMagnitude(novo,448));
+    }
     jogador.rotation=rot;
     if(tempo>ataqueAte)Animar(corpo,dir.sqrMagnitude>0&&!montado?"Jog":"Idle");
     if(montado)Animar(sela,dir.sqrMagnitude>0?"Gallop":"Idle");
     if(tempo>combate)vida=Mathf.Min(MaxVida,vida+dt*6);
-    if(treino)jogador.position=Vector3.ClampMagnitude(jogador.position,13);else Jornada(dt);
+    if(gruta>=0)Galeria();
+    else if(treino)jogador.position=Vector3.ClampMagnitude(jogador.position,13);else Jornada(dt);
+    if(gruta>=0){
+       var olhar=Quaternion.Euler(Mathf.Clamp(pitch,0,38),yaw,0);
+       Vector3 alvo=jogador.position+Vector3.up*1.68f;
+       float zoom=.35f;
+       while(zoom<Mathf.Min(5,distancia)&&Cabe(alvo-olhar*Vector3.forward*(zoom+.2f),1.45f))zoom+=.2f;
+       cam.transform.position=alvo-olhar*Vector3.forward*zoom;cam.transform.rotation=olhar;
+       return;
+    }
     Especial(dt);
     AtualizarBatalha(dt);
     var foco=jogador.position+Vector3.up*(pertoDragao?3.8f:1.65f);
     var mira=Quaternion.Euler(pitch,yaw,0);
     cam.transform.position=Vector3.Lerp(cam.transform.position,foco-mira*Vector3.forward*(distancia+(pertoDragao?8:0)),1-Mathf.Exp(-14*dt));
-    cam.transform.rotation=mira;
+    var vista=cam.transform.position;
+    vista.y=Mathf.Max(vista.y,Altura(vista)+.7f);
+    cam.transform.position=vista;cam.transform.rotation=mira;
  }
 }
 }

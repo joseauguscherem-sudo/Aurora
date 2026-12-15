@@ -24,3 +24,7 @@ Na campanha, ataques diretos atualizam a memória de curta ou longa distância d
 
 ## Paisagem e exploração
 Paisagem.cs gera o chão, a vegetação, a iluminação e as aves. Os shaders Firmamento e Prado animam céu e capim. Mantenha o material Folhagem em Resources para o Unity incluir a variante de recorte alfa. Exploracao.cs posiciona os 24 locais antes de gerar as árvores. Preserve os índices de 0 a 23 em Heroi.descobertas (rota × 3 + tipo). O zero de saves antigos indica nenhum local coletado. Prova.cs verifica os três tipos na rota norte, os testes de saves usam o último índice da última rota.
+
+## Relevo e galerias
+A ordem de inicialização em Mundo é importante. MontarMarcos e Portais definem as áreas planas usadas em Relevo.cs antes de Paisagem chamar GerarSolo. Altura interpola os triângulos em uma grade de 2 metros e Chao inclui as pontes. Use Livre para movimento na superfície. Os avisos em Poderes acompanham o solo. Correnteza.shader compartilha a expressão de Canal com Relevo.cs.
+Grutas.cs instancia o interior abaixo do terreno ao interagir. CaminharGruta verifica as células laterais e a câmera usa Cabe. Preserve os três bits por gruta no campo tesouros de Heroi. Os dois primeiros são os selos e o último registra a relíquia. Prova.cs percorre as quatro grutas, testa a saída e confere duas travessias.

@@ -9,13 +9,13 @@ public partial class Jogo {
     emProva=true;pastaProva=Path.Combine(Application.temporaryCachePath,"TesteSlots-aurora-v1");Directory.CreateDirectory(pastaProva);
     try{
        if(System.Array.IndexOf(System.Environment.GetCommandLineArgs(),"--save-a")>=0){
-          slot=1;h=new Heroi{nome="Primeiro",moedas=314};h.Fixar();h.Explorar(23);Salvar();
+          slot=1;h=new Heroi{nome="Primeiro",moedas=314};h.Fixar();h.Explorar(23);h.Coletar(3,0);Salvar();
           File.Copy(Arquivo(1),Path.Combine(pastaProva,"referencia"),true);
        }else{
           var a=Ler(1);
-          if(a==null||a.moedas!=314||!a.Visitou(23)||a.Explorar(23)||a.classeFixa!=1||a.Escolher(5))throw new System.Exception("Classe mudou");
+          if(a==null||!a.Coletou(3,0)||a.moedas!=314||!a.Visitou(23)||a.Explorar(23)||a.classeFixa!=1||a.Escolher(5))throw new System.Exception("Classe mudou");
           slot=2;h=new Heroi{nome="Segundo",caminho=5};h.Fixar();Salvar();
-          if(Ler(2).Descobertos!=0||Ler(2).classeFixa!=2||File.ReadAllText(Arquivo(1))!=File.ReadAllText(Path.Combine(pastaProva,"referencia")))throw new System.Exception("Save mudou");
+          if(Ler(2).tesouros!=0||Ler(2).Descobertos!=0||Ler(2).classeFixa!=2||File.ReadAllText(Arquivo(1))!=File.ReadAllText(Path.Combine(pastaProva,"referencia")))throw new System.Exception("Save mudou");
           Debug.Log("SAVE OK: classe fixa e isolamento verificados");
        }
        Application.Quit(0);
@@ -104,6 +104,43 @@ public partial class Jogo {
        if(!h.Visitou(k)){Debug.LogError("Falha na exploração");Application.Quit(14);yield break;}
     }
     Debug.Log("Exploração validada");
+    protegido=tempo+120;
+    if(Chao(Vector3.forward*92).y<.1f||Altura(new Vector3(20,0,Canal(20)))>-.6f||Altura(new Vector3(90,0,300))<5){
+       Debug.LogError("Falha no relevo");Application.Quit(15);yield break;
+    }
+    for(int sinal=-1;sinal<=1;sinal+=2){
+       for(int passo=0;passo<25;passo++){
+          var p=Livre(new Vector3(0,0,sinal*(80+passo)));
+          if(p.y<-.05f){Application.Quit(19);yield break;}
+       }
+    }
+    jogador.position=Vector3.forward*80;
+    yield return new WaitForSeconds(.52f);yield return Foto("ponte");
+    jogador.position=new Vector3(40,0,80);
+    yield return new WaitForSeconds(.52f);yield return Foto("rio");
+    jogador.position=bocas[0]-Vector3.forward*10;
+    yield return new WaitForSeconds(.52f);yield return Foto("entrada");
+    for(int i=0;i<4;i++){
+       DetectarPortal(bocas[i]);if(entrada!=i){Application.Quit(16);yield break;}
+       AbrirGruta(i);
+       for(int j=0;j<4;j++){
+          Vector3 alvo=fundoGruta+pontosGruta[j];
+          Vector3[] etapas={new Vector3(0,-150,jogador.position.z),new Vector3(0,-150,alvo.z),alvo};
+          foreach(var etapa in etapas){
+             for(int k=0;k<185 && (etapa-jogador.position).magnitude>.1f;k++)
+                jogador.position=CaminharGruta(jogador.position,Vector3.ClampMagnitude(etapa-jogador.position,.52f));
+          }
+          if(i==0&&j==2){
+             jogador.position-=Vector3.forward*3;
+             yield return new WaitForSeconds(.24f);yield return Foto("galeria");
+          }
+          Galeria();
+          if(interacao!=j){Debug.LogError("Falha no caminho "+i+"/"+j);Application.Quit(17);yield break;}
+          AcionarGruta();
+       }
+       if(gruta>=0||!h.Coletou(i,2)||jogador.position.y < -2){Application.Quit(18);yield break;}
+    }
+    Debug.Log("Relevo, rios e quatro grutas validados");
     Debug.Log("Prova de Aurora concluída em "+Application.temporaryCachePath);
     Application.Quit();
  }

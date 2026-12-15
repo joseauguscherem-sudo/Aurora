@@ -26,3 +26,7 @@ Escolha um dos três espaços, digite o nome e teste as seis classes com Tab. En
 
 ## Exploração
 Cada uma das oito rotas tem um acampamento, uma ruína e um geodo. Fora do pátio, a indicação de direção surge a menos de 70 m de um ponto ainda não visitado. Aproxime-se a menos de 4 m e use T fora de combate. Cada local concede uma recompensa por personagem. As montanhas do horizonte fazem parte do céu e ficam fora da área jogável.
+
+## Rios e cavernas
+Há dois rios rasos, cada um com três pontes. Fora das pontes a travessia é mais lenta. Para chegar à Gruta do Âmbar, siga pela Estrada do Norte, cruze a ponte e procure à direita da estrada. As demais grutas ficam nas rotas leste, sul e oeste. A indicação aparece a menos de 78 metros. Chegue a menos de 5 metros e aperte T fora do combate.
+Nas galerias, procure um selo em cada ramificação lateral e use T nos altares. No fundo, a relíquia rende 80 moedas e 4 minérios uma vez por herói. Retorne ao arco branco e use T para sair. As cavernas são áreas de exploração a pé, sem combate. O save preserva selos e recompensas, e a partida volta à vila ao carregar. Os novos andares e toldos das casas são externos.

@@ -39,12 +39,13 @@ public partial class Jogo {
     destino.Rotate(25*dt,80*dt,0);
     bool falar=(p-brenna).magnitude<4,comprar=(p-sitio).magnitude<4,melhorar=(p-ferreiro).magnitude<4;
     acao=falar?"Brenna   /   Conversar":comprar?h.terreno?"Fogueira   /   Descansar":"Sítio dos Campos   /   Nível 4 e 400 moedas":melhorar?"Ferreiro   /   3 minérios e 60 moedas":"";
-    BuscarLocal(p);
+    BuscarLocal(p);DetectarPortal(p);
     if(Input.GetKeyDown(KeyCode.Alpha1)&&h.pocoes>0&&vida<MaxVida){
        h.pocoes--;vida=Mathf.Min(MaxVida,vida+MaxVida*.45f);Salvar();
     }
     if(!Input.GetKeyDown(KeyCode.T)||acao=="")return;
     if(tempo<combate){Aviso("Termine o combate primeiro.");return;}
+    if(entrada>=0&&(p-bocas[entrada]).magnitude<5){AbrirGruta(entrada);return;}
     if(distanciaLocal<4){Descobrir();return;}
     if(falar){
        if(h.missao>=6)Aviso("A trilha está livre. O norte ainda teme o dragão.");
@@ -58,7 +59,7 @@ public partial class Jogo {
     Salvar();
  }
  void MostrarJornada(){
-    MostrarLocal();
+    MostrarLocal();IndicarGruta();
     Vector3 v=Objetivo()-jogador.position;
     float ang=Vector3.SignedAngle(jogador.forward,v,Vector3.up);
     string rumo=Mathf.Abs(ang)<14?"Em frente":Mathf.Abs(ang)>155?"Atrás":ang<0?"Esquerda":"Direita";
