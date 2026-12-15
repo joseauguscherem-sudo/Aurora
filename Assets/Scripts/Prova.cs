@@ -23,6 +23,89 @@ public partial class Jogo {
  }
  bool filmar;
  int quadroFilme;
+ bool provaDistancia;
+ IEnumerator ConferirContato(){
+    Time.captureFramerate=30;
+    var rumo=Quaternion.Euler(0,22.5f,0)*Vector3.forward;
+    var lateral=fonte-Vector3.right*2.55f;
+    for(int k=0;k<12;k++)lateral=Livre(lateral+Vector3.right*.36f);
+    Vector3 alvoCamera=rumo*15+Vector3.up*1.4f;
+    Vector3 cameraTeste=LimitarCamera(alvoCamera,alvoCamera+rumo*8);
+    if((lateral-fonte).magnitude<2.44f||lateral.x>=fonte.x||(cameraTeste-alvoCamera).magnitude>2.1f){
+       Debug.LogError("Falha de colisão na vila");Application.Quit(39);yield break;
+    }
+    Debug.Log("Colisão da fonte e câmera diante da casa validadas");
+    var inimigo=inimigos[0];
+    inimigo.t.position=jogador.position-Vector3.forward;
+    if(MaisProximo(jogador.position,4,true)!=null||CaminhoAberto(rumo*13,rumo*28)||!CaminhoAberto(Vector3.zero,Vector3.forward*30)){
+       Debug.LogError("Falha de mira ou parede");Application.Quit(30);yield break;
+    }
+    inimigo.t.position=jogador.position+Vector3.forward*3;
+    provaAtacar=true;yield return null;provaAtacar=false;
+    inimigo.t.position+=Vector3.forward*2;
+    while(pendente>=0)yield return null;
+    if(inimigo.hp!=65){Debug.LogError("Contato fora de alcance");Application.Quit(31);yield break;}
+    Debug.Log("Costas, parede e saída do alcance validadas");
+    for(int i=0;i<2;i++){
+       h.Escolher((i+1)*5);Entrar(0,h);inimigo=inimigos[0];
+       inimigo.t.position=jogador.position+Vector3.forward*10;
+       provaDistancia=true;
+       provaAtacar=true;yield return null;provaAtacar=false;
+       float limite=tempo+1.6f;
+       while(!emVoo&&tempo<limite)yield return null;
+       if(!emVoo||inimigo.hp!=65||!projetil){
+          Debug.LogError("Dano antes do voo");Application.Quit(32);yield break;
+       }
+       if(i==0)inimigo.t.position+=Vector3.right*3;
+       while(emVoo&&tempo<limite){
+          if(filmar&&i==1&&tempo>inicioVoo+(fimVoo-inicioVoo)*.48f&&!capturouVoo){
+             capturouVoo=true;yield return Foto("quadroDisparo");
+          }else yield return null;
+       }
+       if(emVoo||pendente>=0||projetil||(i==0?inimigo.hp!=65:inimigo.hp>=65)){
+          Debug.LogError("Falha na chegada do disparo "+i);Application.Quit(33);yield break;
+       }
+       if(filmar&&i==1){yield return null;yield return null;yield return Foto("quadroImpacto");}
+       provaDistancia=false;
+    }
+    if(ultimoDano<=0||alvoEmMira!=inimigos[0]){
+       Debug.LogError("Falha no destaque do alvo");Application.Quit(36);yield break;
+    }
+    Debug.Log("Disparo desviado e impacto após voo validados");
+    h.Escolher(0);Entrar(0,h);Time.captureFramerate=0;
+ }
+ bool capturouVoo;
+ IEnumerator ConferirPassos(){
+    Time.captureFramerate=30;
+    provaAndar=true;direcaoProva=Vector3.right;
+    for(int i=0;i<24;i++)yield return null;
+    if(Vector3.Dot(corpo.forward,Vector3.right)<.94f||contatosPe<1||!pernas[0].ponta||!pernas[1].ponta){
+       Debug.LogError("Falha no passo lateral "+contatosPe+" "+pose+" "+corpo.forward);
+       Application.Quit(28);yield break;
+    }
+    if(filmar)yield return Foto("quadroLateral");
+    combate=tempo+2;direcaoProva=Vector3.back;
+    for(int i=0;i<15;i++)yield return null;
+    if(gesto[pose].speed>=0||Vector3.Dot(corpo.forward,Vector3.forward)<.92f){
+       Debug.LogError("Recuo fora da guarda");Application.Quit(29);yield break;
+    }
+    if(filmar)yield return Foto("quadroRecuo");
+    Debug.Log("Passo lateral e recuo validados, apoios "+contatosPe);
+    provaAndar=false;direcaoProva=Vector3.forward;
+    if(!TentarSaltar()||TentarSaltar()){Debug.LogError("Falha no impulso");Application.Quit(34);yield break;}
+    float topo=0;
+    for(int i=0;i<30;i++){
+       yield return null;
+       topo=Mathf.Max(topo,jogador.position.y);
+       if(filmar&&(i==3||i==10||i==15||i==21))yield return Foto("quadroSalto"+i);
+    }
+    if(salto.Ativo||topo<1||Mathf.Abs(jogador.position.y)>.01f||!gesto["Jump_Land"].clip){
+       Debug.LogError("Pouso inválido");Application.Quit(35);yield break;
+    }
+    Debug.Log("Salto validado, altura "+topo);
+    Time.captureFramerate=0;
+    Entrar(0,h);
+ }
  IEnumerator Ensaio(){
     // Animação isolada de partículas e adversários, com a mesma malha do pátio.
     filmar=true;Time.captureFramerate=24;editar=detalhe=false;aproxima=0;
@@ -41,6 +124,7 @@ public partial class Jogo {
     }
     filmar=false;Time.captureFramerate=0;anguloPrevia=0;h.cor=0;
  }
+ Vector3 direcaoProva=Vector3.forward;
  bool provaAndar,provaAtacar,provaSuprema;
  IEnumerator Foto(string nome){
     int quadros=nome.StartsWith("quadro")?0:nome=="corte"||nome.StartsWith("suprema")?1:nome.StartsWith("visual")?5:12;
@@ -93,15 +177,20 @@ public partial class Jogo {
     h.rosto=0;h.cabelo=0;h.cor=0;
     if(System.Array.IndexOf(System.Environment.GetCommandLineArgs(),"--retratos")>=0){Application.Quit(0);yield break;}
     h.caminho=0;treino=true;Entrar(0,copia);yield return Foto("patio");
+    filmar=System.Array.IndexOf(System.Environment.GetCommandLineArgs(),"--filmar")>=0;
+    yield return ConferirPassos();
+    yield return ConferirContato();
     if(System.Array.IndexOf(System.Environment.GetCommandLineArgs(),"--filmar")>=0){
        h.rosto=3;h.cabelo=1;Vestir();
        Time.captureFramerate=24;filmar=true;provaAtacar=true;
        inimigos[0].hp=inimigos[0].max=5000;
-       for(int i=0;i<96;i++){
+       for(int i=0;i<132;i++){
           quadroFilme=i;
           if(i==40)provaAtacar=false;
           if(i==52){esquiva=tempo+.28f;impulso=Vector3.right;}
           if(i==62)provaAndar=true;
+          if(i==88)TentarSaltar();
+          if(i==120)provaAndar=false;
           yield return Foto("quadro"+i.ToString("D3"));
        }
        Application.Quit(0);yield break;
@@ -117,7 +206,10 @@ public partial class Jogo {
        while(pendente>=0)yield return null;
        if(inimigos[0].hp>=65||h.xp>0){Debug.LogError("Treino inválido "+f);Application.Quit(7);yield break;}
        Debug.Log("Treino validado "+Caminhos.Familias[F]);
-       if(f==0)yield return Foto("corte");
+       if(f==0){
+          yield return new WaitForSeconds(.13f);yield return Foto("corte");
+          if(ultimoDano!=19||alvoEmMira!=inimigos[0]){Debug.LogError("Dano incorreto no painel");Application.Quit(37);yield break;}
+       }
        while(tempo<ataqueAte)yield return null;
        provaSuprema=true;yield return null;provaSuprema=false;while(pendente>=0)yield return null;
        if(fase==0 && inimigos[0].hp>0){Debug.LogError("Suprema falhou "+f);Application.Quit(8);yield break;}
@@ -131,6 +223,9 @@ public partial class Jogo {
     }
     Confirmar();
     yield return Foto("vila");
+    jogador.position=fonte-Vector3.forward*3.6f;
+    yield return new WaitForSeconds(.38f);yield return Foto("fonte");
+    jogador.position=Vector3.zero;
     var antes=JsonUtility.ToJson(h);
     var partida=jogador.position;
     Menu(Tela.Pausa);Retocar();
@@ -201,6 +296,16 @@ public partial class Jogo {
     yield return new WaitForSeconds(.52f);yield return Foto("ponte");
     jogador.position=new Vector3(40,0,80);
     yield return new WaitForSeconds(.52f);yield return Foto("rio");
+    int contatosAntes=contatosPe;
+    jogador.position=Chao(new Vector3(40,0,Canal(40)));
+    provaAndar=true;direcaoProva=Vector3.right;
+    yield return new WaitForSeconds(.56f);
+    if(pose!="Walk_Loop"||contatosPe<=contatosAntes||Ponte(jogador.position)){
+       Debug.LogError("Falha nos passos no rio");Application.Quit(38);yield break;
+    }
+    yield return Foto("quadroRio");
+    provaAndar=false;direcaoProva=Vector3.forward;
+    Debug.Log("Travessia a pé confirmada no rio");
     jogador.position=bocas[0]-Vector3.forward*10;
     yield return new WaitForSeconds(.52f);yield return Foto("entrada");
     for(int i=0;i<4;i++){

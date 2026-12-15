@@ -3,7 +3,7 @@ namespace Aurora {
 public partial class Jogo {
  Heroi originalAtelie;
  Pose voltaDoHeroi,voltaDaCamera;
- bool PodeRetocar => !treino&&!montado&&gruta<0&&tempo>=combate&&pendente<0&&tempo>=esquiva&&tempo>=ataqueAte;
+ bool PodeRetocar => !salto.Ativo&&!treino&&!montado&&gruta<0&&tempo>=combate&&pendente<0&&tempo>=esquiva&&tempo>=ataqueAte;
  void Retocar(){
     if(tela!=Tela.Pausa||!PodeRetocar)return;
     voltaDoHeroi=new Pose(jogador.position,jogador.rotation);

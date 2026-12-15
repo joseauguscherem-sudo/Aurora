@@ -182,13 +182,68 @@ public partial class Jogo {
        Forma(PrimitiveType.Cube,new Vector3(0,1.25f,3.53f),new Vector3(1.6f,2.5f,.1f),Cor("56342a"),casa);
     }
  }
+ bool CaminhoAberto(Vector3 origem,Vector3 alvo){
+    if(gruta>=0)return false;
+    var rumo=alvo-origem;
+    if(origem.sqrMagnitude<Mathf.Pow(29+rumo.magnitude,2)){
+       for(int i=0;i<8;i++){
+          var n=Quaternion.Euler(0,22.5f,0)*Norte(i);var l=Vector3.Cross(Vector3.up,n);
+          var p=origem-n*21;var q=alvo-n*21;
+          if(Contato.CruzaCasa(Vector3.Dot(p,l),Vector3.Dot(p,n),Vector3.Dot(q,l),Vector3.Dot(q,n)))return false;
+       }
+    }
+    Vector3 plano=Vector3.ProjectOnPlane(rumo,Vector3.up);
+    var centro=fonte-origem;
+    float u=Mathf.Clamp01(Vector3.Dot(centro,plano)/Mathf.Max(.0001f,plano.sqrMagnitude));
+    if((Vector3.ProjectOnPlane(centro,Vector3.up)-plano*u).sqrMagnitude<.34f*.34f)return false;
+    int trechos=Mathf.CeilToInt(rumo.magnitude/1.25f);
+    for(int j=1;j<trechos;j++){
+       var ponto=origem+rumo*((float)j/trechos);
+       if(Altura(ponto)>ponto.y+.98f)return false;
+    }
+    return true;
+ }
+ Vector3 LimitarCamera(Vector3 foco,Vector3 vista){
+    var vetor=vista-foco;
+    float d=vetor.magnitude;
+    if(d<.01f)return vista;
+    var eixo=vetor/d;
+    bool vila=foco.sqrMagnitude<(d+29)*(d+29);
+    float teto=d;
+    if(vila){
+       for(int i=0;i<8;i++){
+          var n=Quaternion.Euler(0,22.5f,0)*Norte(i);
+          var l=Vector3.Cross(Vector3.up,n);
+          var p=foco-n*21;
+          float x=Vector3.Dot(p,l),z=Vector3.Dot(p,n);
+          float vx=Vector3.Dot(eixo,l),vz=Vector3.Dot(eixo,n);
+          if(!Contato.CruzaCasa(x,z,x+vx*teto,z+vz*teto))continue;
+          float a=0,b=teto;
+          for(int j=0;j<9;j++){
+             float meio=(a+b)*.5f;
+             if(Contato.CruzaCasa(x,z,x+vx*meio,z+vz*meio))b=meio;
+             else a=meio;
+          }
+          if(foco.y+a*eixo.y<6.2f+(i%3==1?3.2f:0))teto=Mathf.Max(.56f,a-.08f);
+       }
+    }
+    for(float s=.55f;s<teto;s+=.34f){
+       var ponto=foco+eixo*s;
+       if(ponto.y<Altura(ponto)+.34f)return foco+eixo*Mathf.Max(.55f,s-.35f);
+       if(vila&&ponto.y<2.65f){
+          float r=ponto.y<.88f?2.28f:1.02f;
+          if(Vector3.ProjectOnPlane(ponto-fonte,Vector3.up).sqrMagnitude<r*r)return foco+eixo*Mathf.Max(.55f,s-.36f);
+       }
+    }
+    return foco+eixo*teto;
+ }
  Vector3 Livre(Vector3 pos){
     for(int i=0;i<8;i++){
        var n=Quaternion.Euler(0,22.5f,0)*Norte(i);var l=Vector3.Cross(Vector3.up,n);
        var d=pos-n*21;float x=Vector3.Dot(d,l),z=Vector3.Dot(d,n);
-       if(Mathf.Abs(x)<4.45f&&Mathf.Abs(z)<4.05f)
-         pos+=4.45f-Mathf.Abs(x)<4.05f-Mathf.Abs(z)?l*(Mathf.Sign(x)*4.45f-x):n*(Mathf.Sign(z)*4.05f-z);
-    }return Chao(pos);
+       if(Mathf.Abs(x)<Contato.MeiaLargura&&Mathf.Abs(z)<Contato.MeioFundo)
+         pos+=Contato.MeiaLargura-Mathf.Abs(x)<Contato.MeioFundo-Mathf.Abs(z)?l*(Mathf.Sign(x)*Contato.MeiaLargura-x):n*(Mathf.Sign(z)*Contato.MeioFundo-z);
+    }return Chao(ContornarFonte(pos));
  }
 }
 }

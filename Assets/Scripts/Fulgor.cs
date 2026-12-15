@@ -11,7 +11,7 @@ public partial class Jogo {
     r.positionCount=pontos;r.widthMultiplier=largura;r.shadowCastingMode=UnityEngine.Rendering.ShadowCastingMode.Off;
     return r;
  }
- IEnumerator Cortar(Vector3 p,Quaternion rot,Color cor,int etapa){
+ IEnumerator Cortar(Vector3 p,Quaternion rot,Color cor,int etapa,float contatoReal){
     var t=new GameObject("Lâmina de luz").transform;t.position=p+Vector3.up*1.2f;
     t.rotation=rot*Quaternion.Euler(0,0,etapa==0?19:etapa==1?-28:52);
     var r=Fita(t,cor,1,31);var fio=Fita(t,Color.white,.12f,31);
@@ -20,7 +20,7 @@ public partial class Jogo {
        for(int i=0;i<31;i++){
           float x=Mathf.Lerp(inicio,fim,i/30f);
           Vector3 v=Quaternion.Euler(0,(etapa==1?-1:1)*Mathf.Lerp(-78,78,x),0)*Vector3.forward;
-          float raio=(etapa==2?3.5f:2.75f)+a*.6f;
+          float raio=contatoReal>0?Mathf.Clamp(contatoReal,1,4)+a*.15f:(etapa==2?3.5f:2.75f)+a*.6f;
           r.SetPosition(i,v*raio);fio.SetPosition(i,v*(raio+.12f));
        }
        r.widthMultiplier=.95f*Mathf.Sin(a*Mathf.PI);yield return null;

@@ -58,7 +58,7 @@ public partial class Jogo {
         if(Botao(90,284,410,"Caminhos e montarias"))Menu(Tela.Maestria);
         if(Botao(90,338,410,"Configurações")){volta=tela;Menu(Tela.Opcoes);}
         if(Botao(90,392,410,"Editar aparência",false,PodeRetocar)){Retocar();return;}
-        if(!PodeRetocar)Texto(90,508,"Use a pé, fora de combate e das grutas.",15,claro);
+        if(!PodeRetocar)Texto(90,508,"Use em solo firme, fora de combate e das grutas.",15,claro);
         if(Botao(90,446,410,"Salvar e voltar ao início")){Salvar();Menu(Tela.Inicio);slot=0;h=null;}
         break;
      case Tela.Opcoes:
@@ -84,7 +84,7 @@ public partial class Jogo {
     }
     for(int j=0;j<4;j++)if(Botao(85+225*j,560,216,nomesMontaria[j],h.montaria==j,tempo>=combate)){h.montaria=j;Vestir();Salvar();}
     if(Botao(995,560,190,"Voltar"))Menu(Tela.Mundo);
-    Texto(85,618,"G   Montar ou descer     /     Alt   Esquivar     /     Shift   Correr     /     Mouse   Atacar e ajustar câmera",15,ouro);
+    Texto(85,618,"Espaço   Pular     /     Alt   Esquivar     /     Shift   Correr     /     G   Montaria     /     Mouse   Atacar",15,ouro);
  }
  void Hud(float escala){
     if(gruta>=0)PainelGruta();else if(treino)PainelPatio();else MostrarJornada();
@@ -101,6 +101,11 @@ public partial class Jogo {
        float x=640+(p.x-Screen.width/2)/escala-95,y=360-(p.y-Screen.height/2)/escala;
        if(x<357 && y<318 && y>0)y=320;
        if(x+205>946 && y<126 && y>0)y=130;
+       if(a==alvoEmMira&&!montado&&!salto.Ativo&&gruta<0){
+          var tom=tons[F];
+          Caixa(x-2,y-2,209,2,tom);Caixa(x-2,y,3,32,tom);Caixa(x+204,y,3,32,tom);
+          Caixa(x+214,y+14,14,2,tom);Caixa(x+220,y+8,2,14,tom);
+       }
        Caixa(x,y,205,31,fundo);Texto(x+5,y,a.nivel+"  "+(a.memoria.vitorias>0?a.memoria.titulo:a.e.nome),14,a.chefe?ouro:claro);
        Caixa(x,y+28,205*a.hp/a.max,4,Cor("e35744"));
        if(a.furia || a.impacto>tempo){
@@ -110,6 +115,7 @@ public partial class Jogo {
           if(a.impacto>tempo)Caixa(x,y+54,205*Mathf.Clamp01(1-(a.impacto-tempo)/a.golpe.atraso),3,ouro);
        }
     }
+    MostrarImpactos(escala);
     for(int j=0;j<5;j++){
        Caixa(447+j*78,626,72,54,fundo);
        Texto(466+j*78,638,!treino&&j>h.Maestria(F)?"M"+j:espera[j]>tempo?Mathf.CeilToInt(espera[j]-tempo).ToString():new[]{"M1","Q","E","F","R"}[j],18,tons[F]);

@@ -7,10 +7,7 @@ public partial class Jogo {
  void Vila(){
     var lider=Modelo("elfo_arcanista",null,1.82f);lider.position=brenna;lider.forward=Vector3.back;Animar(lider,"Idle");
     var artesao=Modelo("meshy_capitao",null,1.92f);artesao.position=ferreiro;artesao.forward=Vector3.right;Animar(artesao,"Idle");
-    var fonte=new Vector3(5,0,9);
-    Forma(PrimitiveType.Cylinder,fonte,new Vector3(4,.62f,4),Cor("908985"));
-    Forma(PrimitiveType.Cylinder,fonte+Vector3.up*.63f,new Vector3(3.6f,.02f,3.6f),Cor("4eabbc"));
-    Forma(PrimitiveType.Cylinder,fonte+Vector3.up,new Vector3(.52f,1.1f,.52f),Cor("b6ab93"));
+    ConstruirFonte();
     Forma(PrimitiveType.Cube,ferreiro+Vector3.forward+Vector3.up*.5f,new Vector3(1.6f,1,1),Cor("403838"));
     Forma(PrimitiveType.Cylinder,sitio-Vector3.right*2,new Vector3(2,.34f,2),Cor("574241"));
     Forma(PrimitiveType.Sphere,sitio-Vector3.right*2+Vector3.up*.5f,Vector3.one*.85f,Cor("ff9933"));
@@ -43,7 +40,7 @@ public partial class Jogo {
     if(Input.GetKeyDown(KeyCode.Alpha1)&&h.pocoes>0&&vida<MaxVida){
        h.pocoes--;vida=Mathf.Min(MaxVida,vida+MaxVida*.45f);Salvar();
     }
-    if(!Input.GetKeyDown(KeyCode.T)||acao=="")return;
+    if(salto.Ativo||!Input.GetKeyDown(KeyCode.T)||acao=="")return;
     if(tempo<combate){Aviso("Termine o combate primeiro.");return;}
     if(entrada>=0&&(p-bocas[entrada]).magnitude<5){AbrirGruta(entrada);return;}
     if(distanciaLocal<4){Descobrir();return;}

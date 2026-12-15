@@ -8,6 +8,35 @@ class Verificar {
  static void Checar(bool ok,string s){if(!ok)throw new Exception(s);total++;}
  static void Main(){
    var a=new Heroi{nome="Ana"};var b=new Heroi{nome="Beto"};
+   bool recuo;
+   Checar(Ritmo.Direcao(180,true,out recuo)==0&&recuo,"recuar de frente");
+   Checar(Ritmo.Direcao(-135,true,out recuo)==45&&recuo,"recuar em diagonal");
+   Checar(Ritmo.Direcao(-90,false,out recuo)==-90&&!recuo,"virar para o lado");
+   Checar(Ritmo.Direcao(180,false,out recuo)==180&&!recuo,"virar de costas");
+   Checar(Ritmo.Apoio(0)==1&&Ritmo.Apoio(.17f)==0,"apoio do pé");
+   Checar(Ritmo.Velocidade(5.8f,false,false)>Ritmo.Velocidade(2.9f,false,false),"desacelerar");
+   Checar(Ritmo.Velocidade(9,true,false)<=2.35f&&Ritmo.Velocidade(9,false,true)>1,"limite de passada");
+   Checar(Contato.CruzaCasa(0,-7,0,7)&&Contato.CruzaCasa(8,1,-8,1),"paredes da vila");
+   Checar(!Contato.CruzaCasa(4.45f,0,4.45f,7)&&!Contato.CruzaCasa(7,0,5,0),"fora ou tangente");
+   Checar(Contato.CruzaCasa(5,4,0,4)&&!Contato.CruzaCasa(8,2,2,8),"cantos e diagonais");
+   Checar(Contato.NaMira(4,4,.65f,true)&&!Contato.NaMira(4.01f,4,1,true),"limite de contato");
+   Checar(!Contato.NaMira(.45f,4,-1,true)&&!Contato.NaMira(10,26,.6f,false),"fora do campo de ataque");
+   Checar(Contato.Viagem(24,false)>Contato.Viagem(2,false)&&Contato.Viagem(20,true)<Contato.Viagem(20,false),"viagem dos disparos");
+   var salto=new Salto();
+   Checar(salto.Comecar(2)&&!salto.Comecar(2),"um salto por vez");
+   Checar(salto.Avancar(.05f,2)==2,"preparação no chão");
+   float alturaMax=2;
+   for(int i=0;i<80;i++)alturaMax=Math.Max(alturaMax,salto.Avancar(.01f,2));
+   Checar(!salto.Ativo&&alturaMax>3.1f&&alturaMax<3.2f&&salto.Altura==2,"altura e retorno do salto");
+   salto.Comecar(.16f);
+   for(int i=0;i<24;i++)salto.Avancar(1f/30,-1.05f);
+   Checar(!salto.Ativo&&salto.Altura==-1.05f,"pouso em desnível");
+   salto.Comecar(0);
+   for(int i=0;i<18;i++)salto.Avancar(1f/30,.045f*i);
+   Checar(!salto.Ativo&&salto.Altura>0,"pouso no aclive");
+   salto.Reiniciar();Checar(!salto.Ativo&&salto.Velocidade==0,"limpar salto");
+   Checar(Contato.Prioridade(16,1,true)<Contato.Prioridade(5,.8f,true),"mira prioriza o centro");
+   Checar(Contato.Prioridade(16,1,false)>Contato.Prioridade(5,.8f,false),"prioridade por proximidade sem mira");
    var nomes=new HashSet<string>();
    for(int i=0;i<30;i++){
      var c=Caminhos.Lista[i];int f=i/5;

@@ -25,7 +25,7 @@ public partial class Jogo {
     pano.Reverse();tecido.SetTriangles(pano,1);
     gola.gameObject.AddComponent<MeshFilter>().sharedMesh=tecido;
     gola.gameObject.AddComponent<MeshRenderer>();
-    direcaoCapa=-jogador.forward;arrastoCapa=enrolado=0;
+    direcaoCapa=-corpo.forward;arrastoCapa=enrolado=0;
     AtualizarCorManto();AtualizarManto();
  }
  void AtualizarCorManto(){
@@ -42,10 +42,10 @@ public partial class Jogo {
     var meio=(ombroD.position+ombroE.position)*.5f;
     Vector3 lateral=(ombroD.position-ombroE.position).normalized;
     VestesEmMovimento(meio,lateral);
-    if(rola)direcaoCapa=-jogador.forward;
+    if(rola)direcaoCapa=-corpo.forward;
     float dt=Time.deltaTime;
-    direcaoCapa=Vector3.RotateTowards(-jogador.forward,direcaoCapa,.86f,0);
-    direcaoCapa=Vector3.Slerp(direcaoCapa,-jogador.forward,1-Mathf.Exp(-8*dt));
+    direcaoCapa=Vector3.RotateTowards(-corpo.forward,direcaoCapa,.86f,0);
+    direcaoCapa=Vector3.Slerp(direcaoCapa,-corpo.forward,1-Mathf.Exp(-8*dt));
     arrastoCapa=Mathf.Lerp(arrastoCapa,passada,1-Mathf.Exp(-9*dt));
     float vento=tela==Tela.Criar?Time.unscaledTime:tempo;
     var eixo=(meio-cintura.position).normalized;

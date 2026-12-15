@@ -44,7 +44,7 @@ public partial class Jogo {
     SairPatio();Entrar(slot,h);
  }
  void Especial(float dt){
-    bloqueia=F==0&&Input.GetMouseButton(1)&&energia>2&&!montado;
+    bloqueia=!salto.Ativo&&F==0&&Input.GetMouseButton(1)&&energia>2&&!montado;
     if(bloqueia&&Input.GetMouseButtonDown(1))defesa=tempo+.32f;
     cam.fieldOfView=Mathf.Lerp(cam.fieldOfView,F==1&&Input.GetMouseButton(1)?39:59,dt*10);
  }
@@ -79,7 +79,7 @@ public partial class Jogo {
     Texto(38,211,"Tab   Testar outra classe",15,ouro);
     Caixa(369,24,860,86,fundo);
     Texto(392,31,dicas[F],16,claro,715);
-    Texto(392,66,"Enter   Confirmar classe      /      Esc   Voltar à criação      /      Clique   Atacar",15,ouro,720);
+    Texto(392,66,"Enter   Confirmar classe      /      Esc   Voltar à criação      /      Clique   Atacar      /      Espaço   Pular",15,ouro,800);
  }
 }
 }

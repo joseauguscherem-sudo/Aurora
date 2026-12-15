@@ -41,9 +41,15 @@ public partial class Jogo {
  }
  void Poderes(){
     sol.intensity=tempo<divinoAte?.32f:1.16f;
-    if(montado)return;
+    alvoEmMira=null;
+    if(montado||salto.Ativo||tempo<esquiva)return;
+    bool perto=F==0||F==3;
+    float alcance=perto?4:26;
+    if(pendente<0)alvoEmMira=MaisProximo(jogador.position,alcance,perto);
+    else if(AlvoValido(alvoPendente,jogador.position,alcance,perto))alvoEmMira=alvoPendente;
     if(pendente>=0){
-       if(tempo>=contato)ResolverGolpe();
+       if(emVoo){AnimarDisparo();if(tempo>=fimVoo)ConcluirVoo();}
+       else if(tempo>=contato)ResolverGolpe();
        return;
     }
     int k=Input.GetKeyDown(KeyCode.R)?4:Input.GetKeyDown(KeyCode.F)?3:Input.GetKeyDown(KeyCode.E)?2:Input.GetKeyDown(KeyCode.Q)?1:Input.GetMouseButton(0)?0:-1;
@@ -53,18 +59,16 @@ public partial class Jogo {
     int m=h.Maestria(F);if(!treino&&k>m){Aviso("Requer maestria "+k);return;}
     bool sup=k==4;bool divino=sup&&h.Classe.Divino(m);
     Vector3 p=jogador.position;
-    bool perto=F==0||F==3;
-    float alcance=perto?4:26;
-    var alvo=MaisProximo(p,sup?42:alcance+(k>0?7:0));
+    var alvo=k==0?alvoEmMira:MaisProximo(p,sup?42:alcance+7,perto);
     if(k==0&&alvo==null)return;
     IniciarGolpe(k,alvo,perto,sup);
     espera[k]=tempo+new[]{.25f,3,6,11,divino?65:28}[k];
  }
- void AplicarGolpe(int k,Inimigo alvo,bool perto){
+ void AplicarGolpe(int k,Inimigo alvo,bool perto,Vector3? disparo=null){
     int m=h.Maestria(F);var c=h.Classe;var dom=c.dom;
     bool sup=k==4,divino=sup&&c.Divino(m);
-    var cor=tons[F];var p=jogador.position;
-    Som(sup?"explosao":perto?"acerto":F==1?"arco_soltar":"carga_pronta");
+    var cor=tons[F];var p=disparo??jogador.position;
+    Som(sup?"explosao":perto||disparo.HasValue?"acerto":F==1?"arco_soltar":"carga_pronta");
     Vector3 centro=alvo==null?p+jogador.forward*4:alvo.t.position;
     float escala=c.Escala(m);
     float raio=sup?(divino?55:10+escala*2):k==0?1:3+k;
@@ -92,19 +96,24 @@ public partial class Jogo {
     bool revide=F==0&&k==1&&contra>tempo;
     if(revide){contra=0;raio=6;}
 
-    if(F==0||F==3)StartCoroutine(Cortar(p,jogador.rotation,cor,k>0?2:combo));
+    if(perto){
+       var direcao=Vector3.ProjectOnPlane(centro-p,Vector3.up);
+       var rot=direcao.sqrMagnitude>.001f?Quaternion.LookRotation(direcao):jogador.rotation;
+       StartCoroutine(Cortar(p,rot,cor,k>0?2:combo,k==0?direcao.magnitude:0));
+    }
     Explodir(centro+Vector3.up*.8f,cor,sup?4:revide?2.4f:k>0?1.5f:.78f,F);
     if(treino&&k>0)QuebrarVasos(centro,raio);
     if(k>0&&!sup)Pulso(centro,raio,cor,.35f);
-    if(!perto)StartCoroutine(Rastro(p+Vector3.up,centro+Vector3.up,cor));
+    if(!perto&&!disparo.HasValue)StartCoroutine(Rastro(p+Vector3.up,centro+Vector3.up,cor));
     foreach(var b in inimigos){
        if(b.hp<=0)continue;
        var v=b.t.position-centro;
        if(k==1&&F==1){
          var rumo=b.t.position-p;
-         if(rumo.magnitude>30||Vector3.Dot(jogador.forward,rumo.normalized)<.85f)continue;
+         if(rumo.magnitude>30||Vector3.Dot(jogador.forward,rumo.normalized)<.85f||!CaminhoAberto(p,b.t.position))continue;
          StartCoroutine(Rastro(p+Vector3.up,b.t.position+Vector3.up,cor));
        }else if(k==0?b!=alvo:v.magnitude>raio)continue;
+       if(k>0&&!sup&&!CaminhoAberto(p,b.t.position))continue;
        if(k==1&&F==2)b.parado=tempo+1;
        if(k==1&&F==5)b.dot=tempo+3;
        float dano=(17+2*h.Nivel+h.forja*3)*(1+k*.37f)*(sup?2.2f*escala:1);
@@ -125,14 +134,27 @@ public partial class Jogo {
        if(revide)dano*=2.8f;
        if(F==0&&k==0&&combo==2)dano*=1.65f;
        if(!treino)b.memoria.Observar(Vector3.Distance(p,b.t.position));
+       ReagirAoGolpe(b,p,k>0?1:.68f);
        Ferir(b,dano);
     }
  }
- Inimigo MaisProximo(Vector3 p,float alcance){
+ bool AlvoValido(Inimigo b,Vector3 origem,float distancia,bool perto,bool aliado=false){
+    if(b==null||b.hp<=0||!b.t)return false;
+    Vector3 v=b.t.position-origem;
+    float angulo=aliado?1:Vector3.Dot(jogador.forward,Vector3.ProjectOnPlane(v,Vector3.up).normalized);
+    return Contato.NaMira(v.magnitude,distancia,angulo,perto)&&CaminhoAberto(origem,b.t.position);
+ }
+ Inimigo MaisProximo(Vector3 p,float alcance,bool perto=false,bool aliado=false){
     Inimigo a=null;
+    float melhor=float.MaxValue;
     foreach(var b in inimigos){
+       if(b.hp<=0||!b.t)continue;
        Vector3 v=b.t.position-p;
-       if(b.hp>0&&v.magnitude<=alcance&&(v.magnitude<3||Vector3.Dot(jogador.forward,v.normalized)>.48f)){a=b;alcance=v.magnitude;}
+       if(v.sqrMagnitude>alcance*alcance||!AlvoValido(b,p,alcance,perto,aliado))continue;
+       float nota=perto||aliado?v.magnitude:Contato.Prioridade(v.magnitude,
+             Vector3.Dot(jogador.forward,Vector3.ProjectOnPlane(v,Vector3.up).normalized),F==1&&Input.GetMouseButton(1));
+       if(nota>=melhor)continue;
+       melhor=nota;a=b;
     }return a;
  }
  IEnumerator Rastro(Vector3 p,Vector3 alvo,Color cor){
@@ -146,7 +168,7 @@ public partial class Jogo {
     float fim=tempo+8,vez=tempo;int sessao=sessaoVisual;
     var rodada=inimigos;
     while(sessao==sessaoVisual&&tempo<fim&&h==dono&&tela!=Tela.Inicio&&rodada==inimigos){
-       var b=MaisProximo(t.position,19);
+       var b=MaisProximo(t.position,19,false,true);
        if(b!=null&&tela==Tela.Mundo){
           t.position=Chao(Vector3.MoveTowards(t.position,b.t.position,7*Time.deltaTime));
           if((t.position-b.t.position).magnitude<2&&tempo>=vez){Ferir(b,24+h.Nivel);vez=tempo+1;Animar(t,"Attack");}

@@ -7,6 +7,8 @@ public partial class Jogo {
     public int nivel,turno; public float hp,max,proximo,impacto,volta,parado,dot,alerta;
     public Vector3 casa,origem,alvo; public Decisao golpe;
     public bool chefe,furia;
+    public float inicioReacao,forcaReacao;
+    public Vector3 baseVisual,vetorReacao;
  }
  List<Inimigo> inimigos=new List<Inimigo>();
  bool pertoDragao;
@@ -23,6 +25,22 @@ public partial class Jogo {
        a.hp=a.max;a.t=Modelo(e.modelo,null,e.altura);a.t.position=p;inimigos.Add(a);
    }
  }
+ void ReagirAoGolpe(Inimigo a,Vector3 origem,float peso){
+    if(a.t.childCount==0)return;
+    var visual=a.t.GetChild(0);
+    if(a.forcaReacao<=0)a.baseVisual=visual.localPosition;
+    a.inicioReacao=tempo;
+    a.forcaReacao=peso*(a.chefe?.34f:1);
+    a.vetorReacao=Vector3.ProjectOnPlane(a.t.position-origem,Vector3.up).normalized;
+ }
+ void AtualizarReacao(Inimigo a){
+    if(a.forcaReacao<=0)return;
+    var visual=a.t.GetChild(0);
+    float t=Mathf.Clamp01((tempo-a.inicioReacao)/.24f);
+    if(t>=1||a.hp<=0){visual.localPosition=a.baseVisual;a.forcaReacao=0;return;}
+    float impacto=Mathf.Sin(Mathf.PI*Mathf.Sqrt(t))*(1-t)*a.forcaReacao;
+    visual.localPosition=a.baseVisual+a.t.InverseTransformVector((a.vetorReacao*.22f+Vector3.up*.046f)*impacto);
+ }
  void ChamarMatilha(Inimigo lider){
     bool chamou=false;
     foreach(var b in inimigos){
@@ -37,6 +55,7 @@ public partial class Jogo {
  void AtualizarBatalha(float dt){
     pertoDragao=false;
     foreach(var a in inimigos){
+      AtualizarReacao(a);
       if(a.hp<=0){
          if(tempo<a.volta)continue;
          a.t.position=a.casa;a.furia=false;a.turno=0;a.alerta=0;
@@ -60,7 +79,8 @@ public partial class Jogo {
          Vector3 v=Vector3.ProjectOnPlane(a.alvo-a.origem,Vector3.up);
          float u=Mathf.Clamp01(Vector3.Dot(jogador.position-a.origem,v)/Mathf.Max(.001f,v.sqrMagnitude));
          Vector3 centro=a.golpe.linha?a.origem+u*v:a.alvo;
-         if(a.e.ia==Instinto.Investida||a.e.ia==Instinto.Emboscada)a.t.position=Livre(a.alvo);
+         if(!CaminhoAberto(a.origem,jogador.position))continue;
+         if((a.e.ia==Instinto.Investida||a.e.ia==Instinto.Emboscada)&&CaminhoAberto(a.origem,a.alvo))a.t.position=Livre(a.alvo);
          Pulso(a.alvo,a.golpe.raio,Cor("ff6834"),.35f);
          if(Vector3.ProjectOnPlane(jogador.position-centro,Vector3.up).magnitude<=a.golpe.raio && tempo>=protegido){
             if(Defender(a))continue;
@@ -82,6 +102,7 @@ public partial class Jogo {
       var dec=new Decisao(a.e.ia,a.memoria,d,Vector3.Distance(a.casa,p),a.hp/a.max,a.alerta>tempo,tempo>=a.proximo,a.turno+a.memoria.id);
       Vector3 rumo=Vector3.ProjectOnPlane(jogador.position-p,Vector3.up).normalized;
       if(dec.acao==Acao.Avisar){
+        if(!CaminhoAberto(p,jogador.position)){a.proximo=tempo+.24f;continue;}
         if(a.e.ia==Instinto.Matilha&&!treino){
            // Um aliado pode chegar quando outro já começou o aviso.
            foreach(var b in inimigos)
@@ -118,6 +139,7 @@ public partial class Jogo {
  void Ferir(Inimigo a,float dano){
     if(a.hp<=0)return;
     if(!treino && a.e.ia==Instinto.Matilha && a.alerta<=tempo)ChamarMatilha(a);
+    if(dano>=1)RegistrarImpacto(a,Mathf.Min(dano,a.hp));
     a.hp-=dano;a.alerta=tempo+7;combate=tempo+4;
 
     if(a.hp>0)return;
