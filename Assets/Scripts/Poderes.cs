@@ -41,6 +41,7 @@ public partial class Jogo {
     if(montado)return;
     int k=Input.GetKeyDown(KeyCode.R)?4:Input.GetKeyDown(KeyCode.F)?3:Input.GetKeyDown(KeyCode.E)?2:Input.GetKeyDown(KeyCode.Q)?1:Input.GetMouseButton(0)?0:-1;
     if(provaAtacar)k=0;
+    if(provaSuprema)k=4;
     if(k<0||tempo<espera[k]||tempo<ataqueAte||tempo<esquiva)return;
     int m=h.Maestria(F);if(!treino&&k>m){Aviso("Requer maestria "+k);return;}
     var c=h.Classe;var dom=c.dom;bool sup=k==4;bool divino=sup&&c.Divino(m);
@@ -71,7 +72,8 @@ public partial class Jogo {
     if(k==3){escudo=20+2*m;if(F==4||F==5)vida=Mathf.Min(MaxVida,vida+25);}
     if(sup){
        Aviso(c.suprema);if(divino)divinoAte=tempo+2;
-       StartCoroutine(Coluna(centro,divino?230:20+4*escala,cor));
+       StartCoroutine(Suprema(centro,raio,dom==Dom.Fogo?Cor("ff6525"):cor,F,divino));
+       if(divino)StartCoroutine(Coluna(centro,230,cor));
        if(dom==Dom.Cura)vida=MaxVida;
        if(dom==Dom.Barreira||dom==Dom.Voo||dom==Dom.Profecia)protegido=tempo+5;
     }
@@ -82,7 +84,7 @@ public partial class Jogo {
     if(F==0||F==3)StartCoroutine(Cortar(p,jogador.rotation,cor,k>0?2:combo));
     Explodir(centro+Vector3.up*.8f,cor,sup?4:revide?2.4f:k>0?1.5f:.78f,F);
     if(treino&&k>0)QuebrarVasos(centro,raio);
-    if(k>0)Pulso(centro,raio,cor,sup?1.3f:.35f);
+    if(k>0&&!sup)Pulso(centro,raio,cor,.35f);
     if(!perto)StartCoroutine(Rastro(p+Vector3.up,centro+Vector3.up,cor));
     foreach(var b in inimigos){
        if(b.hp<=0)continue;
@@ -129,9 +131,9 @@ public partial class Jogo {
  IEnumerator Invocar(Vector3 p,Dom dom,Heroi dono){
     string id=dom==Dom.Dragao?"chefe_dragao_raio":dom==Dom.Fera?"lobo_alfa":dom==Dom.Mortos?"lobisomem":dom==Dom.Elementais?"arvore_meshy":"espirito_agua";
     var t=Modelo(id,null,2.5f);t.position=p;
-    float fim=tempo+8,vez=tempo;
+    float fim=tempo+8,vez=tempo;int sessao=sessaoVisual;
     var rodada=inimigos;
-    while(tempo<fim&&h==dono&&tela!=Tela.Inicio&&rodada==inimigos){
+    while(sessao==sessaoVisual&&tempo<fim&&h==dono&&tela!=Tela.Inicio&&rodada==inimigos){
        var b=MaisProximo(t.position,19);
        if(b!=null&&tela==Tela.Mundo){
           t.position=Vector3.MoveTowards(t.position,b.t.position,7*Time.deltaTime);

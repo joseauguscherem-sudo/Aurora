@@ -21,9 +21,9 @@ public partial class Jogo {
        Application.Quit(0);
     }catch(System.Exception e){Debug.LogError(e);Application.Quit(10);}
  }
- bool provaAndar,provaAtacar;
+ bool provaAndar,provaAtacar,provaSuprema;
  IEnumerator Foto(string nome){
-    for(int i=0;i<(nome=="corte"?1:24);i++)yield return null;
+    for(int i=0;i<(nome=="corte"||nome.StartsWith("suprema")?1:24);i++)yield return null;
     yield return new WaitForEndOfFrame();
     var img=ScreenCapture.CaptureScreenshotAsTexture();
     if(!img){
@@ -52,6 +52,14 @@ public partial class Jogo {
        if(inimigos[0].hp>=65||h.xp>0){Debug.LogError("Treino inválido "+f);Application.Quit(7);yield break;}
        Debug.Log("Treino validado "+Caminhos.Familias[F]);
        if(f==0)yield return Foto("corte");
+       while(tempo<ataqueAte)yield return null;
+       provaSuprema=true;yield return null;provaSuprema=false;
+       if(fase==0 && inimigos[0].hp>0){Debug.LogError("Suprema falhou "+f);Application.Quit(8);yield break;}
+       yield return new WaitForSeconds(.39f);
+       yield return Foto("suprema"+f);
+       yield return new WaitForSeconds(1.38f);
+       if(GameObject.Find("Suprema "+Caminhos.Familias[f])){Application.Quit(9);yield break;}
+       Debug.Log("Suprema validada "+Caminhos.Familias[f]);
        TrocarTreino();
     }
     Confirmar();

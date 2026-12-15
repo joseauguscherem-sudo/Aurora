@@ -82,7 +82,7 @@ public partial class Jogo : MonoBehaviour {
  void Entrar(int i,Heroi heroi){
     if(!treino&&!heroi.Fixar()){Aviso("Classe inválida. Progresso preservado.");return;} slot=i;h=heroi;montado=false;tempo=0;vida=MaxVida;escudo=0;energia=100;combate=lento=protegido=esquiva=0;
     Array.Clear(espera,0,5);jogador.position=Vector3.zero;yaw=0;pitch=19;
-    contra=defesa=ataqueAte=divinoAte=0;combo=0;aba=F;
+    sessaoVisual++;ultimoCorte=-2;contra=defesa=ataqueAte=divinoAte=0;combo=0;aba=F;
     Vestir();if(treino){MontarPatio();Menu(Tela.Mundo);return;}Povoar();Menu(Tela.Mundo);Salvar();Aviso("Encontre Brenna junto à fonte   •   Tab abre os caminhos");
  }
  void Vestir(){
