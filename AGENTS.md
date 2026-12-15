@@ -21,3 +21,6 @@ Supremas.cs desenha os efeitos por família. Poderes.cs define o alcance e o dan
 
 ## Encontros
 Na campanha, ataques diretos atualizam a memória de curta ou longa distância de cada rival. O limite de seis pontos permite mudar de estratégia. Dano contínuo, invocações e o pátio ficam fora dessa contagem. Lobos próximos coordenam as janelas de ataque. Dragões com metade da vida ou menos alternam entre linha e círculo. Prova.cs simula a entrada de um segundo lobo durante o aviso e a transição do dragão de fogo. A prova usa um herói temporário.
+
+## Paisagem e exploração
+Paisagem.cs gera o chão, a vegetação, a iluminação e as aves. Os shaders Firmamento e Prado animam céu e capim. Mantenha o material Folhagem em Resources para o Unity incluir a variante de recorte alfa. Exploracao.cs posiciona os 24 locais antes de gerar as árvores. Preserve os índices de 0 a 23 em Heroi.descobertas (rota × 3 + tipo). O zero de saves antigos indica nenhum local coletado. Prova.cs verifica os três tipos na rota norte, os testes de saves usam o último índice da última rota.

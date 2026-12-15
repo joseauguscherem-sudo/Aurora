@@ -53,6 +53,10 @@ class Verificar {
    Checar(new Decisao(Instinto.Matilha,r,2,0,.1f,true,false,1).acao==Acao.Recuar,"aprendizado");
    Checar(new Decisao(Instinto.Distancia,r,2,0,1,true,true,0).acao==Acao.Recuar,"distância");
    Checar(new Decisao(Instinto.Emboscada,r,12,0,1,false,true,0).acao==Acao.Patrulhar,"emboscada");
+   var explorador=new Heroi();
+   for(int id=0;id<24;id++)Checar(explorador.Explorar(id)&&!explorador.Explorar(id),"descoberta única");
+   Checar(explorador.Descobertos==24 && explorador.minerio==24 && explorador.pocoes==19 && explorador.moedas==360,"tesouros");
+   Checar(!explorador.Explorar(-1)&&!explorador.Explorar(24)&&new Heroi().Descobertos==0,"limites de exploração");
    var j=new Heroi{missao=1};
    Checar(!j.Entregar()&&!j.Comprar()&&!j.Forjar(),"início");
    for(int i=0;i<3;i++)j.Vitoria(i,1+i,false);

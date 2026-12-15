@@ -23,3 +23,6 @@ Escolha um dos três espaços, digite o nome e teste as seis classes com Tab. En
 - O cenário é um protótipo com oito rotas, vegetação e construções provisórias. A área não equivale ao mapa Godot. Os contratos, a forja e o terreno representam o começo da campanha. O menu usa interface provisória. A personalização inicial inclui nome, família e cor de manto.
 - Pendentes de produção: adaptação manual das poses de montaria e armas, materiais, verificação de colisões e câmera, efeitos exclusivos, migração de inventário, cidades, masmorras, campanhas, subclasses históricas, criador corporal completo e rede cooperativa. Não há cliente multiplayer funcional.
 - Para decisões, estrutura e regras de integração, leia AGENTS.md.
+
+## Exploração
+Cada uma das oito rotas tem um acampamento, uma ruína e um geodo. Fora do pátio, a indicação de direção surge a menos de 70 m de um ponto ainda não visitado. Aproxime-se a menos de 4 m e use T fora de combate. Cada local concede uma recompensa por personagem. As montanhas do horizonte fazem parte do céu e ficam fora da área jogável.

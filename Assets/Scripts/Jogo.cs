@@ -106,6 +106,7 @@ public partial class Jogo : MonoBehaviour {
  }
  void Aviso(string s){aviso=s;avisoAte=Time.unscaledTime+4;}
  void Update(){
+    if(ceu)Ambiente();
     if(tela==Tela.Criar){
         cam.transform.position=new Vector3(0,1.2f,-3);
         cam.transform.LookAt(new Vector3(1.04f,1,0));

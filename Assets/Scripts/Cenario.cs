@@ -11,9 +11,10 @@ public partial class Jogo {
     Material m;
     if(!materiais.TryGetValue(c,out m)){
        m=new Material(Resources.Load<Material>("AuroraLit"));m.color=c;m.SetFloat("_Smoothness",.12f);materiais[c]=m;
+       if(c==Cor("94897a"))Textura(m,"Rocks_Diffuse",2,2,Cor("d8ccb7"));
        if(c==Cor("d6b990"))Textura(m,"T_Brick_BaseColor",2,1,Color.white);
-       if(c==Cor("708050"))Textura(m,"PathRocks_Diffuse",84,84,Cor("86ad65"));
-       if(c==Cor("a4865f"))Textura(m,"PathRocks_Diffuse",1.5f,108,Cor("c7ae89"));
+
+
        if(c==Cor("b6a48c"))Textura(m,"T_UnevenBrick_BaseColor",6,6,Cor("f1dfbf"));
        if(c==Cor("943f30"))Textura(m,"T_Brick_BaseColor",2,3,Cor("e7663d"));
     }return m;
@@ -87,11 +88,15 @@ public partial class Jogo {
           var key=id+"/"+mats[i].name;
           if(!importados.TryGetValue(key,out var m)){
              var dados=System.Array.Find(paleta.itens,x=>x.nome==mats[i].name)??paleta.itens[Mathf.Min(i,paleta.itens.Length-1)];
-             m=new Material(Resources.Load<Material>("AuroraLit"));
+             m=new Material(Resources.Load<Material>(dados.nome.Contains("Leaves")?"Folhagem":"AuroraLit"));
              if(!string.IsNullOrEmpty(dados.imagem))m.mainTexture=Resources.Load<Texture2D>("Tintas/"+dados.imagem);
              else m.color=new Color(dados.cor[0],dados.cor[1],dados.cor[2]).gamma;
              m.SetFloat("_Smoothness",.15f);
-             if(id=="Bush_Common")m.color=Cor("597d39");
+             if(dados.nome.Contains("Leaves")){
+                m.SetFloat("_AlphaClip",1);m.SetFloat("_Cutoff",.35f);
+                m.EnableKeyword("_ALPHATEST_ON");m.SetFloat("_Cull",0);
+                m.renderQueue=2450;m.color=Cor("aabb85");
+             }
              if(dados.nome.Contains("Hair"))m.color=Cor("573426");
              importados[key]=m;
           }
@@ -123,18 +128,10 @@ public partial class Jogo {
        borda.rotation=ang;
     }
     var terreno=new GameObject("Oito fronteiras").transform;
-    Forma(PrimitiveType.Cylinder,Vector3.down*.56f,new Vector3(1000,.5f,1000),Cor("708050"),terreno);
-    var rng=new System.Random(194);
+    MontarMarcos(terreno);Paisagem(terreno);
     for(int i=0;i<8;i++){
         var n=Norte(i);var l=Vector3.Cross(Vector3.up,n);
-        Forma(PrimitiveType.Cylinder,n*286-Vector3.up*.5f,new Vector3(216,.47f,216),coresRegiao[i],terreno);
-        var via=Forma(PrimitiveType.Cube,n*216-Vector3.up*.03f,new Vector3(6,.06f,432),Cor("a4865f"),terreno);
-        via.forward=n;
-        for(int k=0;k<68;k++){
-           var p=n*(35+k*5.9f)+l*((k%2==0?1:-1)*(6+(float)rng.NextDouble()*(6+k*1.6f)));
-           var t=Modelo(k%5==0?"Rock_Medium_1":k%4==0?"Bush_Common":i==4||i==7?"DeadTree_1":i==6?"Pine_4":"CommonTree_3",terreno,k%5==0?2:k%4==0?1:5+rng.Next(6));
-           t.position=p;t.Rotate(0,rng.Next(360),0);
-        }
+
         var marco=Forma(PrimitiveType.Cube,n*30+Vector3.up*3,new Vector3(.2f,6,.2f),Cor("513325"),terreno);
         marco.position+=l*4;Forma(PrimitiveType.Cube,marco.position+Vector3.up*1.5f+l,new Vector3(2,2.3f,.1f),coresRegiao[i],terreno).forward=n;
     }

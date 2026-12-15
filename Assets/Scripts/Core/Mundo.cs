@@ -66,6 +66,15 @@ public class Especie {
  public int caminho, moedas, xp, montaria, cor, modelo, abates, chefes;
  public bool terreno;
  public int missao,progresso,pocoes=3,forja,minerio;
+ public int descobertas;
+ public bool Visitou(int id){return id>=0 && id<24 && (descobertas & (1<<id))!=0;}
+ public int Descobertos {get{int total=0;for(int i=0;i<24;i++)if(Visitou(i))total++;return total;}}
+ public bool Explorar(int id){
+    if(id<0||id>=24||Visitou(id))return false;
+    descobertas|=1<<id;
+    if(id%3==0)pocoes+=2;else if(id%3==1)moedas+=45;else minerio+=3;
+    return true;
+ }
  public bool descanso;
  public void RegistrarCaca(int id,bool chefe){
     if(missao==1 && id<3)progresso=Math.Min(3,progresso+1);

@@ -9,13 +9,13 @@ public partial class Jogo {
     emProva=true;pastaProva=Path.Combine(Application.temporaryCachePath,"TesteSlots-aurora-v1");Directory.CreateDirectory(pastaProva);
     try{
        if(System.Array.IndexOf(System.Environment.GetCommandLineArgs(),"--save-a")>=0){
-          slot=1;h=new Heroi{nome="Primeiro",moedas=314};h.Fixar();Salvar();
+          slot=1;h=new Heroi{nome="Primeiro",moedas=314};h.Fixar();h.Explorar(23);Salvar();
           File.Copy(Arquivo(1),Path.Combine(pastaProva,"referencia"),true);
        }else{
           var a=Ler(1);
-          if(a==null||a.moedas!=314||a.classeFixa!=1||a.Escolher(5))throw new System.Exception("Classe mudou");
+          if(a==null||a.moedas!=314||!a.Visitou(23)||a.Explorar(23)||a.classeFixa!=1||a.Escolher(5))throw new System.Exception("Classe mudou");
           slot=2;h=new Heroi{nome="Segundo",caminho=5};h.Fixar();Salvar();
-          if(Ler(2).classeFixa!=2||File.ReadAllText(Arquivo(1))!=File.ReadAllText(Path.Combine(pastaProva,"referencia")))throw new System.Exception("Save mudou");
+          if(Ler(2).Descobertos!=0||Ler(2).classeFixa!=2||File.ReadAllText(Arquivo(1))!=File.ReadAllText(Path.Combine(pastaProva,"referencia")))throw new System.Exception("Save mudou");
           Debug.Log("SAVE OK: classe fixa e isolamento verificados");
        }
        Application.Quit(0);
@@ -94,6 +94,16 @@ public partial class Jogo {
     if(!dragao.furia || dragao.impacto<=tempo || dragao.golpe.linha){Debug.LogError("Falha na segunda fase");Application.Quit(13);yield break;}
     Debug.Log("Fúria validada");
     yield return Foto("furia");
+    protegido=tempo+30;
+    for(int k=0;k<3;k++){
+       jogador.position=locais[k]-Vector3.forward*8;
+       yield return new WaitForSeconds(.48f);
+       yield return Foto("local"+k);
+       jogador.position=locais[k]-Vector3.forward*3;
+       BuscarLocal(jogador.position);Descobrir();
+       if(!h.Visitou(k)){Debug.LogError("Falha na exploração");Application.Quit(14);yield break;}
+    }
+    Debug.Log("Exploração validada");
     Debug.Log("Prova de Aurora concluída em "+Application.temporaryCachePath);
     Application.Quit();
  }

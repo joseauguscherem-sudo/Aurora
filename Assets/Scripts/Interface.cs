@@ -108,6 +108,8 @@ public partial class Jogo {
        if(a.hp<=0||(a.t.position-jogador.position).sqrMagnitude>1225)continue;
        var p=cam.WorldToScreenPoint(a.t.position+Vector3.up*(a.e.altura+.4f));if(p.z<=0)continue;
        float x=640+(p.x-Screen.width/2)/escala-95,y=360-(p.y-Screen.height/2)/escala;
+       if(x<357 && y<280 && y>0)y=284;
+       if(x+205>946 && y<126 && y>0)y=130;
        Caixa(x,y,205,31,fundo);Texto(x+5,y,a.nivel+"  "+(a.memoria.vitorias>0?a.memoria.titulo:a.e.nome),14,a.chefe?ouro:claro);
        Caixa(x,y+28,205*a.hp/a.max,4,Cor("e35744"));
        if(a.furia || a.impacto>tempo){
