@@ -1,0 +1,81 @@
+FOLGA-TABELA Lobo da Trilha: aviso 0,78 s, raio 2,5 m; folga a pé 0,28 m, correndo a 7,5 1,10 m, correndo a 9 1,82 m
+FOLGA-TABELA Javali de Ardósia: aviso 1,20 s, raio 1,7 m (linha); folga a pé 3,52 m, correndo a 7,5 5,05 m, correndo a 9 6,40 m
+FOLGA-TABELA Salteador: aviso 1,05 s, raio 2,5 m; folga a pé 1,85 m, correndo a 7,5 3,13 m, correndo a 9 4,25 m
+FOLGA-TABELA Alfa da Mata: aviso 0,78 s, raio 2,5 m; folga a pé 0,28 m, correndo a 7,5 1,10 m, correndo a 9 1,82 m
+FOLGA-TABELA Urso da Casca: aviso 1,50 s, raio 5,0 m; folga a pé 1,96 m, correndo a 7,5 4,00 m, correndo a 9 5,80 m
+FOLGA-TABELA Corvo Agoureiro: aviso 0,78 s, raio 1,6 m (linha); folga a pé 1,18 m, correndo a 7,5 2,00 m, correndo a 9 2,72 m
+FOLGA-TABELA Sapo das Brumas: aviso 0,65 s, raio 2,0 m; folga a pé 0,03 m, correndo a 7,5 0,62 m, correndo a 9 1,15 m
+FOLGA-TABELA Espírito da Água: aviso 0,78 s, raio 2,7 m; folga a pé 0,08 m, correndo a 7,5 0,90 m, correndo a 9 1,62 m
+FOLGA-TABELA Raiz Errante: aviso 1,50 s, raio 5,0 m; folga a pé 1,96 m, correndo a 7,5 4,00 m, correndo a 9 5,80 m
+FOLGA-TABELA Rato das Ruínas: aviso 0,65 s, raio 2,0 m; folga a pé 0,03 m, correndo a 7,5 0,62 m, correndo a 9 1,15 m
+FOLGA-TABELA Sentinela do Vale: aviso 1,20 s, raio 1,7 m (linha); folga a pé 3,52 m, correndo a 7,5 5,05 m, correndo a 9 6,40 m
+FOLGA-TABELA Ogro Esmagador: aviso 1,50 s, raio 5,0 m; folga a pé 1,96 m, correndo a 7,5 4,00 m, correndo a 9 5,80 m
+FOLGA-TABELA Salamandra de Brasa: aviso 0,65 s, raio 2,0 m; folga a pé 0,03 m, correndo a 7,5 0,62 m, correndo a 9 1,15 m
+FOLGA-TABELA Lenhador Oco: aviso 1,05 s, raio 2,5 m; folga a pé 1,85 m, correndo a 7,5 3,13 m, correndo a 9 4,25 m
+FOLGA-TABELA Vigia da Estrada: aviso 0,78 s, raio 2,7 m; folga a pé 0,08 m, correndo a 7,5 0,90 m, correndo a 9 1,62 m
+FOLGA-TABELA Lobisomem: aviso 0,78 s, raio 2,5 m; folga a pé 0,28 m, correndo a 7,5 1,10 m, correndo a 9 1,82 m
+FOLGA-TABELA Ancestral de Fogo: aviso 1,60 s, raio 4,0 m (linha); folga a pé 3,54 m, correndo a 7,5 5,75 m, correndo a 9 7,70 m
+FOLGA-TABELA Ancestral do Gelo: aviso 1,65 s, raio 6,0 m; folga a pé 1,83 m, correndo a 7,5 4,13 m, correndo a 9 6,15 m
+FOLGA-TABELA Ancestral do Raio: aviso 0,95 s, raio 2,3 m (linha); folga a pé 1,47 m, correndo a 7,5 2,58 m, correndo a 9 3,55 m
+FOLGA-TABELA Ancestral do Veneno: aviso 1,30 s, raio 4,0 m; folga a pé 1,80 m, correndo a 7,5 3,50 m, correndo a 9 5,00 m
+FOLGA-TABELA Ignarok: aviso 1,85 s, raio 8,0 m (linha); folga a pé 0,99 m, correndo a 7,5 3,63 m, correndo a 9 5,95 m
+FOLGA-TABELA Batedor da Lua: aviso 0,65 s, raio 2,0 m; folga a pé 0,03 m, correndo a 7,5 0,62 m, correndo a 9 1,15 m
+FOLGA-TABELA Arauto do Inverno: aviso 0,78 s, raio 2,7 m; folga a pé 0,08 m, correndo a 7,5 0,90 m, correndo a 9 1,62 m
+FOLGA-TABELA Sacerdote da Cinza: aviso 1,05 s, raio 2,5 m; folga a pé 1,85 m, correndo a 7,5 3,13 m, correndo a 9 4,25 m
+FOLGA-RESUMO folga menor que 0,5 m a pé: 10 espécies; correndo a 7,5 m/s: 0; correndo a 9 m/s: 0
+FOLGA-SIM Sapo das Brumas: reação pedida 0,00 s; o herói começou a andar 0,03 s depois do aviso; no impacto estava a 3,87 m do centro (raio 2,00 m); escapou
+FOLGA-SIM Sapo das Brumas: reação pedida 0,10 s; o herói começou a andar 0,17 s depois do aviso; no impacto estava a 3,09 m do centro (raio 2,00 m); escapou
+FOLGA-SIM Sapo das Brumas: reação pedida 0,20 s; o herói começou a andar 0,27 s depois do aviso; no impacto estava a 2,51 m do centro (raio 2,00 m); escapou
+FOLGA-SIM Sapo das Brumas: reação pedida 0,25 s; o herói começou a andar 0,30 s depois do aviso; no impacto estava a 2,32 m do centro (raio 2,00 m); escapou
+FOLGA-SIM Sapo das Brumas: reação pedida 0,30 s; o herói começou a andar 0,37 s depois do aviso; no impacto estava a 1,93 m do centro (raio 2,00 m); ACERTADO
+FOLGA-SIM Sapo das Brumas: reação pedida 0,35 s; o herói começou a andar 0,40 s depois do aviso; no impacto estava a 1,74 m do centro (raio 2,00 m); ACERTADO
+FOLGA-SIM Sapo das Brumas: reação pedida 0,40 s; o herói começou a andar 0,47 s depois do aviso; no impacto estava a 1,35 m do centro (raio 2,00 m); ACERTADO
+FOLGA-EXPLICA Sapo das Brumas: aviso 0,65 s, raio 2,0 m. Na conta o herói a pé (5,8 m/s) escapa se começar a andar até 0,305 s depois do aviso (folga 0,03 m com 0,3 s). Na simulação o maior atraso pedido que escapa é 0,25 s; diferença de 0,06 s.
+FOLGA-SIM Rato das Ruínas: reação pedida 0,00 s; o herói começou a andar 0,03 s depois do aviso; no impacto estava a 3,87 m do centro (raio 2,00 m); escapou
+FOLGA-SIM Rato das Ruínas: reação pedida 0,10 s; o herói começou a andar 0,17 s depois do aviso; no impacto estava a 3,09 m do centro (raio 2,00 m); escapou
+FOLGA-SIM Rato das Ruínas: reação pedida 0,20 s; o herói começou a andar 0,27 s depois do aviso; no impacto estava a 2,51 m do centro (raio 2,00 m); escapou
+FOLGA-SIM Rato das Ruínas: reação pedida 0,25 s; o herói começou a andar 0,30 s depois do aviso; no impacto estava a 2,32 m do centro (raio 2,00 m); escapou
+FOLGA-SIM Rato das Ruínas: reação pedida 0,30 s; o herói começou a andar 0,37 s depois do aviso; no impacto estava a 1,93 m do centro (raio 2,00 m); ACERTADO
+FOLGA-SIM Rato das Ruínas: reação pedida 0,35 s; o herói começou a andar 0,40 s depois do aviso; no impacto estava a 1,74 m do centro (raio 2,00 m); ACERTADO
+FOLGA-SIM Rato das Ruínas: reação pedida 0,40 s; o herói começou a andar 0,47 s depois do aviso; no impacto estava a 1,35 m do centro (raio 2,00 m); ACERTADO
+FOLGA-EXPLICA Rato das Ruínas: aviso 0,65 s, raio 2,0 m. Na conta o herói a pé (5,8 m/s) escapa se começar a andar até 0,305 s depois do aviso (folga 0,03 m com 0,3 s). Na simulação o maior atraso pedido que escapa é 0,25 s; diferença de 0,06 s.
+FOLGA-SIM Salamandra de Brasa: reação pedida 0,00 s; o herói começou a andar 0,03 s depois do aviso; no impacto estava a 3,87 m do centro (raio 2,00 m); escapou
+FOLGA-SIM Salamandra de Brasa: reação pedida 0,10 s; o herói começou a andar 0,17 s depois do aviso; no impacto estava a 3,09 m do centro (raio 2,00 m); escapou
+FOLGA-SIM Salamandra de Brasa: reação pedida 0,20 s; o herói começou a andar 0,27 s depois do aviso; no impacto estava a 2,51 m do centro (raio 2,00 m); escapou
+FOLGA-SIM Salamandra de Brasa: reação pedida 0,25 s; o herói começou a andar 0,30 s depois do aviso; no impacto estava a 2,32 m do centro (raio 2,00 m); escapou
+FOLGA-SIM Salamandra de Brasa: reação pedida 0,30 s; o herói começou a andar 0,37 s depois do aviso; no impacto estava a 1,93 m do centro (raio 2,00 m); ACERTADO
+FOLGA-SIM Salamandra de Brasa: reação pedida 0,35 s; o herói começou a andar 0,40 s depois do aviso; no impacto estava a 1,74 m do centro (raio 2,00 m); ACERTADO
+FOLGA-SIM Salamandra de Brasa: reação pedida 0,40 s; o herói começou a andar 0,47 s depois do aviso; no impacto estava a 1,35 m do centro (raio 2,00 m); ACERTADO
+FOLGA-EXPLICA Salamandra de Brasa: aviso 0,65 s, raio 2,0 m. Na conta o herói a pé (5,8 m/s) escapa se começar a andar até 0,305 s depois do aviso (folga 0,03 m com 0,3 s). Na simulação o maior atraso pedido que escapa é 0,25 s; diferença de 0,06 s.
+FOLGA-SIM Batedor da Lua: reação pedida 0,00 s; o herói começou a andar 0,03 s depois do aviso; no impacto estava a 3,87 m do centro (raio 2,00 m); escapou
+FOLGA-SIM Batedor da Lua: reação pedida 0,10 s; o herói começou a andar 0,17 s depois do aviso; no impacto estava a 3,09 m do centro (raio 2,00 m); escapou
+FOLGA-SIM Batedor da Lua: reação pedida 0,20 s; o herói começou a andar 0,27 s depois do aviso; no impacto estava a 2,51 m do centro (raio 2,00 m); escapou
+FOLGA-SIM Batedor da Lua: reação pedida 0,25 s; o herói começou a andar 0,30 s depois do aviso; no impacto estava a 2,32 m do centro (raio 2,00 m); escapou
+FOLGA-SIM Batedor da Lua: reação pedida 0,30 s; o herói começou a andar 0,37 s depois do aviso; no impacto estava a 1,93 m do centro (raio 2,00 m); ACERTADO
+FOLGA-SIM Batedor da Lua: reação pedida 0,35 s; o herói começou a andar 0,40 s depois do aviso; no impacto estava a 1,74 m do centro (raio 2,00 m); ACERTADO
+FOLGA-SIM Batedor da Lua: reação pedida 0,40 s; o herói começou a andar 0,47 s depois do aviso; no impacto estava a 1,35 m do centro (raio 2,00 m); ACERTADO
+FOLGA-EXPLICA Batedor da Lua: aviso 0,65 s, raio 2,0 m. Na conta o herói a pé (5,8 m/s) escapa se começar a andar até 0,305 s depois do aviso (folga 0,03 m com 0,3 s). Na simulação o maior atraso pedido que escapa é 0,25 s; diferença de 0,06 s.
+FOLGA-SIM Lobo da Trilha: reação pedida 0,00 s; o herói começou a andar 0,03 s depois do aviso; no impacto estava a 4,64 m do centro (raio 2,50 m); escapou
+FOLGA-SIM Lobo da Trilha: reação pedida 0,10 s; o herói começou a andar 0,17 s depois do aviso; no impacto estava a 3,87 m do centro (raio 2,50 m); escapou
+FOLGA-SIM Lobo da Trilha: reação pedida 0,20 s; o herói começou a andar 0,27 s depois do aviso; no impacto estava a 3,29 m do centro (raio 2,50 m); escapou
+FOLGA-SIM Lobo da Trilha: reação pedida 0,25 s; o herói começou a andar 0,30 s depois do aviso; no impacto estava a 3,09 m do centro (raio 2,50 m); escapou
+FOLGA-SIM Lobo da Trilha: reação pedida 0,30 s; o herói começou a andar 0,33 s depois do aviso; no impacto estava a 2,90 m do centro (raio 2,50 m); escapou
+FOLGA-SIM Lobo da Trilha: reação pedida 0,35 s; o herói começou a andar 0,40 s depois do aviso; no impacto estava a 2,51 m do centro (raio 2,50 m); escapou
+FOLGA-SIM Lobo da Trilha: reação pedida 0,40 s; o herói começou a andar 0,43 s depois do aviso; no impacto estava a 2,32 m do centro (raio 2,50 m); ACERTADO
+FOLGA-EXPLICA Lobo da Trilha: aviso 0,78 s, raio 2,5 m. Na conta o herói a pé (5,8 m/s) escapa se começar a andar até 0,349 s depois do aviso (folga 0,28 m com 0,3 s). Na simulação o maior atraso pedido que escapa é 0,35 s; diferença de 0,00 s.
+FOLGA-SIM Alfa da Mata: reação pedida 0,00 s; o herói começou a andar 0,03 s depois do aviso; no impacto estava a 4,64 m do centro (raio 2,50 m); escapou
+FOLGA-SIM Alfa da Mata: reação pedida 0,10 s; o herói começou a andar 0,13 s depois do aviso; no impacto estava a 4,06 m do centro (raio 2,50 m); escapou
+FOLGA-SIM Alfa da Mata: reação pedida 0,20 s; o herói começou a andar 0,23 s depois do aviso; no impacto estava a 3,48 m do centro (raio 2,50 m); escapou
+FOLGA-SIM Alfa da Mata: reação pedida 0,25 s; o herói começou a andar 0,30 s depois do aviso; no impacto estava a 3,09 m do centro (raio 2,50 m); escapou
+FOLGA-SIM Alfa da Mata: reação pedida 0,30 s; o herói começou a andar 0,33 s depois do aviso; no impacto estava a 2,90 m do centro (raio 2,50 m); escapou
+FOLGA-SIM Alfa da Mata: reação pedida 0,35 s; o herói começou a andar 0,40 s depois do aviso; no impacto estava a 2,51 m do centro (raio 2,50 m); escapou
+FOLGA-SIM Alfa da Mata: reação pedida 0,40 s; o herói começou a andar 0,43 s depois do aviso; no impacto estava a 2,32 m do centro (raio 2,50 m); ACERTADO
+FOLGA-EXPLICA Alfa da Mata: aviso 0,78 s, raio 2,5 m. Na conta o herói a pé (5,8 m/s) escapa se começar a andar até 0,349 s depois do aviso (folga 0,28 m com 0,3 s). Na simulação o maior atraso pedido que escapa é 0,35 s; diferença de 0,00 s.
+FOLGA-SIM Javali de Ardósia: reação pedida 0,00 s; o herói começou a andar 0,03 s depois do aviso; no impacto estava a 6,96 m do centro (raio 1,70 m); escapou
+FOLGA-SIM Javali de Ardósia: reação pedida 0,10 s; o herói começou a andar 0,13 s depois do aviso; no impacto estava a 6,38 m do centro (raio 1,70 m); escapou
+FOLGA-SIM Javali de Ardósia: reação pedida 0,20 s; o herói começou a andar 0,23 s depois do aviso; no impacto estava a 5,80 m do centro (raio 1,70 m); escapou
+FOLGA-SIM Javali de Ardósia: reação pedida 0,25 s; o herói começou a andar 0,30 s depois do aviso; no impacto estava a 5,41 m do centro (raio 1,70 m); escapou
+FOLGA-SIM Javali de Ardósia: reação pedida 0,30 s; o herói começou a andar 0,33 s depois do aviso; no impacto estava a 5,22 m do centro (raio 1,70 m); escapou
+FOLGA-SIM Javali de Ardósia: reação pedida 0,35 s; o herói começou a andar 0,40 s depois do aviso; no impacto estava a 4,83 m do centro (raio 1,70 m); escapou
+FOLGA-SIM Javali de Ardósia: reação pedida 0,40 s; o herói começou a andar 0,43 s depois do aviso; no impacto estava a 4,64 m do centro (raio 1,70 m); escapou
+FOLGA-EXPLICA Javali de Ardósia: aviso 1,20 s, raio 1,7 m. Na conta o herói a pé (5,8 m/s) escapa se começar a andar até 0,907 s depois do aviso (folga 3,52 m com 0,3 s). Na simulação o maior atraso pedido que escapa é 0,40 s; diferença de 0,51 s.

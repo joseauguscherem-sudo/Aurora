@@ -1,4 +1,4 @@
-﻿COMBATE OK javali parado na faixa :: um dano só depois do aviso de 1,20s; atraso até o contato 0,30s; aviso 0,52s impacto 1,72s dano 2,02s danos 1 avisos 1 golpe Ataque_Tranco forma linha
+COMBATE OK javali parado na faixa :: um dano só depois do aviso de 1,20s; atraso até o contato 0,30s; aviso 0,52s impacto 1,72s dano 2,02s danos 1 avisos 1 golpe Ataque_Tranco forma linha
 COMBATE OK javali só acerta quando passa pelo alvo :: herói perto leva o dano 0,03s após o aviso, herói longe 0,30s: a faixa não acerta de uma vez
 COMBATE OK javali: sair da faixa no aviso :: sem dano; aviso 5,85s impacto 7,05s dano -s danos 0 avisos 1 golpe Ataque_Tranco forma linha
 COMBATE OK javali: esquiva no instante do impacto :: sem dano; aviso 8,49s impacto 9,69s dano -s danos 0 avisos 1 golpe Ataque_Tranco forma linha
@@ -58,8 +58,8 @@ COMBATE OK Gelo: o corredor é marcado antes da queda :: aviso de 2,20 s, queda 
 COMBATE OK Gelo: zero dano a quem fica fora do corredor perigoso :: herói parado na linha do eixo, fora dos dois corredores, não levou dano durante a sequência (os golpes normais de fúria depois dela não contam)
 COMBATE OK Gelo: o gelo e a colisão somem juntos :: depois da recuperação não resta peça, linha, poeira nem colisão; durante a descida a colisão só existe enquanto o bloco está visível
 COMBATE OK Gelo: nenhum dano antes do impacto :: quem entra no corredor marcado leva um dano só, em 6,93 s, impacto previsto em 6,90 s
-COMBATE OK Gelo: o corredor seguro é alcançável a pé :: o herói andou pelo corredor sem gelo e chegou ao dragão em 7,37 s, sem dano
-COMBATE OK Gelo: o Guerreiro tem uma chance real de contra-atacar :: o Guerreiro chegou em 7,37 s e acertou 6 golpe(s) com o dragão recuperando (impacto em 6,93 s, recuperação até 10,73 s)
+COMBATE OK Gelo: o corredor seguro é alcançável a pé :: o herói andou pelo corredor sem gelo e chegou ao dragão em 7,23 s, sem dano
+COMBATE OK Gelo: o Guerreiro tem uma chance real de contra-atacar :: o Guerreiro chegou em 7,23 s e acertou 6 golpe(s) com o dragão recuperando (impacto em 6,93 s, recuperação até 10,73 s)
 COMBATE OK Gelo: a muralha bloqueia o tiro de quem fica atrás do bloco :: com a muralha de pé, o caminho do herói parado ao dragão está fechado
 COMBATE OK Gelo: o Arqueiro acerta pela abertura do corredor seguro :: de dentro do corredor a linha abre e 7 tiro(s) acertam com o dragão recuperando, sem dano ao herói
 COMBATE OK Gelo: o herói em cima da linha não é empurrado :: parado sobre o centro da futura muralha: o bloco que cairia nele não nasceu (1 de 3 peças omitida), ele não saiu do lugar e o bloco mais próximo ficou a 6,20 m
