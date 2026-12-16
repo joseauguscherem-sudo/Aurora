@@ -28,6 +28,7 @@ public partial class Jogo {
     Destroy(t.gameObject);
  }
  void Explodir(Vector3 p,Color cor,float escala,int classe){
+    if(provaSemEfeitos)return;
     StartCoroutine(Impacto(p,cor,escala,classe));
  }
  IEnumerator Impacto(Vector3 p,Color cor,float escala,int classe){

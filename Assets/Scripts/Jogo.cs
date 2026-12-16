@@ -47,6 +47,7 @@ public partial class Jogo : MonoBehaviour {
     if(Array.IndexOf(Environment.GetCommandLineArgs(),"--prova-aurora")>=0)StartCoroutine(Prova());
     if(Array.IndexOf(Environment.GetCommandLineArgs(),"--prova-combate")>=0)StartCoroutine(ProvaCombate());
     if(Array.IndexOf(Environment.GetCommandLineArgs(),"--prova-heroi")>=0)StartCoroutine(ProvaHeroi());
+    if(Array.IndexOf(Environment.GetCommandLineArgs(),"--gelo-video")>=0)StartCoroutine(ProvaGeloVideo());
  }
  void Ajustar(){
     RenderSettings.fogStartDistance=60+qualidade*55;RenderSettings.fogEndDistance=190+qualidade*100;
@@ -88,7 +89,7 @@ public partial class Jogo : MonoBehaviour {
  void OnApplicationQuit(){if(tela!=Tela.Criar)Salvar();}
  void Entrar(int i,Heroi heroi){
     if(!treino&&!heroi.Fixar()){Aviso("Classe inválida. Progresso preservado.");return;} slot=i;h=heroi;montado=false;tempo=0;vida=MaxVida;escudo=0;energia=100;combate=lento=protegido=esquiva=0;
-    FecharGruta();Array.Clear(espera,0,5);yaw=0;pitch=19;
+    FecharGruta();LimparMuralha();Array.Clear(espera,0,5);yaw=0;pitch=19;
     salto.Reiniciar();pousoAte=0;alvoEmMira=null;ultimoDano=0;
     jogador.position=Vector3.zero;sessaoVisual++;ultimoCorte=-2;contra=defesa=ataqueAte=divinoAte=0;combo=0;aba=F;
     Vestir();if(treino){MontarPatio();Menu(Tela.Mundo);return;}Povoar();Menu(Tela.Mundo);Salvar();Aviso("Encontre Brenna junto à fonte   •   Tab abre os caminhos");
@@ -184,6 +185,7 @@ public partial class Jogo : MonoBehaviour {
     var foco=jogador.position+Vector3.up*(pertoDragao?3.8f:montado?2.05f:1.4f);
     if(salto.Ativo)foco.y-=Mathf.Max(0,jogador.position.y-Chao(jogador.position).y)*.54f;
     var mira=Quaternion.Euler(pitch,yaw,0);
+    if(provaCameraAtiva){cam.transform.SetPositionAndRotation(provaCamPos,provaCamRot);return;}
     if(filmar&&provaDistancia){
        cam.transform.position=jogador.position+new Vector3(5.5f,2.78f,1.8f);
        cam.transform.LookAt(jogador.position+new Vector3(0,.98f,4.2f));return;

@@ -199,6 +199,7 @@ public partial class Jogo {
  }
  bool CaminhoAberto(Vector3 origem,Vector3 alvo){
     if(gruta>=0)return false;
+    if(muralhaAtiva!=null&&muralhaAtiva.Cruza(origem.x,origem.z,alvo.x,alvo.z))return false;
     var rumo=alvo-origem;
     if(origem.sqrMagnitude<Mathf.Pow(29+rumo.magnitude,2)){
        for(int i=0;i<8;i++){
@@ -258,7 +259,9 @@ public partial class Jogo {
        var d=pos-n*21;float x=Vector3.Dot(d,l),z=Vector3.Dot(d,n);
        if(Mathf.Abs(x)<Contato.MeiaLargura&&Mathf.Abs(z)<Contato.MeioFundo)
          pos+=Contato.MeiaLargura-Mathf.Abs(x)<Contato.MeioFundo-Mathf.Abs(z)?l*(Mathf.Sign(x)*Contato.MeiaLargura-x):n*(Mathf.Sign(z)*Contato.MeioFundo-z);
-    }return Chao(ContornarFonte(pos));
+    }
+    if(muralhaAtiva!=null){float mx=pos.x,mz=pos.z;muralhaAtiva.Empurrar(ref mx,ref mz,Muralha.MeioHeroi);pos.x=mx;pos.z=mz;}
+    return Chao(ContornarFonte(pos));
  }
 }
 }

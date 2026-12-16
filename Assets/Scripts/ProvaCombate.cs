@@ -231,6 +231,7 @@ public partial class Jogo {
     if(assinaturaFuria.Count<3)Debug.LogWarning("COMBATE ACHADO na fúria os dragões de fogo, gelo e raio fazem exatamente os mesmos golpes (mesma forma, raio e aviso); só a cor e o efeito mudam");
     Debug.Log("Registro de gestos: "+string.Join(" ; ",new List<string>(atqs.Keys).ConvertAll(k=>k+"="+atqs[k]).ToArray()));
     yield return VarrerEspecies();
+    yield return ConferirCatedralDeGelo();
     yield return CenarioRampa(javali);
     // ---- Bestiário aberto pela pausa, câmera lenta e retorno ----
     yield return ConferirBestiarioPelaPausa();

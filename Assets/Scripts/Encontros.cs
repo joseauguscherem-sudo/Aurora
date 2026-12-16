@@ -6,7 +6,8 @@ public partial class Jogo {
     public Transform t,marca; public Especie e;public Rival memoria;
     public int nivel,turno; public float hp,max,proximo,impacto,volta,parado,dot,alerta;
     public Vector3 casa,origem,alvo; public Decisao golpe;
-    public bool chefe,furia,jaAcertou;
+    public bool chefe,furia,jaAcertou,catedralFeita;
+    public Catedral cat;
     public float inicioRetorno,fimRetorno;
     public CorpoRival corpo;
     public float inicioReacao,forcaReacao;
@@ -15,6 +16,7 @@ public partial class Jogo {
  List<Inimigo> inimigos=new List<Inimigo>();
  bool pertoDragao;
  void Povoar(){
+   LimparMuralha();
    foreach(var a in inimigos){if(a.t)Destroy(a.t.gameObject);if(a.marca)Destroy(a.marca.gameObject);}
    inimigos=new List<Inimigo>();
    for(int i=0;i<8;i++)for(int k=0;k<12;k++){
@@ -60,23 +62,25 @@ public partial class Jogo {
       AtualizarReacao(a);
       if(a.hp<=0){
          if(tempo<a.volta)continue;
-         a.t.position=a.casa;a.furia=false;a.turno=0;a.alerta=0;
+         a.t.position=a.casa;a.furia=false;a.turno=0;a.alerta=0;a.catedralFeita=false;a.cat=null;
          a.fimRetorno=0;a.parado=0;a.proximo=tempo+.7f;
          a.corpo.atual=null;a.corpo.Mostrar(a.corpo.perfil.descanso,0);
          a.max=(48+a.nivel*12)*(a.chefe?2.5f:1)*a.memoria.Bonus;a.hp=a.max;
       }
       Vector3 p=a.t.position;
       float d=Vector3.Distance(jogador.position,p);
-      if(d>100&&a.impacto==0){a.t.gameObject.SetActive(false);continue;}
+      if(d>100&&a.impacto==0){if(a.cat!=null){a.cat=null;LimparMuralha();}a.t.gameObject.SetActive(false);continue;}
       if(!a.t.gameObject.activeSelf)a.t.gameObject.SetActive(true);
       if(a.e.Dragao&&d<30){
          pertoDragao=true;
          if(!a.furia && a.hp<=a.max*.5f){
-            a.furia=true;Som("rosnado");Aviso("Fúria • O dragão alterna sopro e explosão");
+            a.furia=true;furiasDisparadas++;Som("rosnado");Aviso("Fúria • O dragão alterna sopro e explosão");
             Explodir(p+Vector3.up*3,Cor("ff783c"),2,2);
          }
       }
       if(a.dot>tempo){Ferir(a,dt*12);if(a.hp<=0)continue;}
+      if(a.e.ia==Instinto.Gelo&&a.furia&&!a.catedralFeita&&a.cat==null&&a.impacto<=0&&d<40)IniciarCatedral(a);
+      if(a.cat!=null){if(AtualizarCatedral(a,dt))return;continue;}
       if(a.impacto>0){
          if(ExecutarAtaque(a))return;
          continue;
@@ -124,6 +128,7 @@ public partial class Jogo {
 
     if(a.hp>0)return;
     RemoverAviso(a);a.dot=0;a.volta=tempo+75;
+    if(a.cat!=null){a.cat=null;LimparMuralha();}
     StartCoroutine(Tombar(a));
     if(treino){a.volta=tempo+9999;Etapa();return;}
     int antes=h.moedas;h.Vitoria(a.memoria.id,a.nivel,a.chefe);

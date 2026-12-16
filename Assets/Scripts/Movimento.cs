@@ -191,6 +191,7 @@ public partial class Jogo {
     arco.rotation=Quaternion.Slerp(arco.rotation,rot,peso);
     arco.position=Vector3.Lerp(arco.position,pos,peso);
  } void LateUpdate(){
+    PosturaDoDragao();
     if(!corpo||!jogador.gameObject.activeInHierarchy||!peito)return;
     if(tela==Tela.Mundo&&!montado&&!salto.Ativo)ApoiarPassos();
     bool jogando=tela==Tela.Mundo&&!montado;
