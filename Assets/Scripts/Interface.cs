@@ -89,7 +89,7 @@ public partial class Jogo {
     }
     for(int j=0;j<4;j++)if(Botao(85+225*j,560,216,nomesMontaria[j],h.montaria==j,tempo>=combate)){h.montaria=j;Vestir();Salvar();}
     if(Botao(995,560,190,"Voltar"))Menu(Tela.Mundo);
-    Texto(85,618,"Espaço   Pular     /     Alt   Esquivar     /     Shift   Correr     /     G   Montaria     /     Mouse   Atacar",15,ouro);
+    Texto(85,618,"Espaço   Pular     /     Alt   Esquivar     /     Shift   Correr     /     G   Montaria     /     V   Câmera     /     Mouse   Atacar",15,ouro);
  }
  void Hud(float escala){
     if(gruta>=0)PainelGruta();else if(treino)PainelPatio();else MostrarJornada();

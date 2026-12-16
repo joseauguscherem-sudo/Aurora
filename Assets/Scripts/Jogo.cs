@@ -45,6 +45,8 @@ public partial class Jogo : MonoBehaviour {
     if(Array.IndexOf(Environment.GetCommandLineArgs(),"--save-a")>=0||Array.IndexOf(Environment.GetCommandLineArgs(),"--save-b")>=0){TestarSlots();return;}
     Mundo(); Menu(Tela.Inicio);
     if(Array.IndexOf(Environment.GetCommandLineArgs(),"--prova-aurora")>=0)StartCoroutine(Prova());
+    // nas provas a câmera é sempre a nova, a não ser que a própria prova mude
+    if(!Array.Exists(Environment.GetCommandLineArgs(),x=>x.StartsWith("--")))cameraDinamica=PlayerPrefs.GetInt("camera",1)==1;
     if(Array.IndexOf(Environment.GetCommandLineArgs(),"--prova-combate")>=0)StartCoroutine(ProvaCombate());
     if(Array.IndexOf(Environment.GetCommandLineArgs(),"--prova-heroi")>=0)StartCoroutine(ProvaHeroi());
     if(Array.IndexOf(Environment.GetCommandLineArgs(),"--gelo-video")>=0)StartCoroutine(ProvaGeloVideo());
@@ -151,6 +153,7 @@ public partial class Jogo : MonoBehaviour {
     Vector3 dir=rot*Vector3.ClampMagnitude(new Vector3(Input.GetAxisRaw("Horizontal"),0,Input.GetAxisRaw("Vertical")),1);
     if(emProva)dir=provaAndar?direcaoProva:Vector3.zero;
     if(!salto.Ativo&&gruta<0&&!treino&&Input.GetKeyDown(KeyCode.G)&&tempo>=combate&&pendente<0){montado=!montado;Vestir();}
+    if(Input.GetKeyDown(KeyCode.V))AlternarCamera();
     if(Input.GetKeyDown(KeyCode.Space))TentarSaltar();
     if(!salto.Ativo&&Input.GetKeyDown(KeyCode.LeftAlt)&&energia>=25&&tempo>=esquiva&&pendente<0&&!montado){
         pousoAte=0;
@@ -188,7 +191,6 @@ public partial class Jogo : MonoBehaviour {
     AtualizarBatalha(dt);
     var foco=jogador.position+Vector3.up*(pertoDragao?3.8f:montado?2.05f:1.4f);
     if(salto.Ativo)foco.y-=Mathf.Max(0,jogador.position.y-Chao(jogador.position).y)*.54f;
-    var mira=Quaternion.Euler(pitch,yaw,0);
     if(provaCamera!=null){provaCamera();return;}
     if(provaCameraAtiva){cam.transform.SetPositionAndRotation(provaCamPos,provaCamRot);return;}
     if(filmar&&provaDistancia){
@@ -203,10 +205,7 @@ public partial class Jogo : MonoBehaviour {
        cam.transform.LookAt(jogador.position+Vector3.up*alturaFilme);
        return;
     }
-    cam.transform.position=Vector3.Lerp(cam.transform.position,foco-mira*Vector3.forward*(distancia+(pertoDragao?9:montado?1.8f:0)),1-Mathf.Exp(-14*dt));
-    var vista=cam.transform.position;
-    vista.y=Mathf.Max(vista.y,Altura(vista)+.7f);
-    cam.transform.position=LimitarCamera(foco,vista);cam.transform.rotation=mira;
+    EnquadrarCamera(foco,dt);
  }
 }
 }

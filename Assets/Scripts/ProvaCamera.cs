@@ -8,15 +8,23 @@ namespace Aurora {
 //    Mede quanto do cenário cabe na tela (inimigos pelos lados, avisos no chão), FPS desta máquina e grava os quadros.
 // --prova-folga: por que a folga de 0,03 m na conta ainda leva dano na simulação.
 public partial class Jogo {
+ sealed class CampoVisual{public float larguraE,larguraD,frente,atras,alturaHeroi,anel;public bool medido;}
  sealed class RegCamera{
-    public float dist,fpsMedio,fpsP1,msMax,larguraE,larguraD,frente,atras,alturaHeroi;
-    public int quadros,pertoQ,pertoVis,ladoQ,ladoVis,marcaQ,marcaInteira,marcaParcial,marcaFora;
+    public string nome;public float dist;public bool dinamica;
+    public float fpsMedio,fpsP1,msMax;
+    public readonly CampoVisual explora=new CampoVisual(),combate=new CampoVisual();
+    public int quadros,pertoQ,pertoVis,ladoQ,ladoVis,marcaQ,marcaInteira,marcaParcial,marcaFora,exploraQ,combateQ;
+    public float alturaExploraSoma,alturaCombateSoma;public int coladas;
     public readonly Dictionary<string,float> entrada=new Dictionary<string,float>();
     public readonly List<float> ms=new List<float>();
  }
  static bool NaTela(Vector3 v){return v.z>0&&v.x>.03f&&v.x<.97f&&v.y>.03f&&v.y<.97f;}
+ float AlturaDoHeroiNaTela(){
+    var pe=cam.WorldToViewportPoint(jogador.position);var cabeca=cam.WorldToViewportPoint(jogador.position+Vector3.up*1.85f);
+    return Mathf.Abs(cabeca.y-pe.y);
+ }
  // O que a câmera enxerga no chão, na altura do herói, a partir do ponto em que o herói pisa.
- void MedirCampoVisual(RegCamera r){
+ void MedirCampoVisual(CampoVisual r){
     float chaoY=Chao(jogador.position).y;var plano=new Plane(Vector3.up,new Vector3(0,chaoY,0));
     var pe=cam.WorldToViewportPoint(jogador.position);
     float Acertar(Vector3 vp,Vector3 eixo,out bool ok){
@@ -30,32 +38,51 @@ public partial class Jogo {
     r.larguraD=Acertar(new Vector3(1,pe.y,0),direita,out ok0);
     r.frente=Acertar(new Vector3(.5f,1,0),adiante,out ok0);if(!ok0)r.frente=99;
     r.atras=-Acertar(new Vector3(.5f,0,0),adiante,out ok0);
-    var cabeca=cam.WorldToViewportPoint(jogador.position+Vector3.up*1.85f);r.alturaHeroi=Mathf.Abs(cabeca.y-pe.y);
+    r.alturaHeroi=AlturaDoHeroiNaTela();r.medido=true;
+    // maior círculo de aviso em volta do herói que cabe inteiro, sem passar por trás da barra de habilidades (14% de baixo)
+    for(float raio=1;raio<=9;raio+=.1f){
+       bool cabe=true;
+       for(int k=0;k<48&&cabe;k++){
+          float a=k*Mathf.PI/24;
+          var v=cam.WorldToViewportPoint(new Vector3(jogador.position.x+Mathf.Sin(a)*raio,chaoY,jogador.position.z+Mathf.Cos(a)*raio));
+          cabe=v.z>0&&v.x>.03f&&v.x<.97f&&v.y>.14f&&v.y<.97f;
+       }
+       if(!cabe)break;
+       r.anel=raio;
+    }
  }
- IEnumerator CameraCena(float dist,bool capturar,RegCamera r){
+ // A mesma rota nas três câmeras: o Arqueiro anda, para, mira atirando e anda de lado. Os inimigos começam a ~30 m e chegam pelos lados.
+ IEnumerator CameraCena(RegCamera r,bool capturar){
     UnityEngine.Random.InitState(7);
     Time.captureFramerate=capturar?30:0;
     if(!capturar){QualitySettings.vSyncCount=0;Application.targetFrameRate=-1;}
     h=new Heroi{nome="Camera",caminho=5};h.experiencia[1]=2000;h.Fixar();treino=false;Entrar(0,h);LimparArena();yield return null;
     Vector3 p0;if(!AcharPista(out p0))p0=new Vector3(-15,0,-2);
-    ZerarHeroi(Chao(p0));distancia=dist;r.dist=dist;
+    ZerarHeroi(Chao(p0));distancia=r.dist;cameraDinamica=r.dinamica;tensaoCamera=ombroCamera=0;
     var nomes=new Dictionary<Inimigo,string>();
-    var jav=CriarRival(Especie.Lista[1],Chao(p0+new Vector3(-12,0,8)),3000);nomes[jav]="javali";
-    var l1=CriarRival(Especie.Lista[0],Chao(p0+new Vector3(11,0,5)),3000);nomes[l1]="lobo 1";
-    var l2=CriarRival(Especie.Lista[0],Chao(p0+new Vector3(13,0,10)),3000);nomes[l2]="lobo 2";
+    var jav=CriarRival(Especie.Lista[1],Chao(p0+new Vector3(-24,0,20)),3000);nomes[jav]="javali";
+    var l1=CriarRival(Especie.Lista[0],Chao(p0+new Vector3(22,0,12)),3000);nomes[l1]="lobo 1";
+    var l2=CriarRival(Especie.Lista[0],Chao(p0+new Vector3(25,0,20)),3000);nomes[l2]="lobo 2";
     inimigos.Add(jav);inimigos.Add(l1);inimigos.Add(l2);
-    if(capturar){pastaVideo=Path.Combine(RaizMovimento(),"camera-"+dist.ToString("0.0",System.Globalization.CultureInfo.InvariantCulture));Directory.CreateDirectory(pastaVideo);quadroVideo=0;}
-    float t0=tempo;bool medido=false;
-    while(tempo-t0<10){
+    if(capturar){pastaVideo=Path.Combine(RaizMovimento(),"camera-"+r.nome);Directory.CreateDirectory(pastaVideo);quadroVideo=0;}
+    float t0=tempo,ameacaDesde=-1;
+    while(tempo-t0<12){
        float t=tempo-t0;
        vida=MaxVida;energia=100;
-       if(t<2.5f){provaMirar=false;provaAtacar=false;provaAndar=true;direcaoProva=Vector3.forward;}
-       else if(t<7f){provaAndar=false;provaMirar=true;provaAtacar=true;}
+       if(t<3f){provaMirar=false;provaAtacar=false;provaAndar=true;direcaoProva=Vector3.forward;}
+       else if(t<8f){provaAndar=false;provaMirar=true;provaAtacar=true;}
        else{provaMirar=false;provaAtacar=false;provaAndar=true;direcaoProva=Vector3.right;}
        if(capturar)yield return CapturarQuadroVideo();else yield return new WaitForEndOfFrame();
        if(t<.6f)continue;
-       if(!medido){MedirCampoVisual(r);medido=true;}
+       bool ameaca=AmeacaPerto();
+       if(!ameaca&&!r.explora.medido&&t>=1f)MedirCampoVisual(r.explora);
+       if(ameaca&&ameacaDesde<0)ameacaDesde=t;
+       if(ameaca&&!r.combate.medido&&t>=ameacaDesde+2f)MedirCampoVisual(r.combate);
        r.quadros++;r.ms.Add(Time.unscaledDeltaTime*1000);
+       float altura=AlturaDoHeroiNaTela();
+       // câmera dentro do herói ou debaixo do chão
+       if(altura>.6f||cam.transform.position.y<Altura(cam.transform.position)+.3f)r.coladas++;
+       if(ameaca){r.combateQ++;r.alturaCombateSoma+=altura;}else{r.exploraQ++;r.alturaExploraSoma+=altura;}
        foreach(var a in inimigos){
           if(a.t==null||!nomes.ContainsKey(a))continue;
           var delta=Vector3.ProjectOnPlane(a.t.position-jogador.position,Vector3.up);
@@ -82,11 +109,15 @@ public partial class Jogo {
        r.fpsMedio=1000f/(soma/c.Count);r.fpsP1=1000f/c[Mathf.Min(c.Count-1,(int)(c.Count*.99f))];r.msMax=c[c.Count-1];
     }
  }
+ string CampoLinha(string rotulo,CampoVisual c){
+    if(!c.medido)return rotulo+": sem medida; ";
+    return rotulo+": herói "+(100*c.alturaHeroi).ToString("0")+"% da altura da tela, cabem "+c.larguraE.ToString("0.0")+" m à esquerda e "+c.larguraD.ToString("0.0")+" m à direita, "+c.atras.ToString("0.0")+" m atrás, círculo de aviso inteiro até "+c.anel.ToString("0.0")+" m de raio; ";
+ }
  string CameraLinha(RegCamera r){
     var s=new StringBuilder();
-    s.Append("CAMERA ").Append(r.dist.ToString("0.0")).Append(" m: o herói ocupa ").Append((100*r.alturaHeroi).ToString("0")).Append("% da altura da tela; ");
-    s.Append("na altura dos pés cabem ").Append(r.larguraE.ToString("0.0")).Append(" m à esquerda e ").Append(r.larguraD.ToString("0.0")).Append(" m à direita; ");
-    s.Append("para a frente ").Append(r.frente>=99?"até o horizonte":r.frente.ToString("0.0")+" m").Append(", para trás ").Append(r.atras.ToString("0.0")).Append(" m; ");
+    s.Append("CAMERA ").Append(r.nome).Append(": quadros com a câmera colada no herói ou enterrada: ").Append(r.coladas).Append(" de ").Append(r.quadros).Append("; ");
+    s.Append(CampoLinha("exploração",r.explora)).Append(CampoLinha("combate",r.combate));
+    s.Append("herói na tela, média: exploração ").Append(r.exploraQ>0?(100*r.alturaExploraSoma/r.exploraQ).ToString("0"):"-").Append("%, combate ").Append(r.combateQ>0?(100*r.alturaCombateSoma/r.combateQ).ToString("0"):"-").Append("%; ");
     s.Append("inimigos a até 12 m visíveis em ").Append(r.pertoQ>0?(100f*r.pertoVis/r.pertoQ).ToString("0"):"-").Append("% dos quadros; ");
     s.Append("inimigos pelos lados (≥5 m) visíveis em ").Append(r.ladoQ>0?(100f*r.ladoVis/r.ladoQ).ToString("0"):"-").Append("%; ");
     s.Append("aviso no chão inteiro na tela em ").Append(r.marcaQ>0?(100f*r.marcaInteira/r.marcaQ).ToString("0"):"-").Append("%, parcial ").Append(r.marcaQ>0?(100f*r.marcaParcial/r.marcaQ).ToString("0"):"-").Append("%, fora ").Append(r.marcaQ>0?(100f*r.marcaFora/r.marcaQ).ToString("0"):"-").Append("% (").Append(r.marcaQ).Append(" amostras); ");
@@ -97,21 +128,29 @@ public partial class Jogo {
  IEnumerator ProvaCameraVideo(){
     emProva=true;Application.runInBackground=true;
     LimparQuadros("camera-");
+    var configs=new[]{
+       new{nome="antiga",dist=6.7f,dinamica=false},
+       new{nome="fixa-5.5",dist=5.5f,dinamica=false},
+       new{nome="nova",dist=6.7f,dinamica=true}};
+    int coladasNaNova=0;
     // 1) FPS e visibilidade sem capturar quadros, no relógio real e sem sincronismo vertical
-    foreach(float dist in new[]{6.7f,5.5f,6.7f,5.5f}){
-       var r=new RegCamera();
-       yield return CameraCena(dist,false,r);
+    foreach(var c in configs){
+       var r=new RegCamera{nome=c.nome,dist=c.dist,dinamica=c.dinamica};
+       yield return CameraCena(r,false);
+       if(r.dinamica)coladasNaNova+=r.coladas;
        Debug.Log(CameraLinha(r));
-       Debug.Log("FPS "+dist.ToString("0.0")+" m: média "+r.fpsMedio.ToString("0")+" quadros/s, 1% piores "+r.fpsP1.ToString("0")+" quadros/s, pior quadro "+r.msMax.ToString("0.0")+" ms ("+r.quadros+" quadros; sem captura, sem sincronismo vertical, janela 1280x720, esta máquina)");
+       Debug.Log("FPS "+c.nome+": média "+r.fpsMedio.ToString("0")+" quadros/s, 1% piores "+r.fpsP1.ToString("0")+" quadros/s, pior quadro "+r.msMax.ToString("0.0")+" ms ("+r.quadros+" quadros; sem captura, sem sincronismo vertical, janela 1280x720, esta máquina)");
     }
     // 2) a mesma rota gravada, quadro a quadro
-    foreach(float dist in new[]{6.7f,5.5f}){
-       var r=new RegCamera();
-       yield return CameraCena(dist,true,r);
-       Debug.Log("CAMERAVIDEO "+dist.ToString("0.0")+" quadros "+quadroVideo+" pasta "+pastaVideo);
+    foreach(var c in configs){
+       if(c.nome=="fixa-5.5")continue;
+       var r=new RegCamera{nome=c.nome,dist=c.dist,dinamica=c.dinamica};
+       yield return CameraCena(r,true);
+       Debug.Log("CAMERAVIDEO "+c.nome+" quadros "+quadroVideo+" pasta "+pastaVideo);
        Debug.Log(CameraLinha(r));
     }
-    Time.captureFramerate=0;distancia=6.7f;
+    Time.captureFramerate=0;distancia=6.7f;cameraDinamica=true;
+    if(coladasNaNova>0){Debug.LogError("CAMERA FALHA: a câmera nova colou no herói ou entrou no chão em "+coladasNaNova+" quadros");Application.Quit(54);yield break;}
     Application.Quit();
  }
  // ---------- folga ----------

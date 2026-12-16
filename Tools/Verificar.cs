@@ -39,6 +39,14 @@ class Verificar {
    Checar(Ritmo.VelocidadeCorrida>5.8f&&Ritmo.VelocidadeCorrida<=9,"corrida mais rápida que o trote e não mais que os 9 m/s antigos");
    Checar(Ritmo.Velocidade(Ritmo.VelocidadeCorrida,false,true)>.8f&&Ritmo.Velocidade(Ritmo.VelocidadeCorrida,false,true)<1.2f,"o clipe de corrida roda perto da velocidade natural na corrida padrão");
    Checar(Ritmo.Velocidade(7.5f,false,true,7f)>Ritmo.Velocidade(7.5f,false,true,8.35f),"velocidade natural menor roda o clipe mais rápido");
+   Checar(Enquadramento.Tensao(0,true,.3f)>0&&Enquadramento.Tensao(0,true,.3f)<1&&Enquadramento.Tensao(0,true,.7f)==1,"a tensão da câmera sobe sem pular");
+   Checar(Enquadramento.Tensao(1,false,.3f)>0&&Enquadramento.Tensao(1,false,.3f)<1&&Enquadramento.Tensao(1,false,1.7f)==0,"a tensão da câmera desce mais devagar do que sobe");
+   Checar(Math.Abs(Enquadramento.Distancia(6.7f,0,false)-5.695f)<.01f&&Math.Abs(Enquadramento.Distancia(6.7f,1,false)-7.37f)<.01f,"câmera a 5,7 m na exploração e 7,4 m no combate");
+   Checar(Enquadramento.Distancia(6.7f,1,true)<Enquadramento.Distancia(6.7f,1,false)&&Enquadramento.Ombro(true)>0&&Enquadramento.Ombro(false)==0,"ao mirar a câmera fica mais perto que no combate e passa para o ombro");
+   Checar(Enquadramento.FocoAbaixo(0,false)>0&&Enquadramento.FocoAbaixo(1,false)>Enquadramento.FocoAbaixo(0,false)&&Enquadramento.FocoAbaixo(.5f,false)<Enquadramento.FocoAbaixo(1,false),"o foco desce mais no combate, aos poucos");
+   Checar(Enquadramento.Campo(true)<Enquadramento.Campo(false)&&Enquadramento.Campo(true)>=50,"a mira estreita pouco o campo de visão (antes 39 graus)");
+   Checar(Enquadramento.Inclinacao(1.5f,22,7.4f,7.4f)>8&&Enquadramento.Inclinacao(1.5f,22,7.4f,7.4f)<14,"a lente inclina cerca de 11 graus no combate");
+   Checar(Enquadramento.Inclinacao(1.5f,22,7.4f,.6f)<1.5f&&Enquadramento.Inclinacao(0,22,7.4f,7.4f)==0,"câmera encostada pela colisão quase não inclina");
    Checar(Contato.CruzaCasa(0,-7,0,7)&&Contato.CruzaCasa(8,1,-8,1),"paredes da vila");
    Checar(!Contato.CruzaCasa(4.45f,0,4.45f,7)&&!Contato.CruzaCasa(7,0,5,0),"fora ou tangente");
    Checar(Contato.CruzaCasa(5,4,0,4)&&!Contato.CruzaCasa(8,2,2,8),"cantos e diagonais");
