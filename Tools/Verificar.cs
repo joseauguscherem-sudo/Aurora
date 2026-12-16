@@ -71,6 +71,31 @@ class Verificar {
    Checar(Investida.Duracao(2)<Investida.Duracao(10)&&Investida.Duracao(10)<1,"distância da investida");
    Checar(Perigo.Contem(0,6,0,0,0,10,1.7f,true)&&Perigo.Contem(1.7f,6,0,0,0,10,1.7f,true)&&!Perigo.Contem(1.8f,6,0,0,0,10,1.7f,true)&&!Perigo.Contem(0,-2,0,0,0,10,1.7f,true),"perigo: a faixa acaba nas pontas e na meia largura");
    Checar(Perigo.Contem(0,0,9,9,3,4,6,false)&&!Perigo.Contem(0,0,9,9,3,4,4.9f,false)&&Math.Abs(Perigo.Distancia(0,10,5,5,0,0,false)-10)<.0001f,"perigo: o círculo vale em torno do alvo, não da criatura");
+   // Muralha de gelo: o dragão pousado em (0,0), o herói em (0,14), eixo ao longo de +z.
+   Func<float,float,bool> aberto=(x1,z1)=>true;
+   var muro=Muralha.Montar(0,0,0,14,11,aberto);
+   Checar(muro!=null&&muro.Pecas==3&&Math.Abs(muro.cx)<.001f&&Math.Abs(muro.cz-7)<.001f,"muralha: três blocos no meio do caminho");
+   Checar(Muralha.LarguraCorredor>=3.5f&&Math.Abs(muro.CentroDoCorredor(0)+muro.CentroDoCorredor(1))<.001f&&muro.CentroDoCorredor(1)>Muralha.MeioBloco,"muralha: dois corredores largos e simétricos");
+   Checar(!muro.Cruza(0,0,0,14),"muralha: sem colisão antes de subir");
+   for(int i=0;i<muro.Pecas;i++)muro.altura[i]=1;
+   Checar(muro.Cruza(0,0,0,14)&&muro.Cruza(0,0,4.2f,14),"muralha: o bloco bloqueia o sopro e o tiro em linha reta");
+   Checar(!muro.Cruza(4.2f,0,4.2f,14)&&!muro.Cruza(-4.2f,0,-4.2f,14),"muralha: os corredores deixam passar");
+   // Rota segura do herói até o dragão pelo corredor do lado oposto ao perigo.
+   muro.perigo=0;int seguro=1-muro.perigo;float sx=muro.px*muro.CentroDoCorredor(seguro),sz=muro.pz*muro.CentroDoCorredor(seguro);
+   Checar(!muro.Cruza(0,14,sx,9.5f)&&!muro.Cruza(sx,9.5f,sx,4.5f)&&!muro.Cruza(sx,4.5f,0,0),"muralha: o corredor seguro liga o herói ao dragão");
+   Checar(Math.Abs(sx)>4&&sz==0,"muralha: o corredor seguro fica a 4 m ou mais do eixo");
+   float qx=0,qz=14;muro.Empurrar(ref qx,ref qz,Muralha.MeioHeroi);
+   Checar(qx==0&&qz==14&&muro.Distancia(0,14,1)>6,"muralha: nasce longe do herói e não o empurra");
+   float rx=.5f,rz=7.2f;muro.Empurrar(ref rx,ref rz,Muralha.MeioHeroi);
+   Checar(muro.Distancia(rx,rz,1)>=Muralha.MeioHeroi-.01f,"muralha: quem está dentro do bloco sai pelo lado mais perto");
+   var sobre=Muralha.Montar(0,0,0,14,11,aberto);for(int i=0;i<sobre.Pecas;i++)sobre.altura[i]=1;
+   sobre.OmitirPerto(0,7,.95f);float ox=0,oz=7;sobre.Empurrar(ref ox,ref oz,Muralha.MeioHeroi);
+   Checar(!sobre.viva[1]&&sobre.viva[0]&&sobre.viva[2]&&ox==0&&oz==7,"muralha: herói em cima da linha: o bloco some, ele não se move");
+   var apertada=Muralha.Montar(0,0,0,14,11,(x1,z1)=>Math.Abs(x1)<5);
+   Checar(apertada!=null&&apertada.Pecas==1,"muralha: sem espaço nas pontas ela encolhe");
+   Checar(Muralha.Montar(0,0,0,14,11,(x1,z1)=>false)==null&&Muralha.Montar(0,0,0,6,11,aberto)==null,"muralha: sem espaço ou perto demais não nasce");
+   float k0,k1,k2,k3,kr;muro.Corredor(1,out k0,out k1,out k2,out k3,out kr);
+   Checar(Math.Abs(k3-k1-2*Muralha.ProfundidadeCorredor)<.01f&&kr>=Muralha.LarguraCorredor/2,"muralha: a faixa de gelo cobre o corredor inteiro");
    Checar(Investida.Passou(0,0,0,12,0,6,1.7f,false)&&!Investida.Passou(0,0,0,12,5,6,1.7f,false)&&!Investida.Passou(0,0,0,12,0,6,1.7f,true),"investida: quadro longo (travada) não pula o herói e o golpe acerta uma vez");
    Checar(Investida.Machuca(1,1,true)&&!Investida.Machuca(.9f,1,true)&&!Investida.Machuca(2,1,false),"investida: dano só fora da esquiva e sem parede");
    // Jogador-teste: javali (atraso 1,2 s, raio 1,7) e corvo (0,78 s, raio 1,6) numa faixa de 10 m ao longo de +z.
