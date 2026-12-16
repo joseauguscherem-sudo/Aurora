@@ -2,8 +2,12 @@ using System;
 namespace Aurora {
 public static class Ritmo {
  // Distância natural de um ciclo completo, medida nos pontos de apoio dos clipes locais.
- public static float Velocidade(float metrosSegundo,bool agua,bool corrida){
-    float natural=agua?1.12f:corrida?8.35f:5.95f;
+ public const float NaturalCorrida=8.35f;
+ // Velocidade com Shift. Era 9 m/s; 7,5 reduz o deslize do pé apoiado em 25 a 45% (Evidencias/RELATORIO-p2.md). Decisão sujeita ao aceite.
+ public const float VelocidadeCorrida=7.5f;
+ public static float Velocidade(float metrosSegundo,bool agua,bool corrida){return Velocidade(metrosSegundo,agua,corrida,NaturalCorrida);}
+ public static float Velocidade(float metrosSegundo,bool agua,bool corrida,float naturalCorrida){
+    float natural=agua?1.12f:corrida?naturalCorrida:5.95f;
     return Math.Min(agua?2.35f:1.55f,Math.Max(.46f,metrosSegundo/natural));
  }
  public static float Direcao(float graus,bool mirar,out bool recuar){

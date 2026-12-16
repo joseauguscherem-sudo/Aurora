@@ -24,13 +24,13 @@ public partial class Jogo {
     if(raizGelo)Destroy(raizGelo.gameObject);
     raizGelo=null;blocosGelo.Clear();espinhosGelo.Clear();lascasGelo.Clear();
  }
- bool PontoLivreGelo(float x,float z,float alturaBase){
+ bool PontoLivreGelo(float x,float z,float alturaBase,float tolerancia=1.3f){
     var p=new Vector3(x,0,z);
     if(gruta>=0||p.magnitude>430)return false;
     var l=Livre(p);
     if((new Vector3(l.x,0,l.z)-p).sqrMagnitude>.04f)return false;
     if(Margem(p)<6||Ponte(p))return false;
-    return Mathf.Abs(Altura(p)-alturaBase)<1.3f;
+    return Mathf.Abs(Altura(p)-alturaBase)<tolerancia;
  }
  void IniciarCatedral(Inimigo a){
     a.catedralFeita=true;

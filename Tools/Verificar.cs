@@ -36,6 +36,9 @@ class Verificar {
    Checar(Ritmo.Apoio(0)==1&&Ritmo.Apoio(.17f)==0,"apoio do pé");
    Checar(Ritmo.Velocidade(5.8f,false,false)>Ritmo.Velocidade(2.9f,false,false),"desacelerar");
    Checar(Ritmo.Velocidade(9,true,false)<=2.35f&&Ritmo.Velocidade(9,false,true)>1,"limite de passada");
+   Checar(Ritmo.VelocidadeCorrida>5.8f&&Ritmo.VelocidadeCorrida<=9,"corrida mais rápida que o trote e não mais que os 9 m/s antigos");
+   Checar(Ritmo.Velocidade(Ritmo.VelocidadeCorrida,false,true)>.8f&&Ritmo.Velocidade(Ritmo.VelocidadeCorrida,false,true)<1.2f,"o clipe de corrida roda perto da velocidade natural na corrida padrão");
+   Checar(Ritmo.Velocidade(7.5f,false,true,7f)>Ritmo.Velocidade(7.5f,false,true,8.35f),"velocidade natural menor roda o clipe mais rápido");
    Checar(Contato.CruzaCasa(0,-7,0,7)&&Contato.CruzaCasa(8,1,-8,1),"paredes da vila");
    Checar(!Contato.CruzaCasa(4.45f,0,4.45f,7)&&!Contato.CruzaCasa(7,0,5,0),"fora ou tangente");
    Checar(Contato.CruzaCasa(5,4,0,4)&&!Contato.CruzaCasa(8,2,2,8),"cantos e diagonais");

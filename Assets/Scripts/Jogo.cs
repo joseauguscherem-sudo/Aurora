@@ -48,6 +48,10 @@ public partial class Jogo : MonoBehaviour {
     if(Array.IndexOf(Environment.GetCommandLineArgs(),"--prova-combate")>=0)StartCoroutine(ProvaCombate());
     if(Array.IndexOf(Environment.GetCommandLineArgs(),"--prova-heroi")>=0)StartCoroutine(ProvaHeroi());
     if(Array.IndexOf(Environment.GetCommandLineArgs(),"--gelo-video")>=0)StartCoroutine(ProvaGeloVideo());
+    if(Array.IndexOf(Environment.GetCommandLineArgs(),"--esquiva-video")>=0)StartCoroutine(ProvaEsquivaVideo());
+    if(Array.IndexOf(Environment.GetCommandLineArgs(),"--corrida-prova")>=0)StartCoroutine(ProvaCorrida());
+    if(Array.IndexOf(Environment.GetCommandLineArgs(),"--camera-video")>=0)StartCoroutine(ProvaCameraVideo());
+    if(Array.IndexOf(Environment.GetCommandLineArgs(),"--prova-folga")>=0)StartCoroutine(ProvaFolga());
  }
  void Ajustar(){
     RenderSettings.fogStartDistance=60+qualidade*55;RenderSettings.fogEndDistance=190+qualidade*100;
@@ -155,7 +159,7 @@ public partial class Jogo : MonoBehaviour {
     bool correr=(Input.GetKey(KeyCode.LeftShift)||provaCorrer)&&energia>1&&dir.sqrMagnitude>0;
     energia=Mathf.Clamp(energia+dt*(correr?-9:16),0,100);
     Vector3 origemPasso=jogador.position;
-    var passo=tempo<esquiva?impulso*15:dir*(montado?17:correr?9:5.8f)*(lento>tempo?.5f:1);
+    var passo=tempo<esquiva?impulso*15:dir*(montado?17:correr?velocidadeCorrida:5.8f)*(lento>tempo?.5f:1);
     if(gruta>=0)jogador.position=CaminharGruta(jogador.position,passo*dt);
     else {
        if(Margem(jogador.position)<5 && !Ponte(jogador.position))passo*=.58f;
@@ -185,6 +189,7 @@ public partial class Jogo : MonoBehaviour {
     var foco=jogador.position+Vector3.up*(pertoDragao?3.8f:montado?2.05f:1.4f);
     if(salto.Ativo)foco.y-=Mathf.Max(0,jogador.position.y-Chao(jogador.position).y)*.54f;
     var mira=Quaternion.Euler(pitch,yaw,0);
+    if(provaCamera!=null){provaCamera();return;}
     if(provaCameraAtiva){cam.transform.SetPositionAndRotation(provaCamPos,provaCamRot);return;}
     if(filmar&&provaDistancia){
        cam.transform.position=jogador.position+new Vector3(5.5f,2.78f,1.8f);

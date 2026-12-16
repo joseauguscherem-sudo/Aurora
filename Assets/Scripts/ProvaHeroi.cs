@@ -15,7 +15,7 @@ public partial class Jogo {
     public float pesoSoma;public int plantados;public float escorregaSoma;public readonly List<float> escorrega=new List<float>();
     public int[] pisadas=new int[2];public float tempo;
     public float torcaoMin=999,torcaoMax=-999;
-    public float arcoNoTroncoMin=99;public float estaloMax,estaloSolta;
+    public float arcoNoTroncoMin=99;public float estaloMax,estaloSolta,saltoPeito,saltoPeitoFora;
     public float alturaNaTela;public int telaN;
  }
  static float Torcao(Transform antebraco,Transform mao){
@@ -43,7 +43,7 @@ public partial class Jogo {
        Object.Destroy(m);
     }
  }
- bool fotosHeroi;
+ bool fotosHeroi,detalheHeroi;
  IEnumerator FaseHeroi(MedidaHeroi m,float segundos,System.Action<float> comando,float aquecimento=.5f,bool soltarMira=false,float[] fotosEm=null){
     var tiradas=new bool[fotosEm==null?0:fotosEm.Length];
     var ossos=corpo.GetComponentsInChildren<Transform>();
@@ -54,7 +54,7 @@ public partial class Jogo {
     var pelve=Osso("pelvis");var peitoOsso=Osso("spine_03");
     var pontos=new List<Vector3>();
     bool[] firme=new bool[2];Vector3[] antes=new Vector3[2];
-    Vector3 arcoAntes=Vector3.zero;bool temArcoAntes=false;
+    Vector3 arcoAntes=Vector3.zero,peitoAntes=Vector3.zero;bool temArcoAntes=false;
     float t0=tempo;m.tempo=0;
     while(tempo-t0<segundos){
        comando?.Invoke(tempo-t0);
@@ -67,9 +67,10 @@ public partial class Jogo {
        if(!medir)continue;
        m.quadros++;m.tempo+=Time.deltaTime;
        // arma ou arco contra o chão
+       float dMenor=99,dTronco=99,dSalto=0,dSaltoPeito=0;Vector3 dNoPeito=Vector3.zero;
        if(item){
           PontosDoItem(item,pontos);
-          float menor=99;foreach(var p in pontos)menor=Mathf.Min(menor,p.y-Chao(p).y);
+          float menor=99;foreach(var p in pontos)menor=Mathf.Min(menor,p.y-Chao(p).y);dMenor=menor;
           if(pontos.Count>0){m.folgaMin=Mathf.Min(m.folgaMin,menor);if(menor<-.03f)m.abaixo++;}
           if(F==1&&pelve&&peitoOsso&&pontos.Count>0){
              var a=pelve.position;var b=peitoOsso.position+(peitoOsso.position-pelve.position)*.6f;
@@ -78,16 +79,21 @@ public partial class Jogo {
                 var ab=b-a;float u=Mathf.Clamp01(Vector3.Dot(p-a,ab)/Mathf.Max(.0001f,ab.sqrMagnitude));
                 perto=Mathf.Min(perto,Vector3.Distance(p,a+ab*u));
              }
-             m.arcoNoTroncoMin=Mathf.Min(m.arcoNoTroncoMin,perto);
+             m.arcoNoTroncoMin=Mathf.Min(m.arcoNoTroncoMin,perto);dTronco=perto;
           }
           // estalo: deslocamento do arco em relação ao herói de um quadro para o outro
+          var meioArco=item.position+item.up*.71f;
+          var noPeito=peitoOsso?Quaternion.Inverse(peitoOsso.rotation)*(meioArco-peitoOsso.position):Vector3.zero;// em metros: a escala do osso é diferente de 1
+          if(F==1&&temArcoAntes&&m.fase=="esquiva"){dSaltoPeito=Vector3.Distance(noPeito,peitoAntes);if(pose=="Roll")m.saltoPeito=Mathf.Max(m.saltoPeito,dSaltoPeito);else m.saltoPeitoFora=Mathf.Max(m.saltoPeitoFora,dSaltoPeito);}
+          peitoAntes=noPeito;dNoPeito=noPeito;
           var local=jogador.InverseTransformPoint(item.position);
           if(temArcoAntes&&F==1&&pose!="Roll"){
-             float salto=Vector3.Distance(local,arcoAntes);
+             float salto=Vector3.Distance(local,arcoAntes);dSalto=salto;
              if(provaMirar)m.estaloMax=Mathf.Max(m.estaloMax,salto);else if(tempo-t0>1.7f)m.estaloSolta=Mathf.Max(m.estaloSolta,salto);
           }
           arcoAntes=local;temArcoAntes=true;
        }
+       if(detalheHeroi&&item&&m.fase=="esquiva")Debug.Log("ESQUIVA-QUADRO "+F+" t="+(tempo-t0).ToString("0.000")+" pose="+pose+" costas="+pesoCostas.ToString("0.00")+" menorAlt="+dMenor.ToString("0.00")+" tronco="+dTronco.ToString("0.00")+" salto="+dSalto.ToString("0.00")+" saltoPeito="+dSaltoPeito.ToString("0.00")+" noPeito="+dNoPeito.ToString("F2")+" peitoAlt="+(peitoOsso.position.y-Chao(peitoOsso.position).y).ToString("0.00")+" peitoUpY="+peitoOsso.up.y.ToString("0.00"));
        // torção do pulso
        if(antebracoD&&maoD){float g=Torcao(antebracoD,maoD);m.torcaoMin=Mathf.Min(m.torcaoMin,g);m.torcaoMax=Mathf.Max(m.torcaoMax,g);}
        // pé plantado: velocidade horizontal em relação ao mundo enquanto o jogo considera o pé apoiado
@@ -125,6 +131,7 @@ public partial class Jogo {
     if(m.arcoNoTroncoMin<90)s.Append("arco a ").Append(m.arcoNoTroncoMin.ToString("0.00")).Append(" m do eixo do tronco; ");
     if(F==1&&m.estaloMax>0)s.Append("maior salto do arco em um quadro ").Append(m.estaloMax.ToString("0.00")).Append(" m; ");
     if(F==1&&m.estaloSolta>0)s.Append("salto do arco ao largar a mira ").Append(m.estaloSolta.ToString("0.00")).Append(" m; ");
+    if(F==1&&m.saltoPeito>0)s.Append("maior salto do arco em um quadro, medido no peito, ").Append(m.saltoPeito.ToString("0.00")).Append(" m durante a rolagem e ").Append(m.saltoPeitoFora.ToString("0.00")).Append(" m fora dela; ");
     if(m.telaN>0)s.Append("herói ocupa ").Append((100*m.alturaNaTela/m.telaN).ToString("0")).Append("% da altura da tela");
     return s.ToString();
  }
@@ -132,22 +139,26 @@ public partial class Jogo {
  void Verificar(string classe,MedidaHeroi m){
     string id="herói "+classe+": "+m.fase;
     if(m.folgaMin<90){
-       // A esquiva do Arqueiro ainda tem 2-3 quadros de transição com o arco passando pela mão e pelas costas.
-       float limite=classe=="Arqueiro"&&m.fase=="esquiva"?-.25f:-.03f;
+       float limite=-.03f;
        Conferir(m.folgaMin>=limite,id+": a arma não atravessa o chão","ponta mais baixa a "+m.folgaMin.ToString("0.00")+" m do chão, limite "+limite.ToString("0.00")+" m");
     }
     if(classe=="Guerreiro"&&m.torcaoMax>-900)Conferir(m.torcaoMin>=-92&&m.torcaoMax<=92,id+": pulso dentro de 90°","pulso de "+m.torcaoMin.ToString("0")+"° a "+m.torcaoMax.ToString("0")+"°");
     if(classe=="Arqueiro"&&m.fase=="mira e largar"&&!fotosHeroi)Conferir(m.estaloSolta<=.2f,id+": sem estalo ao largar a mira","maior salto do arco em um quadro "+m.estaloSolta.ToString("0.00")+" m");
-    if(classe=="Arqueiro"&&m.arcoNoTroncoMin<90&&m.fase!="esquiva")Conferir(m.arcoNoTroncoMin>=.15f,id+": arco fora do tronco","menor distância ao eixo do tronco "+m.arcoNoTroncoMin.ToString("0.00")+" m");
+    if(classe=="Arqueiro"&&m.arcoNoTroncoMin<90)Conferir(m.arcoNoTroncoMin>=(m.fase=="esquiva"?.1f:.15f),id+": arco fora do tronco","menor distância ao eixo do tronco "+m.arcoNoTroncoMin.ToString("0.00")+" m, limite "+(m.fase=="esquiva"?"0,10":"0,15")+" m (meia profundidade do tronco, de costas, cerca de 0,10 m)");
+    if(classe=="Arqueiro"&&m.fase=="esquiva"){
+       Conferir(m.saltoPeitoFora<=.3f,id+": o arco não salta ao voltar para a mão","maior deslocamento do arco em um quadro (30 por segundo), no sistema do peito, com o herói de pé: "+m.saltoPeitoFora.ToString("0.00")+" m, limite 0,30 m (antes, medido no corpo: 0,32 m)");
+       Conferir(m.saltoPeito<=.45f,id+": o arco acompanha o corpo dentro da rolagem","maior deslocamento em um quadro durante a rolagem: "+m.saltoPeito.ToString("0.00")+" m, limite 0,45 m (o tronco gira meia volta em 2 quadros)");
+    }
  }
  IEnumerator ProvaHeroi(){    emProva=true;Application.runInBackground=true;Time.captureFramerate=30;
     falhasCombate=cenariosCombate=0;
     fotosHeroi=System.Array.IndexOf(System.Environment.GetCommandLineArgs(),"--fotos")>=0;
+    detalheHeroi=System.Array.IndexOf(System.Environment.GetCommandLineArgs(),"--detalhe")>=0;
     if(fotosHeroi){filmar=true;quadroFilme=32;}
     foreach(int classe in new[]{0,1}){
        string nome=Caminhos.Familias[classe];
        h=new Heroi{nome="Medida",caminho=classe*5};h.experiencia[classe]=2000;h.Fixar();treino=false;
-       Entrar(0,h);LimparArena();yield return null;
+       Random.InitState(100+classe);Entrar(0,h);LimparArena();yield return null;
        var rival=CriarRival(Especie.Lista[2],new Vector3(-13,0,.4f),6000);rival.parado=float.MaxValue;inimigos.Add(rival);
        // repouso
        ZerarHeroi(new Vector3(-15,0,-2));var rep=new MedidaHeroi{fase="repouso"};

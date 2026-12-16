@@ -38,6 +38,7 @@ public partial class Jogo {
     PrepararPassos();
     passada=0;
     Gesto(montado?"Sitting_Idle_Loop":Repouso(),true,1,true);gesto.Sample();
+    if(peito)frenteNoPeito=peito.InverseTransformDirection(corpo.forward);
  }
  string Repouso(){return tela==Tela.Criar?"Idle_Loop":F==0||F==3?"Sword_Idle":F==1?"Idle_Loop":"Spell_Simple_Idle_Loop";}
  void Gesto(string nomeGesto,bool loop,float velocidade,bool reiniciar=false){
@@ -56,7 +57,7 @@ public partial class Jogo {
  bool CicloDePasso(string nomeClipe){return nomeClipe=="Jog_Fwd_Loop"||nomeClipe=="Sprint_Loop"||nomeClipe=="Walk_Loop";}
  void Locomocao(Vector3 dir,float velocidade,bool corrida,float dt){
     bool movendo=velocidade>.25f;
-    passada=Mathf.MoveTowards(passada,movendo?Mathf.Clamp01(velocidade/9f):0,dt*5);
+    passada=Mathf.MoveTowards(passada,movendo?Mathf.Clamp01(velocidade/Ritmo.VelocidadeCorrida):0,dt*5);
     bool reterMira=tempo<combate||MouseDireito||tempo<ataqueAte;
     bool rolando=tempo<esquiva;
     var direcao=rolando?impulso:dir;
@@ -94,7 +95,7 @@ public partial class Jogo {
     if(!movendo){Gesto(Repouso(),true,1);return;}
     bool agua=gruta<0&&Margem(jogador.position)<5&&!Ponte(jogador.position);
     string ciclo=agua?"Walk_Loop":corrida?"Sprint_Loop":"Jog_Fwd_Loop";
-    float ritmo=Ritmo.Velocidade(velocidade,agua,corrida);
+    float ritmo=Ritmo.Velocidade(velocidade,agua,corrida,naturalCorrida);
     Gesto(ciclo,true,recuar?-ritmo:ritmo);
  }
  void IniciarGolpe(int k,Inimigo alvo,bool perto,bool sup){
@@ -182,14 +183,40 @@ public partial class Jogo {
     }
  }
  float pesoCostas;
- // Na esquiva o corpo vai ao chão e um arco de 1,4 m na mão o atravessaria: ele passa para as costas, com transição.
+ // Frente do herói no sistema do osso do peito, medida em repouso: na esquiva o tronco gira e a raiz do corpo não.
+ Vector3 frenteNoPeito=Vector3.forward,maoNoPeito;Quaternion maoRotNoPeito=Quaternion.identity;bool temMaoNoPeito;
+ const float CintaDoArco=70,RaioDaCinta=.27f,RaioDeTransito=.3f;
+ // Na esquiva o corpo vai ao chão e um arco de 1,4 m na mão o atravessaria: ele passa para as costas, preso ao peito.
+ // O caminho contorna o tronco (nunca o atravessa), e na cinta o arco fica quase de lado para não varrer o chão.
  void PrenderArcoNasCostas(float peso){
-    var ancora=peito.position-corpo.forward*.17f;
-    var cima=(peito.up+(-corpo.forward)*.45f).normalized;
-    var rot=Quaternion.LookRotation(Vector3.ProjectOnPlane(corpo.forward,cima).normalized,cima);
-    var pos=ancora-cima*.71f;
-    arco.rotation=Quaternion.Slerp(arco.rotation,rot,peso);
-    arco.position=Vector3.Lerp(arco.position,pos,peso);
+    var cima=peito.up;
+    var frente=Vector3.ProjectOnPlane(peito.TransformDirection(frenteNoPeito),cima).normalized;
+    var direita=Vector3.Cross(cima,frente);
+    float w=peso;
+    // Ponto de partida: a mão. Na entrada a mão do clipe de rolagem balança muito, então o arco parte da pose que tinha
+    // no peito antes da rolagem; na saída parte das costas e vai para a mão de verdade.
+    Vector3 meioMao;Quaternion rotMao;
+    if(pose=="Roll"&&temMaoNoPeito){meioMao=peito.position+peito.rotation*maoNoPeito;rotMao=peito.rotation*maoRotNoPeito;}
+    else{meioMao=arco.position+arco.up*.71f;rotMao=arco.rotation;}
+    // posição do meio do arco (a empunhadura), em coordenadas cilíndricas em torno da coluna
+    var d=meioMao-peito.position;float altura=Vector3.Dot(d,cima);var radial=d-cima*altura;
+    float raio=radial.magnitude;
+    float az=Mathf.Atan2(Vector3.Dot(radial,direita),Vector3.Dot(radial,frente))*Mathf.Rad2Deg;
+    float azDorso=az<0?-180:180;
+    float h=Mathf.Lerp(altura,0,w);
+    float r=Mathf.Lerp(raio,RaioDaCinta,w);
+    r=Mathf.Max(r,RaioDeTransito*Mathf.Sin(w*Mathf.PI));
+    float a=Mathf.Lerp(az,azDorso,w)*Mathf.Deg2Rad;
+    var meio=peito.position+cima*h+(frente*Mathf.Cos(a)+direita*Mathf.Sin(a))*r;
+    var eixoBase=(cima-frente*.45f).normalized;
+    float giro=CintaDoArco*Mathf.Deg2Rad;
+    var eixo=(eixoBase*Mathf.Cos(giro)+direita*Mathf.Sin(giro)).normalized;
+    var rotCostas=Quaternion.LookRotation(Vector3.ProjectOnPlane(frente,eixo).normalized,eixo);
+    arco.rotation=Quaternion.Slerp(rotMao,rotCostas,w);
+    arco.position=meio-arco.up*.71f;
+    // com as costas rente ao chão, a cinta sobe só o necessário
+    float piso=Chao(arco.position).y,menor=MenorAltura(arco);
+    if(menor<piso)arco.position+=Vector3.up*Mathf.Min(.14f,piso-menor);
  } void LateUpdate(){
     PosturaDoDragao();
     if(!corpo||!jogador.gameObject.activeInHierarchy||!peito)return;
@@ -198,7 +225,7 @@ public partial class Jogo {
     bool mirando=F==1&&arco&&jogando&&pose!="Roll"&&(tempo<ataqueAte||MouseDireito);
     float alvoMira=pose=="Roll"||!jogando?0:mirando?1:0;
     pesoMira=pose=="Roll"||!jogando?0:Mathf.MoveTowards(pesoMira,alvoMira,Time.deltaTime/(alvoMira>pesoMira?.12f:.24f));
-    pesoCostas=F==1&&jogando?Mathf.MoveTowards(pesoCostas,pose=="Roll"?1:0,Time.deltaTime/.08f):0;
+    pesoCostas=F==1&&jogando?Mathf.MoveTowards(pesoCostas,pose=="Roll"?1:0,Time.deltaTime/(pose=="Roll"?.15f:pesoMira>0?.08f:.26f)):0;
     if(F==1&&arco&&jogando&&pesoMira>0){
        var frente=tempo<ataqueAte?corpo.forward:jogador.forward;var lado=Vector3.Cross(Vector3.up,frente);
        float puxar=tempo<ataqueAte?Mathf.Clamp01((contato-tempo)*15+.3f):1;
@@ -211,7 +238,11 @@ public partial class Jogo {
        arco.rotation=Quaternion.Slerp(rotRepouso,Quaternion.LookRotation(frente),pesoMira);
        arco.position=Vector3.Lerp(posRepouso,maoArco.position-Vector3.up*.71f,pesoMira);
     }else if(arco){arco.localPosition=encaixe;arco.localRotation=giroArco;}
-    if(arco&&jogando&&pesoMira<1)AfastarArcoDoChao();
+    if(arco&&jogando&&pesoMira<1&&pesoCostas<=0)AfastarArcoDoChao();
+    if(arco&&jogando&&pesoCostas<=0&&pose!="Roll"){
+       maoNoPeito=Quaternion.Inverse(peito.rotation)*(arco.position+arco.up*.71f-peito.position);
+       maoRotNoPeito=Quaternion.Inverse(peito.rotation)*arco.rotation;temMaoNoPeito=true;
+    }
     if(arco&&jogando&&pesoCostas>0)PrenderArcoNasCostas(pesoCostas);
     if(jogando&&F==0){LimitarPulso();ErguerArma();}
     AtualizarManto();
