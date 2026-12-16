@@ -144,19 +144,25 @@ public partial class Jogo {
  }
  // Confere no quadro real da câmera, sem usar as medidas do ajuste: nenhuma pose, em nenhum giro, sai da área do modelo
  // nem afunda na plataforma. Tolera 1% dos pontos por pose, para pontas soltas que não são o corpo.
+ // Distância da câmera por criatura. O modelo não é encolhido: o Gelo ganha mais distância para caber com margem.
+ static float RecuoDoLivro(Especie e){return e.modelo=="chefe_dragao_gelo"?6.7f:5.54f;}
+ // Área do viewport onde o modelo pode aparecer: x à direita do painel, y acima da caixa de informação. O Gelo exige margem.
+ static float[] LimitesDoLivro(Especie e){return e.modelo=="chefe_dragao_gelo"?new[]{.45f,.955f,.32f,.95f}:new[]{.41f,.995f,.29f,.985f};}
  string ConferirQuadroLivro(Inimigo a){
     var malha=new Mesh();var falhas=new HashSet<string>();
     float chao=centroEstudio.y-.03f;var giroOriginal=a.t.localRotation;
     var suporte=a.t.GetChild(0);
+    var lim=LimitesDoLivro(a.e);var extremos=new[]{9f,-9f,9f,-9f};
     foreach(var (clipe,fase,vivo) in PosesDaEspecie(a.e)){
        if(!a.corpo.Amostrar(clipe,fase))continue;
        AplicarPose(a,clipe,fase);
-       for(int g=0;g<4;g++){
-          a.t.localRotation=Quaternion.Euler(0,g*90,0);
+       for(int g=0;g<8;g++){
+          a.t.localRotation=Quaternion.Euler(0,g*45,0);
           int total=0,fora=0,fundo=0,esq=0,dir=0,sob=0,topo=0;
           foreach(var w in PontosDaPose(a,malha)){
              var vp=cam.WorldToViewportPoint(w);total++;
-             bool e1=vp.x<.41f,e2=vp.x>.995f,e3=vp.y<.29f,e4=vp.y>.985f;
+             extremos[0]=Mathf.Min(extremos[0],vp.x);extremos[1]=Mathf.Max(extremos[1],vp.x);extremos[2]=Mathf.Min(extremos[2],vp.y);extremos[3]=Mathf.Max(extremos[3],vp.y);
+             bool e1=vp.x<lim[0],e2=vp.x>lim[1],e3=vp.y<lim[2],e4=vp.y>lim[3];
              if(e1||e2||e3||e4)fora++;
              if(e1)esq++;if(e2)dir++;if(e3)sob++;if(e4)topo++;
              if(w.y<chao)fundo++;
@@ -166,6 +172,7 @@ public partial class Jogo {
        }
     }
     Destroy(malha);a.t.localRotation=giroOriginal;suporte.localPosition=baseLivro;a.corpo.Restaurar();
+    if(a.e.Dragao)Debug.Log("ENQUADRE margem "+a.e.modelo+" x "+extremos[0].ToString("0.000")+" a "+extremos[1].ToString("0.000")+" (limite "+lim[0]+" a "+lim[1]+"), y "+extremos[2].ToString("0.000")+" a "+extremos[3].ToString("0.000")+" (limite "+lim[2]+" a "+lim[3]+"), 8 giros");
     return falhas.Count==0?null:string.Join("; ",falhas);
  }
  void ExibirExemplar(float dt){
@@ -204,7 +211,7 @@ public partial class Jogo {
     if(Input.GetKeyDown(KeyCode.LeftArrow))VerEspecie(pagina-1);
     if(Input.GetMouseButton(1))giroPagina+=Input.GetAxisRaw("Mouse X")*4;
     ExibirExemplar(Time.unscaledDeltaTime*(lentoLivro?.5f:1));
-    float recuo=5.54f;
+    float recuo=RecuoDoLivro(exemplar.e);
     float lado=Mathf.Min(Screen.width/(float)Screen.height,16f/9f)*.117f;
     cam.fieldOfView=35;
     cam.transform.position=centroEstudio+new Vector3(-recuo*lado,.485f,-recuo);

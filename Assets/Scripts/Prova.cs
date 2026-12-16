@@ -173,6 +173,23 @@ public partial class Jogo {
     elevacaoProva=0;foreach(var rd in chao)rd.enabled=true;
     FecharBestiario();Time.captureFramerate=0;
  }
+ // Dragão de Gelo no bestiário: frente, perfil e três-quartos, em repouso, preparando o golpe, no contato e caído.
+ IEnumerator FotografarGelo(){
+    AbrirBestiario();Time.captureFramerate=30;
+    VerEspecie(17);
+    var vistas=new[]{180f,90f,135f};var nomes=new[]{"frente","perfil","tresquartos"};
+    for(int v=0;v<3;v++){
+       foreach(int gesto in new[]{0,1,2,3}){
+          acaoPagina=gesto;tempoPagina=0;rodadaPagina=0;giroPagina=vistas[v];ExibirExemplar(0);
+          if(gesto==2){tempoPagina=exemplar.golpe.atraso*.62f;ExibirExemplar(0);}
+          if(gesto==3){tempoPagina=1.45f;ExibirExemplar(0);}
+          if(gesto==1)for(int k=0;k<14;k++)yield return null;
+          for(int k=0;k<8;k++)yield return null;
+          yield return Foto("quadroGelo-"+nomes[v]+"-"+new[]{"repouso","movimento","ataque","queda"}[gesto]);
+       }
+    }
+    FecharBestiario();Time.captureFramerate=0;
+ }
  int quadrosFora;
  IEnumerator ConferirCatalogo(bool fotos){
     var antes=jogador.position;quadrosFora=0;
@@ -219,6 +236,7 @@ public partial class Jogo {
     if(System.Array.IndexOf(System.Environment.GetCommandLineArgs(),"--criaturas")>=0){
        yield return ConferirCatalogo(true);
        if(System.Array.IndexOf(System.Environment.GetCommandLineArgs(),"--por-baixo")>=0)yield return FotografarVistas();
+       if(System.Array.IndexOf(System.Environment.GetCommandLineArgs(),"--gelo-vistas")>=0)yield return FotografarGelo();
        Application.Quit(0);yield break;
     }
     yield return Foto("menu");

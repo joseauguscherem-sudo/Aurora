@@ -96,6 +96,14 @@ public static class InspecionarCriaturas {
           if(n.Contains("foot")||n.Contains("paw")||n.Contains("pata")||n.Contains("toe")||n.Contains("hoof")||n.Contains("claw")||n.Contains("wing")||n.Contains("asa")||n=="hips"||n=="root"||n=="pelvis")
              sb.AppendLine("    osso "+t.name+" local("+Fmt(t.localPosition)+") mundo("+Fmt(t.position)+")");
        }
+       if(so!=null){
+          // Com -especie, lista a hierarquia de ossos com posição local de repouso.
+          void Desce(Transform n,int nivel){
+             sb.AppendLine("    ARVORE_OSSOS "+new string(' ',nivel*2)+n.name+" local("+Fmt(n.localPosition)+") rot("+Fmt(n.localEulerAngles)+")");
+             foreach(Transform f in n)Desce(f,nivel+1);
+          }
+          foreach(var raiz in peles.Select(p=>p.rootBone).Where(r=>r).Distinct())Desce(raiz,0);
+       }
        Debug.Log(sb.ToString());
        Object.DestroyImmediate(o);
     }
