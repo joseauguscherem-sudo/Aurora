@@ -1,5 +1,7 @@
 # Rodadas 1 a 3 do Cloud: bestiário, combate dos inimigos e encaixe do Guerreiro e do Arqueiro
 
+A rodada 4 (Dragão de Gelo, fúria "Catedral de Geada") está em `RELATORIO-gelo.md`.
+
 Base: `main` em da70d12. Branch: `cloud/aurora-bestiario`. Nada aqui foi aprovado pelo José. "Visto" quer dizer conferido por Claude em foto; não é aceite visual.
 
 ## Ambiente e o que rodou

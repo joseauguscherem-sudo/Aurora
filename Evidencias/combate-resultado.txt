@@ -51,6 +51,22 @@ VARREDURA Arauto do Inverno: parado foi acertado (aviso 0,78s, círculo raio 2,7
 VARREDURA Sacerdote da Cinza: parado foi acertado (aviso 1,05s, círculo raio 2,5); saindo de lado escapou
 COMBATE ACHADO fuga apertada: correndo, com 0,3 s de reação, o herói sai da área com folga menor que 0,5 m em 10 espécie(s); só a esquiva resolve: Lobo da Trilha (aviso 0,78 s, raio 2,5 m, folga 0,28 m); Alfa da Mata (aviso 0,78 s, raio 2,5 m, folga 0,28 m); Sapo das Brumas (aviso 0,65 s, raio 2,0 m, folga 0,03 m); Espírito da Água (aviso 0,78 s, raio 2,7 m, folga 0,08 m); Rato das Ruínas (aviso 0,65 s, raio 2,0 m, folga 0,03 m); Salamandra de Brasa (aviso 0,65 s, raio 2,0 m, folga 0,03 m); Vigia da Estrada (aviso 0,78 s, raio 2,7 m, folga 0,08 m); Lobisomem (aviso 0,78 s, raio 2,5 m, folga 0,28 m); Batedor da Lua (aviso 0,65 s, raio 2,0 m, folga 0,03 m); Arauto do Inverno (aviso 0,78 s, raio 2,7 m, folga 0,08 m)
 COMBATE OK varredura das 24 espécies :: cada espécie rodou parada e de lado, 0 sem ataque
+COMBATE OK Gelo: sequência completa :: pouso, finca, muralha, marca, impacto e recuperação em ordem; fases em 0,1, 1,8, 3,6, 4,7, 6,9 e fim em 10,7 s
+COMBATE OK Gelo: a fúria dispara uma vez :: fúria 1 vez, sequência 1 vez em 45 s de luta com menos de 50% de vida
+COMBATE OK Gelo: o aviso da muralha vem antes da colisão :: a geada aparece no chão e a colisão só começa 2,07 s depois
+COMBATE OK Gelo: o corredor é marcado antes da queda :: aviso de 2,20 s, queda em 6,93 s, prevista para 6,90 s
+COMBATE OK Gelo: zero dano a quem fica fora do corredor perigoso :: herói parado na linha do eixo, fora dos dois corredores, não levou dano durante a sequência (os golpes normais de fúria depois dela não contam)
+COMBATE OK Gelo: o gelo e a colisão somem juntos :: depois da recuperação não resta peça, linha, poeira nem colisão; durante a descida a colisão só existe enquanto o bloco está visível
+COMBATE OK Gelo: nenhum dano antes do impacto :: quem entra no corredor marcado leva um dano só, em 6,93 s, impacto previsto em 6,90 s
+COMBATE OK Gelo: o corredor seguro é alcançável a pé :: o herói andou pelo corredor sem gelo e chegou ao dragão em 7,37 s, sem dano
+COMBATE OK Gelo: o Guerreiro tem uma chance real de contra-atacar :: o Guerreiro chegou em 7,37 s e acertou 6 golpe(s) com o dragão recuperando (impacto em 6,93 s, recuperação até 10,73 s)
+COMBATE OK Gelo: a muralha bloqueia o tiro de quem fica atrás do bloco :: com a muralha de pé, o caminho do herói parado ao dragão está fechado
+COMBATE OK Gelo: o Arqueiro acerta pela abertura do corredor seguro :: de dentro do corredor a linha abre e 7 tiro(s) acertam com o dragão recuperando, sem dano ao herói
+COMBATE OK Gelo: o herói em cima da linha não é empurrado :: parado sobre o centro da futura muralha: o bloco que cairia nele não nasceu (1 de 3 peças omitida), ele não saiu do lugar e o bloco mais próximo ficou a 6,20 m
+COMBATE OK Gelo: a colisão segura o herói do lado certo :: empurrando para dentro do bloco com ele de pé, o herói ficou a no mínimo 0,45 m da face, do lado dele; só passou depois de a muralha baixar
+COMBATE OK Gelo: reiniciar a luta não deixa objeto ativo :: depois de Entrar no meio da marca: colisão nula, 0 objeto(s) de gelo ou aviso na cena
+COMBATE OK Gelo: a parede bloqueia o sopro :: com a muralha de pé, o dragão de linha não fere o herói parado atrás do bloco em 5 s (avisos 0, danos 0)
+COMBATE OK Gelo: controle do sopro sem a muralha :: sem a muralha o mesmo dragão ataca (2 aviso) e fere (1 dano)
 COMBATE OK javali: rampa de 59% :: a investida desliza sobre o terreno (maior afastamento do chão 0,00 m) e acerta no fim da faixa; desnível -5,3 m em 9 m; aviso 0,53s impacto 1,73s dano 2,13s danos 1 avisos 1 golpe Ataque_Tranco forma linha
 COMBATE OK bestiário pela pausa: abre :: tela Pausa, origem Pausa
 COMBATE OK bestiário: sem modelo nem câmera duplicados :: modelos 1, filhos 5/6, câmeras 1/1
@@ -61,4 +77,4 @@ COMBATE OK troca de caminho: só fora de combate :: em combate recusa, fora de c
 COMBATE OK troca de caminho: só dentro da família e sem pular a prova de chefe :: outra família e dificuldade 4 sem chefe são recusadas
 COMBATE OK troca de caminho: preserva classe, maestria e progresso :: caminho 1 gravado e relido, classe fixa 1, maestria 4 mantida, voltar ao caminho 0 também
 COMBATE OK auditor de contato :: nenhum dano antes do contato, através de cobertura, durante a esquiva, fora da área de perigo ou repetido no mesmo golpe, e todas as áreas desenhadas coincidem com a área de dano
-Prova de combate concluída: 35 verificações, 0 falhas
+Prova de combate concluída: 51 verificações, 0 falhas
